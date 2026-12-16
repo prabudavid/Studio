@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio</title>
+<meta name="description" content="Small generative-art studios that run in the browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Manrope:wght@500;700&display=swap">
+<style>
+  :root { --bg:#e4e3e0; --ink:#1c1c1e; --mute:#5f5f64; --line:#cfcdc8; --card:#efeeeb; --acc:#2F7FD8; color-scheme: light; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#161618; --ink:#ecebe7; --mute:#9d9b96; --line:#2c2c30; --card:#1e1e21; color-scheme: dark; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); font: 15px/1.55 Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 40px); }
+  header { height: 64px; display: flex; align-items: center; gap: 10px; font: 700 17px/1 Manrope, Inter, sans-serif; letter-spacing: -0.02em; }
+  header i { width: 8px; height: 8px; border-radius: 50%; background: var(--acc); display: block; }
+  .intro { padding: clamp(32px, 8vh, 88px) 0 clamp(28px, 5vh, 48px); max-width: 620px; }
+  h1 { margin: 0 0 12px; font: 700 clamp(32px, 5vw, 48px)/1.08 Manrope, Inter, sans-serif; letter-spacing: -0.03em; }
+  .intro p { margin: 0; color: var(--mute); font-size: 17px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 24px; padding-bottom: 72px; }
+  a.card { display: flex; flex-direction: column; color: inherit; text-decoration: none; background: var(--card); border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); transition: transform .2s ease, box-shadow .2s ease; }
+  a.card:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px var(--line), 0 24px 48px -16px rgba(0,0,0,0.25); }
+  a.card:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .card canvas { display: block; width: 100%; aspect-ratio: 16 / 10; background: #0d1420; }
+  .body { padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 6px; }
+  .body h2 { margin: 0; font: 700 20px/1.2 Manrope, Inter, sans-serif; letter-spacing: -0.02em; }
+  .body h2 span { font-weight: 500; color: var(--mute); }
+  .body p { margin: 0; color: var(--mute); }
+  .go { margin-top: 10px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
+  footer { border-top: 1px solid var(--line); padding: 20px 0 32px; color: var(--mute); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><i aria-hidden="true"></i>Studio</header>
+  <section class="intro">
+    <h1>Generative art you can play with</h1>
+    <p>Small studios that run in your browser. Nothing to install, and nothing you make leaves your device until you save it.</p>
+  </section>
+  <main class="grid">
+    <a class="card" href="flock-studio/">
+      <canvas id="flock" aria-hidden="true"></canvas>
+      <div class="body">
+        <h2>Flock <span>Studio</span></h2>
+        <p>Thousands of birds that move to music. Pick a beat, set off fireworks, and save the result as a picture or a video clip with sound.</p>
+        <span class="go">Open Flock Studio <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </div>
+    </a>
+  </main>
+  <footer>Best with sound on, in a desktop browser.</footer>
+</div>
+<script>
+// A quiet preview of the flock: particles drifting on a slow current.
+(function () {
+  const c = document.getElementById('flock'), ctx = c.getContext('2d');
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cols = ['#2F7FD8', '#7FB8F0', '#CFE4FA'];
+  let w = 0, h = 0, pts = [], t = 0;
+  function size() {
+    const r = c.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1);
+    w = c.width = Math.round(r.width * d); h = c.height = Math.round(r.height * d);
+    ctx.fillStyle = '#0d1420'; ctx.fillRect(0, 0, w, h);
+    pts = Array.from({ length: 420 }, () => ({ x: Math.random() * w, y: Math.random() * h, c: cols[(Math.random() * 3) | 0] }));
+  }
+  function step() {
+    ctx.fillStyle = 'rgba(13,20,32,0.08)'; ctx.fillRect(0, 0, w, h);
+    const s = w / 900;
+    ctx.lineWidth = Math.max(1, s);
+    for (const p of pts) {
+      const a = Math.sin(p.x / w * 3 + t) * 1.2 + Math.cos(p.y / h * 4 - t * 0.7) * 1.1 - 0.4;
+      const nx = p.x + Math.cos(a) * 1.6 * s, ny = p.y + Math.sin(a) * 1.6 * s;
+      ctx.strokeStyle = p.c; ctx.globalAlpha = 0.7;
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(nx, ny); ctx.stroke();
+      p.x = nx; p.y = ny;
+      if (p.x < 0 || p.x > w || p.y < 0 || p.y > h) { p.x = Math.random() * w; p.y = Math.random() * h; }
+    }
+    ctx.globalAlpha = 1; t += 0.004;
+  }
+  function loop() { step(); requestAnimationFrame(loop); }
+  size(); window.addEventListener('resize', size);
+  if (still) { for (let i = 0; i < 160; i++) step(); } else loop();
+})();
+</script>
+</body>
+</html>
