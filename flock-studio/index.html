@@ -1,0 +1,1728 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flock Studio</title>
+<meta name="description" content="A flock of thousands of birds that moves to music, with fireworks. Generative art in the browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Manrope:wght@500;700&display=swap">
+<style>
+body{margin:0}*{box-sizing:border-box;min-width:0}
+.mm{--bg:#e4e3e0;--field:#d8d7d3;--line:#cfcdc8;--ink:#1c1c1e;--mute:#5f5f64;--faint:#a3a19c;--track:#c4c2bd;--pop:#fff;color-scheme:light}
+.mm.dark{--bg:#161618;--field:#26262a;--line:#2c2c30;--ink:#ecebe7;--mute:#9d9b96;--faint:#55545a;--track:#3a3a3e;--pop:#222225;color-scheme:dark}
+.mm.p0{--acc:#2F7FD8}.mm.p1{--acc:#FF7A3D}.mm.p2{--acc:#5FB98E}.mm.p3{--acc:#E8323C}.mm.p4{--acc:#3DF5B0}.mm.p5{--acc:#FF9EC4}.mm.p6{--acc:#F5D90A}.mm.p7{--acc:#FF2FD0}.mm.p8{--acc:#9A9A9A}.mm.p9{--acc:#1FB6C9}.mm.p10{--acc:#FF6B5A}.mm.p11{--acc:#F2C14E}
+.mm button,.mm .file{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;display:inline-flex;align-items:center;gap:8px;border-radius:8px}
+.mm :focus-visible{outline:1.5px solid var(--ink);outline-offset:3px}
+.mm .play{width:40px;height:40px;justify-content:center;border-radius:50% !important;background:var(--ink) !important;color:var(--bg) !important}.mm .play:hover{opacity:.85}
+.mm .mot .tb{color:var(--mute);margin-left:-8px}.mm .mot .tb:hover{color:var(--ink)}
+.mm .tb{height:36px;padding:0 12px}.mm .tb.ic{width:36px;padding:0;justify-content:center}.mm .tb:hover{background:var(--field)}
+.mm .xmenu button{height:40px;padding:0 12px;justify-content:space-between;width:100%}.mm .xmenu button:hover{background:var(--field)}
+.mm .seg button{padding:2px 0 4px;color:var(--mute);border-radius:0}.mm .seg button:hover{color:var(--ink)}
+.mm .seg button[aria-pressed=true],.mm [role=tab][aria-selected=true]{color:var(--ink);font-weight:500;box-shadow:inset 0 -1px 0 var(--ink)}
+.mm [role=tab]{padding:10px 0;color:var(--mute);border-radius:0}
+.mm .mot button{gap:8px;min-height:32px;color:var(--mute)}.mm .mot button:hover,.mm .mot button[aria-pressed=true]{color:var(--ink)}
+.mm .mot button.dot::before{content:'';width:6px;height:6px;border-radius:50%;border:1px solid var(--faint);box-sizing:border-box}
+.mm .mot button.dot[aria-pressed=true]::before{background:var(--acc);border-color:var(--acc)}
+.mm input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:20px;margin:0;cursor:pointer;background-color:transparent;background-image:linear-gradient(var(--ink),var(--ink)),linear-gradient(var(--track),var(--track));background-repeat:no-repeat;background-position:left center,left center}
+.mm input[type=range]::-webkit-slider-runnable-track{height:20px;background:transparent}.mm input[type=range]::-moz-range-track{background:transparent}
+.mm input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:4px;border-radius:50%;background:var(--pop);border:1px solid var(--ink)}
+.mm input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:var(--pop);border:1px solid var(--ink)}
+.mm select{width:100%;font:inherit;min-height:36px;padding:0 10px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px}
+.mm .pill{height:36px;padding:0 16px;border-radius:999px;border:1px solid var(--line)}.mm .pill:hover{border-color:var(--ink)}
+.mm .pill.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:500}
+.mm .lnk{font-size:12px;color:var(--mute);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--faint)}.mm .lnk:hover{color:var(--ink)}
+.mm .drop{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px dashed var(--line);border-radius:10px;color:var(--mute);cursor:pointer;position:relative}.mm .drop:hover{border-color:var(--ink) !important}
+.mm .drop input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.mm .file{position:relative;height:32px;padding:0 12px;border:1px solid var(--line)}.mm .file:hover{border-color:var(--ink)}.mm .file input{position:absolute;opacity:0;width:1px;height:1px}
+.mm .sw{height:22px;border-radius:4px;display:block;width:100%}.mm .sw.on{outline:1px solid var(--ink);outline-offset:3px}
+.mm .clip{display:flex;flex-direction:column;align-items:stretch;gap:5px;width:100%;padding:10px 0 11px;border-radius:0;border-bottom:1px solid var(--line);text-align:left;color:var(--mute)}
+.mm .clip .cn{display:flex;justify-content:space-between;align-items:baseline;color:var(--ink)}
+.mm .clip[aria-pressed=true] .cn{font-weight:500}
+.mm .clip[aria-pressed=true] .cn>span:first-child::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:1px}
+.mm .clip .cb{color:var(--mute);font-weight:400;font-variant-numeric:tabular-nums}
+.mm .clip .ct{display:block;height:1px;background:var(--track)}.mm .clip .ct i{display:block;height:1px;background:var(--ink)}
+.mm .clip .cd{font-size:12px}.mm .clip:hover .cd{color:var(--ink)}
+.mm.pc{--acc:var(--ink)}
+.mm .addsw{justify-content:center;font-size:12px;color:var(--mute);border:1px dashed var(--faint) !important;border-radius:4px}.mm .addsw:hover{color:var(--ink);border-color:var(--ink) !important}
+.mm .well{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--mute);cursor:pointer}
+.mm input[type=color]{-webkit-appearance:none;appearance:none;width:30px;height:30px;padding:0;border:1px solid var(--line);border-radius:50%;background:none;cursor:pointer}
+.mm input[type=color]:hover{border-color:var(--ink)}
+.mm input[type=color]::-webkit-color-swatch-wrapper{padding:2px}.mm input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}.mm input[type=color]::-moz-color-swatch{border:0;border-radius:50%}
+.mm .mbtn{height:32px;padding:0 12px 0 14px;border:1px solid var(--line) !important;border-radius:999px !important;color:var(--ink);font-weight:500;max-width:300px}
+.mm .mbtn:hover,.mm .mbtn[aria-expanded=true]{border-color:var(--ink) !important}
+.mm .mbtn .mbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mm .mbtn.idle{background:var(--ink);color:var(--bg);border-color:var(--ink) !important}
+.mm .mbtn.idle::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--acc);flex:none;animation:mmpulse 1.6s ease-in-out infinite}
+@keyframes mmpulse{50%{opacity:.25;transform:scale(.7)}}
+@media (prefers-reduced-motion:reduce){.mm .mbtn.idle::before{animation:none}}
+.mm .mstep{width:28px !important;height:28px;color:var(--mute)}.mm .mstep:hover{color:var(--ink)}
+.mm .mhead{padding:10px 12px 4px;font-size:12px;color:var(--mute)}
+.mm .mrow{width:100%;justify-content:space-between;align-items:center;padding:8px 12px;text-align:left;color:var(--ink);font-size:13px}
+.mm .mrow:hover{background:var(--field)}
+.mm .mrow .mrn{display:flex;flex-direction:column;gap:1px;min-width:0}
+.mm .mrow .mrs{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.mm .mrow .mrb{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;flex:none}
+.mm .mrow[aria-selected=true]{font-weight:500}
+.mm .mrow[aria-selected=true] .mrn>span:first-child::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:1px}
+.mm .song{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--line)}.mm .song .clip{border-bottom:0}
+.mm details>summary{color:var(--mute);cursor:pointer;width:max-content}.mm details>summary:hover{color:var(--ink)}
+@media(max-width:760px){.mm .tbt,.mm .mark span{display:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// Minimal runtime for the Flock Studio template: {{holes}}, <sc-if>, <sc-for>, refs and events.
+class DCLogic {
+  constructor(props) { this.props = props || {}; this.state = {}; this._cbs = []; this._queued = false; }
+  setState(patch, cb) {
+    const p = typeof patch === 'function' ? patch(this.state, this.props) : patch;
+    if (p) this.state = Object.assign({}, this.state, p);
+    if (cb) this._cbs.push(cb);
+    if (!this._queued) {
+      this._queued = true;
+      queueMicrotask(() => {
+        this._queued = false;
+        if (this._render) this._render();
+        const cbs = this._cbs; this._cbs = [];
+        cbs.forEach((f) => { try { f(); } catch (e) { console.error(e); } });
+      });
+    }
+  }
+}
+
+(function () {
+  let pending = [];
+  const HOLE = /\{\{\s*([^}]+?)\s*\}\}/g;
+  const ONLY = /^\s*\{\{\s*([^}]+?)\s*\}\}\s*$/;
+  const look = (scope, path) => path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), scope);
+  const val = (scope, raw) => {
+    const m = raw.match(ONLY);
+    if (m) return look(scope, m[1]);
+    return raw.replace(HOLE, (_, p) => { const v = look(scope, p); return v == null ? '' : String(v); });
+  };
+
+  // ---- build a virtual tree from the template for the current values ----
+  function build(node, scope, out) {
+    if (node.nodeType === 3) {
+      const t = node.nodeValue;
+      if (!t.trim() && t.includes('\n')) return;
+      out.push({ text: t.includes('{{') ? val(scope, t) : t });
+      return;
+    }
+    if (node.nodeType !== 1) return;
+    const tag = node.localName;
+    if (tag === 'sc-if' || tag === 'sc-for') {
+      const kids = [];
+      if (tag === 'sc-if') {
+        if (val(scope, node.getAttribute('value'))) node.childNodes.forEach((c) => build(c, scope, kids));
+      } else {
+        const list = val(scope, node.getAttribute('list')) || [], as = node.getAttribute('as');
+        list.forEach((item) => {
+          const s = Object.create(scope); s[as] = item;
+          node.childNodes.forEach((c) => build(c, s, kids));
+        });
+      }
+      out.push({ tag, ns: null, attrs: { style: 'display:contents' }, ev: {}, ref: null, kids });
+      return;
+    }
+    const v = { tag, ns: node.namespaceURI, attrs: {}, ev: {}, ref: null, kids: [] };
+    for (const a of node.attributes) {
+      const n = a.name;
+      if (n.startsWith('hint-')) continue;
+      if (n === 'ref') { v.ref = val(scope, a.value); continue; }
+      if (n.startsWith('on') && ONLY.test(a.value)) {
+        let e = n.slice(2);
+        if (e === 'change') {
+          const type = (node.getAttribute('type') || '').toLowerCase();
+          e = (tag === 'textarea' || (tag === 'input' && !['checkbox', 'radio', 'file'].includes(type))) ? 'input' : 'change';
+        }
+        v.ev[e] = val(scope, a.value);
+        continue;
+      }
+      v.attrs[n] = a.value.includes('{{') ? val(scope, a.value) : a.value;
+    }
+    node.childNodes.forEach((c) => build(c, scope, v.kids));
+    out.push(v);
+  }
+
+  // ---- create / patch real DOM ----
+  function setAttr(el, n, x) {
+    if (n === 'value' && 'value' in el && el.localName !== 'option') { const s = x == null ? '' : String(x); if (el.value !== s) el.value = s; return; }
+    if (n === 'checked' && el.localName === 'input') { el.checked = !!x; return; }
+    if (x == null || (x === false && !n.startsWith('aria-'))) el.removeAttribute(n);
+    else el.setAttribute(n, x === true && !n.startsWith('aria-') ? '' : String(x));
+  }
+  function create(v) {
+    if ('text' in v) return document.createTextNode(v.text);
+    const el = v.ns && v.ns !== 'http://www.w3.org/1999/xhtml' ? document.createElementNS(v.ns, v.tag) : document.createElement(v.tag);
+    el._h = {};
+    v.kids.forEach((k) => el.appendChild(create(k)));
+    for (const n in v.attrs) setAttr(el, n, v.attrs[n]);
+    for (const e in v.ev) bind(el, e, v.ev[e]);
+    if (v.ref) { el._ref = v.ref; pending.push([v.ref, el]); }
+    return el;
+  }
+  function bind(el, e, fn) {
+    if (!(e in el._h)) el.addEventListener(e, (ev) => { const f = el._h[e]; if (f) f(ev); });
+    el._h[e] = fn;
+  }
+  function drop(el) {
+    if (el.nodeType !== 1) return;
+    el.childNodes.forEach(drop);
+    if (el._ref) { const r = el._ref; el._ref = null; r(null); }
+  }
+  function same(el, v) { return 'text' in v ? el.nodeType === 3 : el.nodeType === 1 && el.localName === v.tag; }
+  function patch(el, old, v) {
+    if ('text' in v) { if (el.nodeValue !== v.text) el.nodeValue = v.text; return; }
+    patchKids(el, old ? old.kids : [], v.kids);
+    const oa = old ? old.attrs : {};
+    for (const n in oa) if (!(n in v.attrs)) el.removeAttribute(n);
+    for (const n in v.attrs) if (!old || oa[n] !== v.attrs[n] || n === 'value' || n === 'checked') setAttr(el, n, v.attrs[n]);
+    for (const e in el._h) if (!(e in v.ev)) el._h[e] = null;
+    for (const e in v.ev) bind(el, e, v.ev[e]);
+    if (v.ref !== el._ref) { if (el._ref) el._ref(null); el._ref = v.ref; if (v.ref) pending.push([v.ref, el]); }
+  }
+  function patchKids(parent, olds, news) {
+    const els = Array.from(parent.childNodes);
+    news.forEach((v, i) => {
+      const el = els[i];
+      if (el && same(el, v)) patch(el, olds[i], v);
+      else { const n = create(v); if (el) { drop(el); parent.replaceChild(n, el); } else parent.appendChild(n); }
+    });
+    for (let i = news.length; i < els.length; i++) { drop(els[i]); parent.removeChild(els[i]); }
+  }
+
+  window.mountDC = function (mount, templateHTML, Component, props) {
+    const tpl = document.createElement('template');
+    tpl.innerHTML = templateHTML;
+    const roots = Array.from(tpl.content.childNodes);
+    const comp = new Component(props);
+    let prev = [];
+    comp._render = () => {
+      let vals;
+      try { vals = comp.renderVals(); } catch (e) { console.error(e); return; }
+      const next = [];
+      roots.forEach((n) => build(n, vals, next));
+      patchKids(mount, prev, next);
+      const p = pending; pending = []; p.forEach(([f, el]) => f(el));
+      prev = next;
+    };
+    comp._render();
+    if (comp.componentDidMount) comp.componentDidMount();
+    window.addEventListener('pagehide', () => { if (comp.componentWillUnmount) comp.componentWillUnmount(); });
+    return comp;
+  };
+})();
+
+</script>
+<script>
+
+const PALETTES = {
+  Tide:  { bg: '#0B1220', colors: ['#5EC8E5', '#2F7FD8', '#E8F1F2'], chord: [110, 164.81, 220, 277.18] },
+  Ember: { bg: '#140D0B', colors: ['#FF7A3D', '#FFC15E', '#D9364A'], chord: [73.42, 110, 146.83, 174.61] },
+  Moss:  { bg: '#0E130E', colors: ['#A6D96A', '#5FB98E', '#F2E8C9'], chord: [98, 146.83, 196, 246.94] },
+  'July 4th': { bg: '#000000', colors: ['#E8323C', '#F5F7FF', '#2F6BFF'], chord: [130.81, 196, 261.63, 329.63] },
+  Aurora:   { bg: '#050B14', colors: ['#3DF5B0', '#7B6CF6', '#D4F7FF'], chord: [87.31, 130.81, 174.61, 220] },
+  Sakura:   { bg: '#1A0F14', colors: ['#FF9EC4', '#F6D6E3', '#B05A8C'], chord: [116.54, 174.61, 233.08, 293.66] },
+  Citrus:   { bg: '#121206', colors: ['#F5D90A', '#8CD13A', '#FF8A1F'], chord: [146.83, 220, 293.66, 369.99] },
+  Neon:     { bg: '#08020F', colors: ['#FF2FD0', '#00E5FF', '#B6FF3B'], chord: [82.41, 123.47, 164.81, 196] },
+  Mono:     { bg: '#0A0A0A', colors: ['#FFFFFF', '#9A9A9A', '#5C5C5C'], chord: [110, 164.81, 220, 261.63] },
+  'Deep sea': { bg: '#020B12', colors: ['#1FB6C9', '#0E5A8A', '#9FF0E0'], chord: [65.41, 98, 130.81, 155.56] },
+  Sunset:   { bg: '#120814', colors: ['#FF6B5A', '#FFB347', '#9B5DE5'], chord: [103.83, 155.56, 207.65, 261.63] },
+  Gold:     { bg: '#0C0A06', colors: ['#F2C14E', '#E8E1C9', '#B07A2A'], chord: [92.5, 138.59, 185, 233.08] }
+};
+const PAL_NAMES = Object.keys(PALETTES);
+// the presets offered in the panel; the others still load from older recipes
+const SHOWN = ['Tide', 'Ember', 'Moss', 'July 4th', 'Aurora', 'Sunset', 'Mono'];
+const FRAMES = {
+  wide:     { label: '16:9', long: 'Wide 16:9', ratio: 16 / 9, w: 1920, h: 1080 },
+  square:   { label: '1:1', long: 'Square 1:1', ratio: 1, w: 1080, h: 1080 },
+  portrait: { label: '4:5', long: 'Portrait 4:5', ratio: 4 / 5, w: 1080, h: 1350 },
+  story:    { label: '9:16', long: 'Vertical 9:16', ratio: 9 / 16, w: 1080, h: 1920 }
+};
+const TRACKS = {
+  hum:      { label: 'Hum', note: 'A soft chord that swells as the flock speeds up.' },
+  nocturne: { pad: 'warm', label: 'Nocturne', bpm: 68, beat: 'Heartbeat kick under long chords and bells.', note: 'Slow and spacious: long chords, scattered bells, a heartbeat kick.', prog: [[57, 60, 64, 67], [53, 57, 60, 64], [48, 52, 55, 59], [55, 59, 62, 65]] },
+  pulse:    { pad: 'bloom', label: 'Pulse', bpm: 112, beat: 'Four on the floor with a rolling bass.', note: 'Steady electronic: four-on-the-floor kick, rolling bass, plucked arpeggios.', prog: [[57, 60, 64, 67], [53, 57, 60, 64], [48, 55, 60, 64], [55, 59, 62, 67]] },
+  parade:   { pad: 'brass', label: 'Parade', bpm: 124, beat: 'Marching snare, claps and brass stabs.', note: 'Bright and festive: brass stabs, claps and drum fills. Made for fireworks.', prog: [[60, 64, 67, 72], [55, 59, 62, 67], [57, 60, 64, 69], [53, 57, 60, 65]] },
+  lullaby:  { pad: 'warm', label: 'Lullaby', bpm: 56, beat: 'No drums at all: a music box over a low, soft hum.', note: 'Very slow and drumless. With no beats to push it, the flock just drifts.', prog: [[60, 64, 67, 71], [57, 60, 64, 67], [53, 57, 60, 64], [55, 59, 62, 67]] },
+  boombap:  { pad: 'keys', label: 'Boom bap', bpm: 86, beat: 'Swung hip-hop: a lazy kick and a late snare.', note: 'Laid-back and swung. The flock lurches on the off-beat kicks.', prog: [[57, 60, 64, 67], [50, 53, 57, 60], [52, 55, 59, 62], [57, 60, 64, 67]] },
+  waltz:    { pad: 'strings', label: 'Waltz', bpm: 108, beat: 'Three beats to the bar: oom, pah, pah.', note: 'In three. One strong push, then two gentle ones, over and over.', prog: [[55, 59, 62, 67], [52, 55, 59, 64], [48, 52, 55, 60], [50, 54, 57, 62]] },
+  breakbeat:{ pad: 'harp', label: 'Breakbeat', bpm: 136, beat: 'Broken kicks, ghost snares, busy hats.', note: 'Choppy and uneven. The pushes land at irregular moments.', prog: [[50, 53, 57, 60], [46, 50, 53, 57], [48, 52, 55, 58], [45, 49, 52, 57]] },
+  fountain: { show: true, style: 'fountain', pad: 'warm', label: 'Fountain', bpm: 76, beat: 'Piano and cello; brushes lift it into jets and a ring.', note: 'A slow, lyrical show. Watch for the jets when the drums come in, and the ring at the peak.', prog: [[60, 64, 67, 72], [57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67]],
+    sections: [['gather', 2, 0], ['sweep', 2, 1], ['rise', 2, 2], ['bloom', 2, 3], ['ripple', 2, 1], ['hush', 1, 0]] },
+  overture: { show: true, style: 'overture', pad: 'strings', label: 'Overture', bpm: 96, beat: 'Grand and dramatic: sweeping arcs, timpani, a burst of jets.', note: 'Big and bold. Drum rolls signal each change, and the climax fills the frame.', prog: [[50, 57, 62, 65], [46, 53, 58, 62], [48, 55, 60, 64], [45, 52, 57, 61]],
+    sections: [['sweep', 2, 1], ['rise', 2, 2], ['sweep', 1, 2], ['rise', 1, 3], ['bloom', 2, 3], ['gather', 2, 0]] },
+  ripples:  { show: true, style: 'ripples', steps: 12, pad: 'glass', label: 'Ripples', bpm: 66, beat: 'No drums: music box in a lilting three, with water drops.', note: 'The gentlest show. Waves of rings move through the flock, with one soft bloom.', prog: [[64, 67, 71, 74], [60, 64, 67, 71], [57, 60, 64, 67], [59, 62, 66, 69]],
+    sections: [['ripple', 2, 0], ['ripple', 2, 1], ['sweep', 2, 1], ['bloom', 2, 2], ['ripple', 2, 0]] },
+  anthem:   { pad: 'strings', label: 'Anthem', bpm: 72, beat: 'A slow, proud brass melody with timpani and cymbals.', note: 'Stately and broad: a horn melody over strings, timpani on the downbeats.', prog: [[48, 55, 60, 64], [53, 57, 60, 65], [55, 59, 62, 67], [57, 60, 64, 69], [53, 57, 60, 65], [48, 55, 60, 64], [55, 59, 62, 67], [48, 55, 60, 64]],
+    mel: [67, 67, 72, 71, 69, 65, 69, 72, 71, 67, 74, 71, 72, -1, 69, 64, 65, 69, 72, 77, 76, 74, 72, 67, 71, 74, 72, 71, 72, -1, -1, -1] },
+  fanfare:  { pad: 'brass', label: 'Fanfare', bpm: 104, beat: 'Trumpet calls, timpani and snare rolls.', note: 'Bright trumpet calls answered by brass chords, with a snare roll into each phrase.', prog: [[48, 55, 60, 64], [55, 59, 62, 67], [53, 57, 60, 65], [55, 59, 62, 67]],
+    mel: [67, -1, 67, 67, 72, -1, -1, -1, 71, 72, 74, -1, 72, -1, -1, -1, 76, -1, 74, 72, 74, -1, 71, -1, 72, 71, 69, 67, 67, -1, -1, -1] },
+  fife:     { pad: 'harp', label: 'Fife & drum', bpm: 116, beat: 'A piping fife over a marching snare and bass drum.', note: 'A brisk old-style march: a high fife tune over snare rudiments.', prog: [[48, 55, 60, 64], [48, 55, 60, 64], [50, 53, 57, 62], [55, 59, 62, 67]],
+    mel: [72, 74, 76, 72, 74, 71, 67, -1, 72, 74, 76, 77, 79, -1, 76, -1, 77, 76, 74, 72, 74, 72, 71, 69, 67, 71, 74, 71, 72, -1, 72, -1] },
+  dnb:      { pad: 'deep', label: 'Drum & bass', bpm: 174, beat: 'Very fast breaks over a deep sub bass.', note: 'The fastest clip. The current races and the flock barely settles.', prog: [[52, 55, 59, 62], [48, 52, 55, 59], [50, 53, 57, 60], [47, 50, 54, 57]] },
+  file:     { label: 'Your music', note: 'Play an audio file from your computer. It stays on this device and loops.' }
+};
+const PADS = {
+  glass:   { wave: 'sine', det: [0], oct: 12, cut: 3000, gain: 0.018, att: 1.5, shimmer: 0.35 },      // music box halo
+  warm:    { wave: 'triangle', det: [-4, 4], oct: 0, cut: 700, gain: 0.02, att: 1.4 },                // soft felt
+  keys:    { wave: 'sine', det: [0], oct: 0, cut: 2200, gain: 0.05, att: 0.01, pluck: 1.4, shimmer: 0.25 }, // electric piano
+  strings: { wave: 'triangle', det: [-6, 6], oct: 0, cut: 1300, gain: 0.018, att: 0.5 },              // bowed, in three
+  bloom:   { wave: 'sine', det: [-3, 3], oct: 0, cut: 1800, gain: 0.022, att: 0.3, thin: true },      // clean electronic
+  brass:   { wave: 'triangle', det: [0], oct: 0, cut: 1600, gain: 0.03, att: 0.04, pluck: 0.9 },      // short festive hits
+  harp:    { wave: 'triangle', det: [0], oct: 12, cut: 2600, gain: 0.03, att: 0.01, pluck: 0.8 },     // plucked, choppy
+  deep:    { wave: 'sine', det: [0], oct: -12, cut: 500, gain: 0.03, att: 0.6, thin: true }           // dark sub swell
+};
+const SOURCE_ORDER = ['off', 'hum', 'ocean', 'rain', 'wind', 'birds', 'night', 'fountain', 'overture', 'ripples', 'nocturne', 'pulse', 'parade', 'lullaby', 'boombap', 'waltz', 'breakbeat', 'dnb', 'file'];
+const SHOW_ORDER = ['ripples', 'fountain', 'overture'];
+// in the music picker: clips with a strong beat first, because the flock's reaction to them is the most striking
+const BEAT_ORDER = ['pulse', 'breakbeat', 'dnb', 'boombap'];
+// patriotic pieces: they come with the fireworks
+const PATRIOTIC = ['parade', 'anthem', 'fanfare', 'fife'];
+const CALM_ORDER = ['lullaby', 'nocturne', 'waltz'];
+const NATURE_ORDER = ['ocean', 'rain', 'wind', 'birds', 'night'];
+Object.assign(TRACKS, {
+  ocean: { nature: true, dance: 'ripple', bpm: 60, label: 'Ocean', beat: 'Slow waves rolling in. The flock ripples with each one.', note: 'Waves break every few seconds, with the odd gull. Each swell pushes rings through the flock.' },
+  rain:  { nature: true, bpm: 60, label: 'Rain', beat: 'Steady rain on leaves, with distant thunder now and then.', note: 'Thousands of drops brighten the trails; thunder rolls send the flock outward.' },
+  wind:  { nature: true, dance: 'sweep', bpm: 60, label: 'Wind', beat: 'Gusts through trees. The flock leans and sways with them.', note: 'The wind rises and falls, and gusts sweep the flock from side to side.' },
+  birds: { nature: true, bpm: 60, label: 'Birdsong', beat: 'A dawn chorus: trills, whistles and warbles all around.', note: 'Birds call from left and right. Each song flickers through the trails.' },
+  night: { nature: true, bpm: 60, label: 'Night', beat: 'Crickets, frogs and the occasional owl.', note: 'A summer night. Crickets keep a quiet pulse; frogs and an owl break in.' }
+});
+const SHOW_NAMES = { gather: 'Gathering', sweep: 'Sweeping', rise: 'Fountains', bloom: 'Bloom', ripple: 'Ripples', hush: 'Hush' };
+const CLIP_ORDER = ['lullaby', 'nocturne', 'boombap', 'waltz', 'pulse', 'parade', 'breakbeat', 'dnb'];
+const TOUR = ['lullaby', 'boombap', 'waltz', 'breakbeat', 'dnb'];
+const TOUR_SECS = 10;
+const CLIP_SECS = 10, CLIP_FADE = 2.5; // every built-in piece plays for 10 seconds, then fades out
+const FW_VOLUME = 0.3;
+const END_FADE = 5; // seconds: music and picture fade out together after the finale
+const fmtTime = (sec) => { const m = Math.floor(sec / 60), s2 = Math.round(sec % 60); return m + ':' + (s2 < 10 ? '0' : '') + s2; };
+const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+function quietly(fn) { try { const r = fn(); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const mq = (q) => typeof window !== 'undefined' && window.matchMedia && window.matchMedia(q).matches;
+    this.state = {
+      palette: null, flocking: null, count: null, trail: null, reach: null,
+      speed: 1, layer: 'all', mode: 'none', paused: mq('(prefers-reduced-motion: reduce)'), big: false, flock: true,
+      fireworks: 'off', fwRate: 0.5, fwSound: false, fwTrack: 'parade',
+      source: TOUR[0], lastSource: TOUR[0], audioPending: true, volume: 0.8, response: 0.8, fileName: '', fileReady: false, library: [], fileId: null, libRepeat: 'list', libMsg: '',
+      frame: 'square', dark: mq('(prefers-color-scheme: dark)'), tab: 'flock', menu: false,
+      dlg: null, imgUrl: '', saveNote: '', videoUrl: '', recording: false, recPct: 0, recMsg: '', recLen: '15', recQ: '8', recAudio: true,
+      recipeText: '', recipeMsg: '', custom: null, tour: true, tourStep: 0
+    };
+    this.parts = []; this.blooms = []; this.rockets = [];
+    this.finaleLeft = 0;
+    this.ptr = { x: -9999, y: -9999, on: false };
+    this.t = 0; this.tick = 0; this.avgSpeed = 0;
+    this.bass = 0; this.mid = 0; this.high = 0; this.bassAvg = 0; this.beat = 0; this.beats = 0; this.lastBeat = 0;
+    this.w = 0; this.h = 0;
+    this.setStage = (el) => { this.stage = el; };
+    this.setMeter = (el) => { this.meter = el; };
+    this.setFileInput = (el) => { this.fileInput = el; };
+    this.bufs = {}; this.songSeq = 0;
+    this.setRecCanvas = (el) => { this.recCanvas = el; this.recCtx = el ? el.getContext('2d') : null; if (el) this.sizeRecCanvas(); };
+    this.fsOn = false;
+    this.onFs = () => {
+      const on = !!document.fullscreenElement;
+      if (this.fsOn && !on && this.state.big) this.setState({ big: false });
+      this.fsOn = on;
+    };
+    this.toggleFull = () => {
+      if (this.state.big) {
+        this.setState({ big: false });
+        if (document.fullscreenElement && document.exitFullscreen) quietly(() => document.exitFullscreen());
+        return;
+      }
+      this.setState({ big: true });
+      const el = this.stage;
+      if (document.fullscreenEnabled && el && el.requestFullscreen) quietly(() => el.requestFullscreen());
+    };
+    this.setCanvas = (el) => {
+      if (el && el !== this.canvas) { this.canvas = el; this.start(); }
+      if (!el) this.stop();
+    };
+    this.onMove = (e) => {
+      const r = this.canvas.getBoundingClientRect();
+      this.ptr.x = (e.clientX - r.left) * (this.w / (r.width || 1));
+      this.ptr.y = (e.clientY - r.top) * (this.h / (r.height || 1));
+      this.ptr.on = true;
+    };
+    this.onLeave = () => { this.ptr.on = false; };
+  }
+
+  // ---------- settings ----------
+  get(k, d) { const v = this.state[k]; return v ?? this.props[k] ?? d; }
+  palName() { const n = this.state.palette || this.props.palette || 'Tide'; return PALETTES[n] || (n === 'Custom' && this.state.custom) ? n : 'Tide'; }
+  pal() { const n = this.palName(); return n === 'Custom' ? this.state.custom : PALETTES[n]; }
+  palOf(n) { return n === 'Custom' ? this.state.custom : PALETTES[n]; }
+
+  // your own colours: the first change copies the current palette, so you edit from what you see
+  setCustom(slot, hex) {
+    if (!/^#[0-9a-f]{6}$/i.test(hex)) return;
+    const base = this.pal(), c = { bg: base.bg, colors: base.colors.slice(), chord: base.chord };
+    if (slot === 'bg') c.bg = hex; else c.colors[slot] = hex;
+    const wasBg = this.pal().bg;
+    this.setState({ custom: c, palette: 'Custom' }, () => { if (slot === 'bg' && wasBg !== hex) this.wipe(); });
+  }
+  flockAmount() { return Math.max(0, Math.min(1, Number(this.get('flocking', 0)) || 0)); }
+
+  // ---------- lifecycle ----------
+  start() {
+    const c = this.canvas;
+    this.ctx = c.getContext('2d');
+    const fit = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const r = c.getBoundingClientRect();
+      this.w = Math.max(1, r.width); this.h = Math.max(1, r.height);
+      c.width = Math.round(this.w * dpr); c.height = Math.round(this.h * dpr);
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // the flock and the fireworks are painted on layers of their own, so either can be exported alone
+      if (!this.flCanvas) { this.flCanvas = document.createElement('canvas'); this.fwCanvas = document.createElement('canvas'); }
+      for (const L of [this.flCanvas, this.fwCanvas]) { L.width = c.width; L.height = c.height; }
+      this.flCtx = this.flCanvas.getContext('2d'); this.fwCtx = this.fwCanvas.getContext('2d');
+      this.flCtx.setTransform(dpr, 0, 0, dpr, 0, 0); this.fwCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      this.dpr = dpr;
+      this.wipe();
+    };
+    fit();
+    if (window.ResizeObserver) { this.ro = new ResizeObserver(fit); this.ro.observe(c); }
+    document.addEventListener('fullscreenchange', this.onFs);
+    const loop = () => { this.frame(); this.raf = requestAnimationFrame(loop); };
+    this.raf = requestAnimationFrame(loop);
+  }
+
+  stop() {
+    if (this.raf) cancelAnimationFrame(this.raf);
+    if (this.ro) this.ro.disconnect();
+    document.removeEventListener('fullscreenchange', this.onFs);
+    this.raf = null; this.ro = null;
+  }
+
+  componentWillUnmount() {
+    this.stop();
+    this.stopMusic();
+    if (this.rec && this.rec.state !== 'inactive') quietly(() => this.rec.stop());
+    if (this.ac) quietly(() => this.ac.close());
+    this.ac = null;
+  }
+
+  // the music fades out slowly while the screen fades to black, then everything stops
+  endShow() {
+    const vol = this.fwVolFrom != null && this.state.volume === FW_VOLUME ? this.fwVolFrom : this.state.volume;
+    this.fwVolFrom = null; this.finaleRestore = false;
+    this.setState({ fireworks: 'off', ended: true, tour: false, volume: vol });
+    this.showFlock(false);
+    if (this.master && this.ac) quietly(() => {
+      const g = this.master.gain, t = this.ac.currentTime;
+      g.cancelScheduledValues(t); g.setValueAtTime(Math.max(g.value, 0.0001), t); g.linearRampToValueAtTime(0.0001, t + END_FADE);
+    });
+    this.blackA = 0.001;
+  }
+
+  setMasterVolume() {
+    if (this.master && this.ac) quietly(() => { const g = this.master.gain, t = this.ac.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(this.state.volume, t); });
+  }
+
+  // Play or New flock after the finale: a fresh flock, and the music that was playing before
+  restartShow() {
+    this.blackA = 0; this.finaleEnd = false;
+    this.blooms = []; this.rockets = []; this.finaleLeft = 0; this.parts = [];
+    this.setState({ ended: false, paused: false });
+    this.setMasterVolume();
+    this.showFlock(true);
+    this.wipe();
+    if (this.ac) quietly(() => this.ac.resume());
+    if (this.state.lastSource && this.state.lastSource !== 'off') this.pickSource(this.state.lastSource, false, true);
+  }
+
+  wipe() {
+    if (!this.ctx) return;
+    if (this.state.ended) { this.ctx.globalCompositeOperation = 'source-over'; this.ctx.globalAlpha = 1; this.ctx.fillStyle = '#000'; this.ctx.fillRect(0, 0, this.w, this.h); return; }
+    for (const g of [this.ctx, this.flCtx]) {
+      if (!g) continue;
+      g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+      g.fillStyle = this.pal().bg; g.fillRect(0, 0, this.w, this.h);
+    }
+    if (this.fwCtx) { this.fwCtx.globalCompositeOperation = 'source-over'; this.fwCtx.clearRect(0, 0, this.w, this.h); }
+  }
+
+  spawn() {
+    const x = Math.random() * this.w, y = Math.random() * this.h;
+    return { x, y, px: x, py: y, vx: 0, vy: 0, c: (Math.random() * 3) | 0 };
+  }
+
+  // ---------- fireworks ----------
+  burst(x, y, n) {
+    const shell = (Math.random() * 3) | 0, power = 0.8 + Math.random() * 0.6;
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, s = (2.5 + Math.random() * 4.5) * power;
+      const c = Math.random() < 0.65 ? shell : (Math.random() * 3) | 0;
+      this.blooms.push({ x, y, px: x, py: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, c, g: 0.06, decay: 0.007 + Math.random() * 0.007 });
+    }
+    if (this.blooms.length > 9000) this.blooms.splice(0, this.blooms.length - 9000);
+  }
+
+  launch(tx, ty) {
+    const H = this.h, g = 0.06, x = tx + (Math.random() - 0.5) * 120, y = H + 8;
+    const v0 = Math.sqrt(2 * g * Math.max(40, y - ty));
+    this.rockets.push({ x, y, px: x, py: y, vx: (tx - x) / (v0 / g), vy: -v0, c: (Math.random() * 3) | 0 });
+    this.whistle(x);
+  }
+
+  // ---------- audio graph ----------
+  ensureAudio() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    if (!this.ac) {
+      const ac = this.ac = new AC();
+      this.master = ac.createGain(); this.master.gain.value = this.state.volume; this.master.connect(ac.destination);
+      const comp = ac.createDynamicsCompressor(); comp.threshold.value = -12; comp.ratio.value = 3; comp.connect(this.master);
+      this.analyser = ac.createAnalyser(); this.analyser.fftSize = 1024; this.analyser.smoothingTimeConstant = 0.5;
+      this.analyser.connect(comp);
+      this.fbuf = new Uint8Array(this.analyser.frequencyBinCount);
+      this.musicBus = ac.createGain(); this.musicBus.gain.value = 0.9; this.musicBus.connect(this.analyser);
+      this.sfx = ac.createGain(); this.sfx.gain.value = 1; this.sfx.connect(comp);
+      // a long, dark open-air reverb so bursts sound distant and big rather than close and thin
+      if (ac.createConvolver) {
+        const sr = ac.sampleRate, n = Math.floor(sr * 3.2), ir = ac.createBuffer(2, n, sr);
+        for (let ch = 0; ch < 2; ch++) {
+          const d = ir.getChannelData(ch); let lp = 0;
+          for (let i = 0; i < n; i++) { lp = lp * 0.86 + (Math.random() * 2 - 1) * 0.14; d[i] = lp * Math.pow(1 - i / n, 2.6) * 2.2; }
+        }
+        this.verb = ac.createConvolver(); this.verb.buffer = ir;
+        const vg = ac.createGain(); vg.gain.value = 0.55; this.verb.connect(vg); vg.connect(comp);
+        this.sfx.connect(this.verb);
+      }
+      const len = Math.floor(ac.sampleRate * 2), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      this.noise = buf;
+    }
+    if (!this.state.paused) quietly(() => this.ac.resume());
+    return true;
+  }
+
+  audioLive() { return this.ac && this.ac.state === 'running'; }
+
+  pan(x) {
+    const ac = this.ac;
+    if (!ac.createStereoPanner) return this.sfx;
+    const p = ac.createStereoPanner();
+    p.pan.value = Math.max(-0.9, Math.min(0.9, (x / (this.w || 1)) * 2 - 1));
+    p.connect(this.sfx);
+    return p;
+  }
+
+  env(g, t, a, peak, d) {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
+  }
+
+  noiseHit(t, type, freq, q, peak, d, out) {
+    const ac = this.ac, s = ac.createBufferSource(); s.buffer = this.noise;
+    const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+    const g = ac.createGain(); this.env(g, t, 0.001, peak, d);
+    s.connect(f); f.connect(g); g.connect(out);
+    s.start(t, Math.random() * 1.5, d + 0.05);
+  }
+
+  tone(t, type, f, peak, a, d, out, filt) {
+    const ac = this.ac, o = ac.createOscillator(); o.type = type; o.frequency.value = f;
+    const g = ac.createGain(); this.env(g, t, a, peak, d);
+    if (filt) { const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = filt; o.connect(lp); lp.connect(g); }
+    else o.connect(g);
+    g.connect(out); o.start(t); o.stop(t + a + d + 0.05);
+  }
+
+  // fireworks sounds
+  // a firework: a deep thump you feel more than hear, a dark rolling body, then a sparse
+  // crackle that arrives a moment later as the sparks spread. no bright tones.
+  boom(x, size) {
+    if (!this.audioLive() || !this.state.fwSound) return;
+    const ac = this.ac, t = ac.currentTime + 0.02;
+    if (this.lastBoom && t - this.lastBoom < 0.09) return;
+    this.lastBoom = t;
+    const out = this.pan(x), v = Math.min(1, size);
+    // sub thump
+    const o = ac.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(78, t); o.frequency.exponentialRampToValueAtTime(30, t + 0.6);
+    const og = ac.createGain(); og.gain.setValueAtTime(0.0001, t); og.gain.exponentialRampToValueAtTime(0.9 * v, t + 0.012); og.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
+    o.connect(og); og.connect(out); o.start(t); o.stop(t + 1.2);
+    // body: low-passed noise that closes down slowly
+    const s = ac.createBufferSource(); s.buffer = this.noise;
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.4;
+    lp.frequency.setValueAtTime(900, t); lp.frequency.exponentialRampToValueAtTime(90, t + 1.6);
+    const ng = ac.createGain(); ng.gain.setValueAtTime(0.0001, t); ng.gain.exponentialRampToValueAtTime(0.75 * v, t + 0.015); ng.gain.exponentialRampToValueAtTime(0.0001, t + 2);
+    s.connect(lp); lp.connect(ng); ng.connect(out); s.start(t, Math.random() * 0.5, 2.1);
+    // crackle: short, soft, mid-pitched pops scattered over a second
+    const n = 10 + ((Math.random() * 14) | 0);
+    for (let i = 0; i < n; i++) {
+      const tc = t + 0.45 + Math.pow(Math.random(), 0.7) * 1.3;
+      this.noiseHit(tc, 'bandpass', 1400 + Math.random() * 2200, 1.6, (0.05 + Math.random() * 0.07) * v, 0.018 + Math.random() * 0.02, out);
+    }
+  }
+
+  // the rocket going up: a quiet airy whoosh rather than a whistle
+  whistle(x) {
+    if (!this.audioLive() || !this.state.fwSound) return;
+    const ac = this.ac, t = ac.currentTime;
+    if (this.lastWhistle && t - this.lastWhistle < 0.15) return;
+    this.lastWhistle = t;
+    const s = ac.createBufferSource(); s.buffer = this.noise;
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.2;
+    bp.frequency.setValueAtTime(300, t); bp.frequency.exponentialRampToValueAtTime(1300, t + 1);
+    const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.09, t + 0.5); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.05);
+    s.connect(bp); bp.connect(g); g.connect(this.pan(x)); s.start(t, Math.random(), 1.1);
+  }
+
+  // ---------- instruments ----------
+  kick(t, v) {
+    const ac = this.ac, o = ac.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+    const g = ac.createGain(); this.env(g, t, 0.002, 0.95 * v, 0.34);
+    o.connect(g); g.connect(this.mOut); o.start(t); o.stop(t + 0.4);
+  }
+  snare(t, v) { this.noiseHit(t, 'bandpass', 1800, 0.8, 0.45 * v, 0.16, this.mOut); this.tone(t, 'triangle', 190, 0.22 * v, 0.001, 0.08, this.mOut); }
+  hat(t, v, open) { this.noiseHit(t, 'highpass', 7500, 0.7, 0.16 * v, open ? 0.18 : 0.04, this.mOut); }
+  clap(t, v) { for (let i = 0; i < 3; i++) this.noiseHit(t + i * 0.012, 'bandpass', 1200, 1.2, 0.28 * v, 0.08, this.mOut); }
+  bassNote(t, f, d, v) { this.tone(t, 'sawtooth', f, 0.3 * v, 0.005, d, this.mOut, 420); }
+  pluck(t, f, v) {
+    const ac = this.ac, o = ac.createOscillator(); o.type = 'square'; o.frequency.value = f;
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(2600, t); lp.frequency.exponentialRampToValueAtTime(500, t + 0.2);
+    const g = ac.createGain(); this.env(g, t, 0.002, 0.09 * v, 0.25);
+    o.connect(lp); lp.connect(g); g.connect(this.mOut); o.start(t); o.stop(t + 0.3);
+  }
+  bell(t, f, v) { this.tone(t, 'sine', f, 0.11 * v, 0.002, 1.6, this.mOut); this.tone(t, 'sine', f * 2.76, 0.035 * v, 0.002, 0.6, this.mOut); }
+  // the chord bed under each clip. every clip has its own voice, and all of them sit well
+  // under the drums: no buzzy saws, soft filters, slow fades.
+  pad(t, notes, d, v) {
+    const id = this.seq ? this.seq.id : 'nocturne', P = PADS[TRACKS[id].pad || 'warm'];
+    const ac = this.ac, lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = P.cut; lp.Q.value = 0.3;
+    const g = ac.createGain(), peak = P.gain * v, att = Math.min(P.att, d * 0.4);
+    g.gain.setValueAtTime(0.0001, t);
+    if (P.pluck) {
+      // struck, like electric piano or harp: quick attack, natural decay
+      g.gain.exponentialRampToValueAtTime(peak, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + Math.min(d, P.pluck));
+    } else {
+      g.gain.linearRampToValueAtTime(peak, t + att);
+      g.gain.setValueAtTime(peak, t + d * 0.7); g.gain.linearRampToValueAtTime(0.0001, t + d);
+    }
+    lp.connect(g); g.connect(this.mOut);
+    const end = t + (P.pluck ? Math.min(d, P.pluck) : d) + 0.05;
+    notes.forEach((m, k) => {
+      if (P.thin && k % 2 === 1) return;
+      const f = mtof(m + P.oct);
+      P.det.forEach((det) => {
+        const o = ac.createOscillator(); o.type = P.wave; o.frequency.value = f; o.detune.value = det;
+        o.connect(lp); o.start(t); o.stop(end);
+      });
+      if (P.shimmer) { const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = f * 2; const sg = ac.createGain(); sg.gain.value = P.shimmer; o.connect(sg); sg.connect(lp); o.start(t); o.stop(end); }
+    });
+  }
+  stab(t, notes, v) {
+    const ac = this.ac, lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800;
+    const g = ac.createGain(); this.env(g, t, 0.005, 0.06 * v, 0.22);
+    lp.connect(g); g.connect(this.mOut);
+    notes.forEach((m) => { const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.value = mtof(m); o.connect(lp); o.start(t); o.stop(t + 0.3); });
+  }
+
+  // ---------- music ----------
+  // a show is a sequence of sections; each sets the music's intensity (0 to 3) and the flock's formation
+  showAt(tr, bar) {
+    const total = tr.sections.reduce((a, x) => a + x[1], 0);
+    let b = bar % total, i = 0;
+    while (b >= tr.sections[i][1]) { b -= tr.sections[i][1]; i++; }
+    const cur = tr.sections[i], next = tr.sections[(i + 1) % tr.sections.length];
+    return { mode: cur[0], lvl: cur[2], first: b === 0, last: b === cur[1] - 1, nextLvl: next[2] };
+  }
+  timp(t, f, v) {
+    const o = this.ac.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(f * 1.5, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.08);
+    const g = this.ac.createGain(); this.env(g, t, 0.004, 0.5 * v, 1.1);
+    o.connect(g); g.connect(this.mOut); o.start(t); o.stop(t + 1.2);
+    this.noiseHit(t, 'lowpass', 400, 0.5, 0.25 * v, 0.25, this.mOut);
+  }
+  crash(t, v) { this.noiseHit(t, 'highpass', 4500, 0.4, 0.18 * v, 1.8, this.mOut); }
+  arp(t, f, v) { this.tone(t, 'triangle', f, 0.06 * v, 0.003, 0.45, this.mOut, 2600); }
+  drip(t, v) {
+    const ac = this.ac, o = ac.createOscillator(); o.type = 'sine';
+    const f = 1500 + Math.random() * 1300;
+    o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.55, t + 0.09);
+    const g = ac.createGain(); this.env(g, t, 0.002, 0.06 * v, 0.12);
+    o.connect(g); g.connect(this.mOut); o.start(t); o.stop(t + 0.2);
+  }
+  keyNote(t, f, v) { this.tone(t, 'sine', f, 0.09 * v, 0.004, 1.3, this.mOut); this.tone(t, 'sine', f * 2, 0.025 * v, 0.004, 0.5, this.mOut); }
+  horn(t, f, d, v) { this.tone(t, 'sawtooth', f, 0.045 * v, 0.04, d, this.mOut, 1500); this.tone(t, 'triangle', f / 2, 0.05 * v, 0.04, d, this.mOut, 900); }
+  fifeNote(t, f, d, v) { this.tone(t, 'triangle', f, 0.07 * v, 0.01, d, this.mOut, 4000); this.tone(t, 'sine', f * 2, 0.015 * v, 0.01, d * 0.7, this.mOut); }
+  // how long a melody note lasts: until the next note, counting rests as held
+  melLen(mel, i) { let n = 1; while (mel[(i + n) % mel.length] === -1 && n < mel.length) n++; return n; }
+  cello(t, f, d, v) { this.tone(t, 'triangle', f, 0.12 * v, 0.25, d, this.mOut, 650); }
+
+  playShow(tr, step, t, sd) {
+    const N = tr.steps || 16, s = step % N, bar = Math.floor(step / N), ch = tr.prog[bar % tr.prog.length], r = Math.random;
+    const S = this.showAt(tr, bar), L = S.lvl, build = S.last && S.nextLvl > L;
+    if (s === 0) this.showNow = { mode: S.mode, lvl: L, at: this.ac.currentTime };
+    if (s === 0) this.pad(t, ch, sd * N, 0.6 + L * 0.2);
+
+    if (tr.style === 'ripples') {
+      // no drums at all: a music box in a lilting three, a low drone, and drops of water
+      if (s === 0) this.tone(t, 'sine', mtof(ch[0] - 24), 0.1, 0.8, sd * N, this.mOut);
+      if (s % 2 === 0) this.bell(t, mtof(ch[[0, 2, 1, 3, 2, 1][s / 2]] + 24), 0.45 + 0.15 * L);
+      if (L >= 2 && s % 2 === 1) this.bell(t, mtof(ch[(r() * 4) | 0] + 36), 0.25);
+      if (r() < 0.12 + 0.1 * L) this.drip(t + r() * sd, 0.7 + 0.3 * L);
+      if (build && s >= 6) this.drip(t, 1);
+      return;
+    }
+
+    if (tr.style === 'fountain') {
+      // piano broken chords over a cello line; brushes and a soft kick only as it lifts
+      const every = L === 0 ? 4 : 2;
+      if (s % every === 0) this.keyNote(t, mtof(ch[[0, 1, 2, 3, 2, 1, 2, 1][(s / 2) % 8]] + 12), L === 0 ? 0.7 : 1);
+      if (L >= 1 && s === 0) this.cello(t, mtof(ch[0] - 12), sd * 15, 1);
+      if (L >= 1 && (s === 0 || s === 6 || s === 10) && r() < 0.8) this.bell(t, mtof(ch[(bar + s) % 4] + 24), 0.55);
+      if (L >= 2 && s % 4 === 0) this.noiseHit(t, 'bandpass', 3000, 0.6, 0.05, 0.12, this.mOut);
+      if (L >= 2 && (s === 4 || s === 12)) this.noiseHit(t, 'bandpass', 900, 0.7, 0.12, 0.22, this.mOut);
+      if (L >= 3 && s % 8 === 0) this.kick(t, 0.6);
+      if (L >= 3 && S.first && s === 0) { this.timp(t, mtof(ch[0] - 12), 0.8); this.crash(t, 0.6); }
+      if (build && s >= 8) this.keyNote(t, mtof(ch[(s - 8) % 4] + 12 + (s >= 12 ? 12 : 0)), 0.9);
+      return;
+    }
+
+    // overture: grand, with timpani, kick, snare rolls and a crash at the peak
+    if (L >= 1 && s === 0) this.bassNote(t, mtof(ch[0] - 24), sd * (L >= 2 ? 7 : 14), 0.8);
+    if (L >= 2 && s === 8) this.bassNote(t, mtof(ch[0] - 24), sd * 7, 0.8);
+    const arpEvery = L >= 3 ? 1 : L >= 1 ? 2 : 4;
+    if (s % arpEvery === 0 && (L > 0 || r() < 0.6)) { const k = (s / arpEvery) | 0; this.arp(t, mtof(ch[k % 4] + 12 + (k >= 4 ? 12 : 0)), L === 0 ? 0.5 : 0.8); }
+    if (L >= 2 && s % (L >= 3 ? 4 : 8) === 0) this.kick(t, 0.9);
+    if (L >= 2 && s === 0) this.timp(t, mtof(ch[0] - 12), 1);
+    if (L >= 3) { if (s % 2 === 0) this.hat(t, 0.35, false); if (s === 4 || s === 12) this.snare(t, 0.7); }
+    if (L >= 3 && S.first && s === 0) this.crash(t, 1);
+    if (build && s >= 8) { this.snare(t, 0.15 + (s - 8) * 0.09); if (s === 15) this.timp(t, mtof(ch[0] - 12), 0.8); }
+    if (L >= 2 && s % 4 === 2 && r() < 0.4) this.bell(t, mtof(ch[(r() * 4) | 0] + 24), 0.5);
+  }
+
+  playStep(id, step, t, sd) {
+    const tr = TRACKS[id], r = Math.random;
+    if (tr.show) { this.playShow(tr, step, t, sd); return; }
+    if (tr.nature) { this.playNature(id, step, t, sd); return; }
+    if (id === 'nocturne') {
+      const ch = tr.prog[Math.floor(step / 32) % tr.prog.length];
+      if (step % 32 === 0) this.pad(t, ch, sd * 32, 1);
+      if (step % 16 === 0) this.kick(t, 0.5);
+      if (step % 16 === 8) this.kick(t, 0.25);
+      if (step % 4 === 0 && r() < 0.45) this.bell(t, mtof(ch[(r() * 4) | 0] + 12), 0.9);
+      if (step % 16 === 12 && r() < 0.5) this.bell(t, mtof(ch[0] + 24), 0.5);
+    } else if (id === 'pulse') {
+      const ch = tr.prog[Math.floor(step / 16) % tr.prog.length], s = step % 16;
+      if (s % 4 === 0) this.kick(t, 1);
+      if (s === 4 || s === 12) this.clap(t, 0.8);
+      if (s % 4 === 2) this.hat(t, 0.9, true); else if (s % 2 === 1) this.hat(t, 0.35, false);
+      if (s % 2 === 0) this.bassNote(t, mtof(ch[0] - 24 + (s % 8 === 6 ? 7 : 0)), sd * 1.6, 1);
+      this.pluck(t, mtof(ch[[0, 1, 2, 3, 2, 1, 0, 2][s % 8]] + 12), s % 4 === 0 ? 1 : 0.55);
+      if (s === 0) this.pad(t, ch, sd * 16, 0.5);
+    } else if (id === 'parade') {
+      const ch = tr.prog[Math.floor(step / 16) % tr.prog.length], s = step % 16, bar = step % 64;
+      if (s % 4 === 0) this.kick(t, 1);
+      if (s === 4 || s === 12) { this.snare(t, 1); this.clap(t, 0.6); }
+      if (bar >= 60) this.snare(t, 0.4 + (bar - 60) * 0.15);
+      if (s % 2 === 0) this.hat(t, 0.5, s % 8 === 6);
+      if (s % 2 === 0) this.bassNote(t, mtof(ch[0] - 24 + (s % 4 === 2 ? 7 : 0)), sd * 1.8, 1);
+      if (s === 0 || s === 3 || s === 6 || s === 10) this.stab(t, ch.map((m) => m + 12), 0.9);
+      if (s % 4 === 0 && r() < 0.6) this.bell(t, mtof(ch[(r() * 4) | 0] + 24), 0.7);
+    } else if (id === 'lullaby') {
+      const ch = tr.prog[Math.floor(step / 32) % tr.prog.length], s = step % 32;
+      if (s === 0) this.pad(t, ch, sd * 32, 0.5);
+      if (step % 2 === 0 && r() < 0.6) this.bell(t, mtof(ch[(r() * 4) | 0] + 24), 0.6);
+    } else if (id === 'boombap') {
+      const ch = tr.prog[Math.floor(step / 16) % tr.prog.length], s = step % 16, ts = t + (s % 2 === 1 ? sd * 0.34 : 0);
+      if (s === 0 || s === 7 || s === 10) { this.kick(ts, 1); this.bassNote(ts, mtof(ch[0] - 24), sd * 2.5, 0.9); }
+      if (s === 4 || s === 12) this.snare(ts + sd * 0.1, 0.9);
+      if (s % 2 === 0) this.hat(ts, s % 4 === 0 ? 0.7 : 0.45, false); else if (r() < 0.3) this.hat(ts, 0.25, false);
+      if (s === 0) this.pad(t, ch, sd * 16, 0.7);
+      if (s === 14 && r() < 0.5) this.bell(ts, mtof(ch[2] + 12), 0.5);
+    } else if (id === 'waltz') {
+      const ch = tr.prog[Math.floor(step / 24) % tr.prog.length], s = step % 12;
+      if (s === 0) { this.kick(t, 0.9); this.bassNote(t, mtof(ch[0] - 24), sd * 3.5, 1); }
+      if (s === 4 || s === 8) { this.stab(t, ch.map((m) => m + 12), 0.6); this.hat(t, 0.4, false); }
+      if (step % 24 === 0) this.pad(t, ch, sd * 24, 0.4);
+      if (s % 2 === 0 && r() < 0.35) this.bell(t, mtof(ch[(r() * 4) | 0] + 24), 0.45);
+    } else if (id === 'breakbeat') {
+      const ch = tr.prog[Math.floor(step / 16) % tr.prog.length], s = step % 16;
+      if (s === 0 || s === 10 || (s === 2 && r() < 0.5)) this.kick(t, 1);
+      if (s === 4 || s === 12) this.snare(t, 1);
+      if ((s === 7 || s === 9 || s === 15) && r() < 0.7) this.snare(t, 0.3);
+      this.hat(t, s % 2 === 0 ? 0.6 : 0.3, s === 14);
+      if (s === 0 || s === 3 || s === 10) this.bassNote(t, mtof(ch[0] - 24 + (s === 3 ? 12 : 0)), sd * 1.5, 1);
+      if (s === 0) this.pad(t, ch, sd * 16, 0.45);
+      if (s === 8) this.stab(t, ch.map((m) => m + 12), 0.5);
+    } else if (id === 'anthem') {
+      const bar = Math.floor(step / 16), ch = tr.prog[bar % tr.prog.length], s = step % 16;
+      if (s === 0) { this.pad(t, ch, sd * 16, 0.8); this.cello(t, mtof(ch[0] - 12), sd * 15, 1); this.timp(t, mtof(ch[0] - 12), 0.8); }
+      if (s === 8) this.timp(t, mtof(ch[0] - 5), 0.45);
+      if (step % 128 === 0) this.crash(t, 0.8);
+      if (bar % 8 === 7 && s >= 8) this.timp(t, mtof(36), 0.15 + (s - 8) * 0.05);
+      if (s % 4 === 0) { const i = (bar % 8) * 4 + s / 4, m = tr.mel[i]; if (m > 0) this.horn(t, mtof(m), sd * 4 * this.melLen(tr.mel, i) * 0.95, 1); }
+    } else if (id === 'fanfare') {
+      const bar = Math.floor(step / 16), ch = tr.prog[bar % tr.prog.length], s = step % 16;
+      if (s === 0 || s === 8) this.timp(t, mtof(s === 0 ? 36 : 43), s === 0 ? 0.9 : 0.6);
+      if (s === 4 || s === 12) this.snare(t, 0.6);
+      if (bar % 4 === 3 && s >= 8) this.snare(t, 0.25 + (s - 8) * 0.1);
+      if (step % 64 === 0) this.crash(t, 0.9);
+      if (s === 0 || s === 3 || s === 6) this.stab(t, ch.map((m) => m + 12), s === 0 ? 1 : 0.7);
+      if (s === 0) { this.pad(t, ch, sd * 16, 0.5); this.bassNote(t, mtof(ch[0] - 24), sd * 6, 0.7); }
+      if (s % 2 === 0) { const i = ((bar % 4) * 8 + s / 2) % tr.mel.length, m = tr.mel[i]; if (m > 0) this.horn(t, mtof(m + 12), sd * 2 * this.melLen(tr.mel, i) * 0.9, 1.1); }
+    } else if (id === 'fife') {
+      const bar = Math.floor(step / 16), ch = tr.prog[bar % tr.prog.length], s = step % 16;
+      if (s % 8 === 0) { this.kick(t, 0.9); this.bassNote(t, mtof(ch[0] - 24), sd * 3, 0.6); }
+      if (s % 2 === 0) this.snare(t, s % 8 === 0 ? 0.9 : s % 4 === 0 ? 0.6 : 0.35);
+      if (s === 6 || s === 7 || s === 14 || s === 15) this.snare(t, 0.22);
+      if (s === 0) this.pad(t, ch, sd * 16, 0.35);
+      if (s % 2 === 0) { const i = (bar % 4) * 8 + s / 2, m = tr.mel[i]; if (m > 0) this.fifeNote(t, mtof(m + 12), sd * 2 * this.melLen(tr.mel, i) * 0.85, 1); }
+    } else if (id === 'dnb') {
+      const ch = tr.prog[Math.floor(step / 16) % tr.prog.length], s = step % 16;
+      if (s === 0 || s === 10) this.kick(t, 1);
+      if (s === 4 || s === 12) this.snare(t, 1);
+      if (s === 7 && r() < 0.5) this.snare(t, 0.25);
+      this.hat(t, s % 2 === 0 ? 0.5 : 0.22, false);
+      if (s === 0) { this.bassNote(t, mtof(ch[0] - 24), sd * 7, 1); this.pad(t, ch, sd * 16, 0.5); }
+      if (s === 8) this.bassNote(t, mtof(ch[1] - 24), sd * 6, 0.9);
+      if (s % 4 === 2 && r() < 0.4) this.bell(t, mtof(ch[(r() * 4) | 0] + 24), 0.4);
+    }
+  }
+
+  schedule() {
+    if (!this.ac || !this.seq || !this.mOut) return;
+    if (this.musicEndAt && this.ac.currentTime >= this.musicEndAt) { this.musicEndAt = null; this.pickSource('off', false, true); return; }
+    const sq = this.seq, sd = 60 / TRACKS[sq.id].bpm / 4;
+    if (sq.next < this.ac.currentTime - 0.5) sq.next = this.ac.currentTime + 0.05;
+    while (sq.next < this.ac.currentTime + 0.12) {
+      this.playStep(sq.id, sq.step, sq.next, sd);
+      sq.next += sd; sq.step++;
+    }
+  }
+
+  startHum() {
+    const ac = this.ac;
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 400; lp.Q.value = 0.8;
+    const g = ac.createGain(); g.gain.value = 0; lp.connect(g); g.connect(this.mOut);
+    const oscs = this.pal().chord.map((f, i) => {
+      const o = ac.createOscillator(); o.type = i % 2 ? 'triangle' : 'sine'; o.frequency.value = f; o.detune.value = (i - 1.5) * 5;
+      const og = ac.createGain(); og.gain.value = i === 0 ? 0.5 : 0.28; o.connect(og); og.connect(lp); o.start(); return o;
+    });
+    const lfo = ac.createOscillator(); lfo.frequency.value = 0.06;
+    const lg = ac.createGain(); lg.gain.value = 140; lfo.connect(lg); lg.connect(lp.frequency); lfo.start();
+    this.hum = { lp, g, oscs, lfo };
+  }
+
+  stopMusic() {
+    this.showNow = null; this.musicEndAt = null;
+    if (this.seqTimer) clearInterval(this.seqTimer);
+    this.seqTimer = null; this.seq = null;
+    if (this.hum && this.ac) {
+      const h = this.hum, t = this.ac.currentTime;
+      h.g.gain.cancelScheduledValues(t); h.g.gain.setTargetAtTime(0, t, 0.15);
+      setTimeout(() => { quietly(() => { h.oscs.forEach((o) => o.stop()); h.lfo.stop(); h.g.disconnect(); }); }, 800);
+    }
+    this.hum = null;
+    if (this.fileNode) { const f = this.fileNode; this.fileNode = null; f.onended = null; quietly(() => f.stop()); }
+    if (this.bed) { const b = this.bed; setTimeout(() => b.forEach((n) => quietly(() => n.stop())), 250); this.bed = null; }
+    // every note of the old loop, including long chords and bell tails already scheduled, goes through
+    // this output: fade it out and cut it off so nothing of the previous loop keeps sounding
+    if (this.mOut && this.ac) {
+      const o = this.mOut, t = this.ac.currentTime;
+      quietly(() => { o.gain.cancelScheduledValues(t); o.gain.setValueAtTime(o.gain.value, t); o.gain.linearRampToValueAtTime(0, t + 0.08); });
+      setTimeout(() => quietly(() => o.disconnect()), 200);
+    }
+    this.mOut = null;
+  }
+
+  startMusic(id) {
+    // if an earlier copy of this artwork is still alive on the page (after an update), silence it too
+    if (window.__murmurationLive && window.__murmurationLive !== this) quietly(() => window.__murmurationLive.stopMusic());
+    window.__murmurationLive = this;
+    this.stopMusic();
+    if (id === 'off' || !this.ensureAudio()) return;
+    this.mOut = this.ac.createGain(); this.mOut.gain.value = 1; this.mOut.connect(this.musicBus);
+    if (id === 'hum') this.startHum();
+    else if (id === 'file') {
+      const buf = this.bufs[this.state.fileId];
+      if (!buf) return;
+      const s = this.ac.createBufferSource(); s.buffer = buf; s.loop = this.state.libRepeat === 'one';
+      s.onended = () => { if (this.fileNode === s) this.nextSong(); };
+      s.connect(this.mOut); s.start(); this.fileNode = s;
+    } else {
+      if (TRACKS[id].nature) this.startBed(id);
+      if (TRACKS[id].dance) this.showNow = { mode: TRACKS[id].dance, lvl: 0 };
+      this.seq = { id, step: 0, next: this.ac.currentTime + 0.06 };
+      // every piece ends after CLIP_SECS, fading out over the last CLIP_FADE (the tour moves on instead, until its last clip)
+      const touring = this.state.tour && this.state.tourStep < TOUR.length - 1;
+      if (!touring) {
+        const end = this.ac.currentTime + CLIP_SECS, g = this.mOut.gain;
+        g.setValueAtTime(1, end - CLIP_FADE); g.linearRampToValueAtTime(0.0001, end);
+        this.musicEndAt = end;
+      }
+      this.schedule();
+      this.seqTimer = setInterval(() => this.schedule(), 25);
+    }
+  }
+
+  // fireworks play on a clear black sky by default; the flock is an add-on you switch back on.
+  // turning fireworks off brings the flock back.
+  setFireworks(mode) {
+    const was = this.state.fireworks;
+    if (mode !== 'off') this.ensureAudio();
+    if (mode === was) return;
+    this.setState({ fireworks: mode });
+    if (was === 'off' && mode !== 'off') { this.showFlock(false); this.fwMusic(true); }
+    else if (mode === 'off') { this.showFlock(true); this.fwMusic(false); }
+  }
+
+  // fireworks come with the festive Parade march, kept quiet, unless the visitor has already chosen their own music
+  fwMusic(on) {
+    const apply = () => { if (this.master) this.master.gain.setTargetAtTime(this.state.volume, this.ac.currentTime, 0.3); };
+    if (on) {
+      if (this.userMusic) return;
+      this.fwVolFrom = this.state.volume;
+      this.setState({ volume: Math.min(this.state.volume, FW_VOLUME), muteFrom: null }, apply);
+      if (PATRIOTIC.indexOf(this.state.source) < 0) this.pickSource(this.state.fwTrack, false, true);
+    } else if (this.fwVolFrom != null) {
+      if (this.state.volume === FW_VOLUME) this.setState({ volume: this.fwVolFrom }, apply);
+      this.fwVolFrom = null;
+    }
+  }
+
+  showFlock(on) {
+    if (on) this.finaleRestore = false;
+    if (on && this.state.flock === false) for (const p of this.parts) { p.px = p.x; p.py = p.y; }
+    this.setState({ flock: on });
+  }
+
+  // ---------- nature soundscapes ----------
+  outPan(x) {
+    const ac = this.ac;
+    if (!ac.createStereoPanner) return this.mOut;
+    const p = ac.createStereoPanner(); p.pan.value = Math.max(-0.95, Math.min(0.95, x)); p.connect(this.mOut); return p;
+  }
+  startBed(id) {
+    const ac = this.ac, nodes = [], out = this.mOut;
+    const noise = (type, f, q, g) => {
+      const s = ac.createBufferSource(); s.buffer = this.noise; s.loop = true;
+      const fl = ac.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+      const gn = ac.createGain(); gn.gain.value = g;
+      s.connect(fl); fl.connect(gn); gn.connect(out); s.start(ac.currentTime, Math.random() * 1.5); nodes.push(s);
+      return { fl, gn };
+    };
+    const lfo = (param, rate, depth) => { const o = ac.createOscillator(); o.frequency.value = rate; const g = ac.createGain(); g.gain.value = depth; o.connect(g); g.connect(param); o.start(); nodes.push(o); };
+    if (id === 'wind') { const a = noise('bandpass', 420, 0.8, 0.22); lfo(a.fl.frequency, 0.07, 260); lfo(a.gn.gain, 0.11, 0.1); const b = noise('bandpass', 900, 2, 0.05); lfo(b.fl.frequency, 0.13, 400); }
+    else if (id === 'rain') { noise('lowpass', 1400, 0.5, 0.14); noise('highpass', 6000, 0.5, 0.035); }
+    else if (id === 'ocean') { noise('lowpass', 350, 0.5, 0.06); }
+    else if (id === 'birds') { const a = noise('bandpass', 500, 0.6, 0.04); lfo(a.fl.frequency, 0.05, 200); }
+    else if (id === 'night') { noise('lowpass', 300, 0.5, 0.03); }
+    this.bed = nodes;
+  }
+  swell(t, dur, type, f0, f1, v, x) {
+    const ac = this.ac, s = ac.createBufferSource(); s.buffer = this.noise; s.loop = true;
+    const fl = ac.createBiquadFilter(); fl.type = type; fl.Q.value = 0.6;
+    fl.frequency.setValueAtTime(f0, t); fl.frequency.linearRampToValueAtTime(f1, t + dur * 0.45); fl.frequency.linearRampToValueAtTime(f0, t + dur);
+    const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + dur * 0.45); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(fl); fl.connect(g); g.connect(x === undefined ? this.mOut : this.outPan(x)); s.start(t, Math.random()); s.stop(t + dur + 0.1);
+  }
+  chirp(t, f0, f1, d, v, out, wave) {
+    const ac = this.ac, o = ac.createOscillator(); o.type = wave || 'sine';
+    o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d);
+    const g = ac.createGain(); this.env(g, t, 0.006, v, d);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + d + 0.05);
+  }
+  playNature(id, step, t, sd) {
+    const r = Math.random, side = () => r() * 1.6 - 0.8;
+    if (id === 'wind') {
+      if (r() < 0.012) this.swell(t, 3 + r() * 3, 'bandpass', 300, 1400 + r() * 800, 0.35, side());
+      if (r() < 0.01) { const out = this.outPan(side()); for (let i = 0; i < 14; i++) this.noiseHit(t + r() * 1.2, 'highpass', 3000 + r() * 3000, 0.7, 0.03, 0.03, out); }
+    } else if (id === 'rain') {
+      const n = 3 + ((r() * 5) | 0);
+      for (let i = 0; i < n; i++) this.noiseHit(t + r() * sd, 'bandpass', 1500 + r() * 5000, 4, 0.02 + r() * 0.06, 0.012 + r() * 0.01, this.mOut);
+      if (r() < 0.05) this.drip(t + r() * sd, 0.5);
+      if (step % 64 === 32 && r() < 0.45) this.swell(t, 5 + r() * 2, 'lowpass', 70, 380, 0.7);
+    } else if (id === 'ocean') {
+      if (step % 28 === 0) { const x = side() * 0.5; this.swell(t, 6.5, 'lowpass', 180, 1500, 0.45, x); this.swell(t + 2.4, 3.6, 'highpass', 2800, 5200, 0.07, x); }
+      if (r() < 0.004) { const out = this.outPan(side()); for (let i = 0; i < 3; i++) this.chirp(t + i * 0.38, 1250, 880, 0.3, 0.05, out, 'triangle'); }
+    } else if (id === 'birds') {
+      if (r() < 0.07) {
+        const out = this.outPan(side()), k = r(), f = 2600 + r() * 1800;
+        if (k < 0.4) { const n = 6 + ((r() * 8) | 0); for (let i = 0; i < n; i++) this.chirp(t + i * 0.045, f, f * 1.25, 0.03, 0.05, out); }
+        else if (k < 0.75) { this.chirp(t, f, f * 0.82, 0.25, 0.06, out); this.chirp(t + 0.3, f * 0.75, f * 0.88, 0.3, 0.05, out); }
+        else { for (let i = 0; i < 4; i++) this.chirp(t + i * 0.1, i % 2 ? f * 1.2 : f, i % 2 ? f : f * 1.2, 0.08, 0.05, out); }
+      }
+    } else if (id === 'night') {
+      if (step % 2 === 0 && r() < 0.6) { const out = this.outPan(-0.5); for (let i = 0; i < 3; i++) this.tone(t + i * 0.045, 'sine', 4400, 0.035, 0.003, 0.018, out); }
+      if (step % 2 === 1 && r() < 0.4) { const out = this.outPan(0.5); for (let i = 0; i < 3; i++) this.tone(t + i * 0.05, 'sine', 5100, 0.03, 0.003, 0.018, out); }
+      if (r() < 0.03) { const out = this.outPan(side()); for (let i = 0; i < 2; i++) this.tone(t + i * 0.18, 'sawtooth', 105 + r() * 20, 0.12, 0.01, 0.12, out, 500); }
+      if (r() < 0.004) { this.chirp(t, 430, 380, 0.35, 0.08, this.mOut); this.chirp(t + 0.55, 420, 370, 0.5, 0.07, this.mOut); }
+    }
+  }
+
+  // the music button under the artwork: step through shows and clips, or pick from the list
+  stepTrack(dir) {
+    const order = BEAT_ORDER.concat(SHOW_ORDER, PATRIOTIC, CALM_ORDER, NATURE_ORDER), i = order.indexOf(this.state.source);
+    const next = i < 0 ? (dir > 0 ? order[0] : order[order.length - 1]) : order[(i + dir + order.length) % order.length];
+    this.pickSource(next);
+  }
+
+  pickFromMenu(id) {
+    if (id === 'tour') { this.setState({ mpick: false, audioPending: false }); this.startTour(); return; }
+    this.setState({ mpick: false });
+    if (id === 'file') { this.openLibrary(); return; }
+    this.pickSource(id);
+  }
+
+  startTour() {
+    if (!this.ensureAudio()) return;
+    this.tourAt = this.ac.currentTime;
+    this.setState({ tour: true, tourStep: 0 });
+    this.pickSource(TOUR[0], true);
+  }
+
+  nextTour() {
+    const i = (this.state.tourStep || 0) + 1;
+    if (i >= TOUR.length) { this.setState({ tour: false }); return; }
+    this.tourAt = this.ac.currentTime;
+    this.setState({ tourStep: i });
+    this.pickSource(TOUR[i], true);
+  }
+
+  pickSource(id, fromTour, auto) {
+    if (!fromTour && !auto) this.userMusic = true;
+    if (this.state.audioPending) this.setState({ audioPending: false });
+    if (!fromTour && this.state.tour) this.setState({ tour: false });
+    if (id !== 'off') this.ensureAudio();
+    this.setState({ source: id, lastSource: id === 'off' ? this.state.lastSource : id }, () => this.startMusic(id));
+  }
+
+  // ---------- your music: a list of songs kept in memory on this device ----------
+  openLibrary() {
+    this.setState({ tab: 'lib', mpick: false });
+    if (this.state.library.length && this.state.source !== 'file') this.playSong(this.state.fileId || this.state.library[0].id);
+  }
+
+  loadFiles(list) {
+    const files = Array.from(list || []).filter((f) => !f.type || /^audio\//.test(f.type) || /\.(mp3|m4a|wav|aac|ogg|flac)$/i.test(f.name));
+    if (!files.length) { this.setState({ libMsg: 'Those files are not audio. Try MP3, M4A or WAV.' }); return; }
+    if (!this.ensureAudio()) { this.setState({ libMsg: 'This browser cannot play audio here.' }); return; }
+    this.setState({ libMsg: files.length === 1 ? 'Reading ' + files[0].name + '…' : 'Reading ' + files.length + ' songs…' });
+    let first = null, failed = 0;
+    const decode = (ab) => new Promise((res, rej) => { const p = this.ac.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); });
+    Promise.all(files.map((f) => f.arrayBuffer().then(decode).then((buf) => {
+      const id = 'song' + (++this.songSeq);
+      this.bufs[id] = buf;
+      this.setState({ library: this.state.library.concat({ id, name: f.name.replace(/\.[^.]+$/, ''), dur: buf.duration }) });
+      if (!first) first = id;
+    }, () => { failed++; })))
+      .then(() => {
+        this.setState({ libMsg: failed ? `${failed} file${failed > 1 ? 's' : ''} could not be played. Try MP3, M4A or WAV.` : '' });
+        if (first && this.state.source !== 'file') this.playSong(first);
+      });
+  }
+
+  playSong(id) {
+    const song = this.state.library.find((x) => x.id === id);
+    if (!song) return;
+    if (this.state.tour) this.setState({ tour: false });
+    this.ensureAudio();
+    this.userMusic = true;
+    this.setState({ fileId: id, fileName: song.name, fileReady: true, source: 'file', lastSource: 'file' }, () => this.startMusic('file'));
+  }
+
+  nextSong() {
+    const L = this.state.library, i = L.findIndex((x) => x.id === this.state.fileId);
+    if (!L.length) return;
+    this.playSong(L[(i + 1) % L.length].id);
+  }
+
+  removeSong(id) {
+    const L = this.state.library, i = L.findIndex((x) => x.id === id), rest = L.filter((x) => x.id !== id);
+    delete this.bufs[id];
+    const wasPlaying = this.state.fileId === id && this.state.source === 'file';
+    this.setState({ library: rest, fileId: this.state.fileId === id ? null : this.state.fileId, fileReady: this.state.fileId === id ? false : this.state.fileReady });
+    if (wasPlaying) { if (rest.length) this.playSong(rest[Math.min(i, rest.length - 1)].id); else this.pickSource('off'); }
+  }
+
+
+  readAudio() {
+    const on = this.analyser && this.audioLive() && this.state.source !== 'off' && !this.state.paused;
+    this.audioOn = !!on;
+    this.beat = 0;
+    if (this.state.tour && this.ac && this.ac.currentTime - this.tourAt > TOUR_SECS) this.nextTour();
+    if (!on) { this.bass *= 0.9; this.mid *= 0.9; this.high *= 0.9; return; }
+    const f = this.fbuf; this.analyser.getByteFrequencyData(f);
+    const avg = (a, b) => { let s = 0; for (let i = a; i < b; i++) s += f[i]; return s / ((b - a) * 255); };
+    const b = avg(1, 6), m = avg(6, 47), h = avg(47, 200);
+    this.bass = Math.max(b, this.bass * 0.9); this.mid = Math.max(m, this.mid * 0.92); this.high = Math.max(h, this.high * 0.9);
+    this.bassAvg = this.bassAvg * 0.96 + b * 0.04;
+    const now = this.ac.currentTime;
+    if (b > this.bassAvg * 1.22 + 0.04 && b > 0.3 && now - this.lastBeat > 0.22) {
+      this.beat = Math.min(1, (b - this.bassAvg) * 3 + 0.3); this.lastBeat = now; this.beats++;
+    }
+    if (this.hum && (this.tick & 7) === 0) {
+      const t = this.ac.currentTime, s = Math.min(1, this.avgSpeed / 3);
+      this.hum.g.gain.setTargetAtTime(this.state.flock ? 0.05 + s * 0.09 : 0.03, t, 0.6);
+      this.hum.lp.frequency.setTargetAtTime(260 + s * 900 + (this.ptr.on ? 250 : 0), t, 0.6);
+    }
+  }
+
+  // a tiny screen in the artwork's own colours: seven bars from bass (left) to treble (right),
+  // with falling peak caps while music plays, and a slow breathing wave while it is quiet
+  drawMeter() {
+    const c = this.meter; if (!c) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2), W = 58, H = 20;
+    if (c.width !== W * dpr) { c.width = W * dpr; c.height = H * dpr; }
+    const g = c.getContext('2d'), pal = this.pal(), N = 7, bw = 4, pad = 6, top = 4, bot = 4;
+    const gap = (W - pad * 2 - N * bw) / (N - 1), span = H - top - bot;
+    const edges = [1, 3, 6, 12, 24, 48, 96, 200], on = this.audioOn && this.fbuf;
+    const tt = this.tick / 60;
+    if (!this.peaks) { this.peaks = new Float32Array(N); this.lvl = new Float32Array(N); }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+    g.fillStyle = pal.bg; g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < N; i++) {
+      let v;
+      if (on) {
+        let sum = 0; for (let k = edges[i]; k < edges[i + 1]; k++) sum += this.fbuf[k];
+        v = Math.min(1, (sum / ((edges[i + 1] - edges[i]) * 255)) * 1.3);
+      } else v = 0.14 + 0.32 * (0.5 + 0.5 * Math.sin(tt * 1.8 - i * 0.75));
+      this.lvl[i] = Math.max(v, this.lvl[i] * 0.86);
+      const h = Math.max(1.5, this.lvl[i] * span), x = pad + i * (bw + gap), y = top + span - h;
+      this.peaks[i] = Math.max(h, this.peaks[i] - 0.25);
+      const col = pal.colors[[1, 1, 0, 0, 0, 2, 2][i]];
+      g.fillStyle = col;
+      g.globalAlpha = on ? 0.25 : 0.12; g.fillRect(x - 1, y - 1, bw + 2, h + 2);   // soft glow
+      g.globalAlpha = on ? 0.95 : 0.5;
+      if (g.roundRect) { g.beginPath(); g.roundRect(x, y, bw, h, 1.5); g.fill(); } else g.fillRect(x, y, bw, h);
+      if (on && this.peaks[i] > h + 1) { g.globalAlpha = 0.85; g.fillRect(x, top + span - this.peaks[i] - 1, bw, 1); }
+    }
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  }
+
+  // ---------- recording ----------
+  sizeRecCanvas() {
+    const c = this.recCanvas; if (!c) return;
+    const F = FRAMES[this.state.frame] || FRAMES.wide;
+    if (c.width !== F.w || c.height !== F.h) { c.width = F.w; c.height = F.h; }
+  }
+
+  layerCanvas() { return this.state.layer === 'flock' ? this.flCanvas : this.state.layer === 'fw' ? this.fwCanvas : this.canvas; }
+
+  drawRec() {
+    const rc = this.recCanvas, g = this.recCtx, src = this.layerCanvas();
+    if (!rc || !g || !src || !src.width) return;
+    const sw = src.width, sh = src.height, tw = rc.width, th = rc.height;
+    const s = Math.max(tw / sw, th / sh), cw = tw / s, ch = th / s;
+    if (this.state.layer === 'fw') { g.globalCompositeOperation = 'source-over'; g.fillStyle = this.pal().bg; g.fillRect(0, 0, tw, th); g.globalCompositeOperation = 'lighter'; }
+    g.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, tw, th);
+    g.globalCompositeOperation = 'source-over';
+  }
+
+  startRec() {
+    if (typeof MediaRecorder === 'undefined' || !this.recCanvas || !this.recCanvas.captureStream) {
+      this.setState({ recMsg: 'This browser cannot record video. Try a current Chrome, Edge or Safari.' });
+      return;
+    }
+    this.sizeRecCanvas(); this.drawRec();
+    if (this.state.paused) { this.setState({ paused: false }); if (this.ac) quietly(() => this.ac.resume()); }
+    const tracks = this.recCanvas.captureStream(30).getVideoTracks();
+    if (this.state.recAudio && this.ac) {
+      this.recDest = this.ac.createMediaStreamDestination();
+      this.master.connect(this.recDest);
+      tracks.push(...this.recDest.stream.getAudioTracks());
+    }
+    const types = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+    const type = types.find((t) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
+    let rec;
+    try {
+      const opts = { videoBitsPerSecond: Number(this.state.recQ) * 1e6 };
+      if (type) opts.mimeType = type;
+      rec = new MediaRecorder(new MediaStream(tracks), opts);
+    } catch (e) { this.setState({ recMsg: 'Recording could not start here: ' + (e && e.message || e) }); return; }
+    const chunks = [], len = Number(this.state.recLen), t0 = performance.now();
+    this.recExt = /mp4/.test(type) ? 'mp4' : 'webm';
+    rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = () => {
+      clearInterval(this.recTimer);
+      if (this.recDest) { quietly(() => this.master.disconnect(this.recDest)); this.recDest = null; }
+      if (this.recCancelled) { this.recCancelled = false; this.setState({ recording: false, recPct: 0, recMsg: 'Stopped. Nothing was kept.' }); return; }
+      this.videoBlob = new Blob(chunks, { type: type || 'video/webm' });
+      if (this.state.videoUrl) URL.revokeObjectURL(this.state.videoUrl);
+      const F = FRAMES[this.state.frame];
+      this.setState({
+        recording: false, recPct: 1, videoUrl: URL.createObjectURL(this.videoBlob),
+        recMsg: `${F.w} × ${F.h}, ${Math.round((performance.now() - t0) / 1000)} s, ${(this.videoBlob.size / 1048576).toFixed(1)} MB, ${this.recExt.toUpperCase()}.`
+      });
+    };
+    this.rec = rec;
+    rec.start(250);
+    this.setState({ recording: true, recPct: 0, recMsg: 'Recording…', videoUrl: '' });
+    this.recTimer = setInterval(() => {
+      const el = (performance.now() - t0) / 1000;
+      if (el >= len) { clearInterval(this.recTimer); quietly(() => rec.stop()); return; }
+      this.setState({ recPct: el / len, recMsg: `Recording · ${Math.ceil(len - el)} s left` });
+    }, 250);
+  }
+
+  stopRec(cancel) {
+    if (!this.rec || this.rec.state === 'inactive') return;
+    this.recCancelled = !!cancel;
+    quietly(() => this.rec.stop());
+  }
+
+  // ---------- saving ----------
+  saveBlob(name, blob, kind) {
+    const done = (msg) => this.setState(kind === 'video' ? { recMsg: msg } : { saveNote: msg });
+    const fallback = () => {
+      try {
+        const u = URL.createObjectURL(blob), a = document.createElement('a');
+        a.href = u; a.download = name; a.rel = 'noopener'; a.style.display = 'none';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(u), 60000);
+        done('If no download started, right-click the ' + kind + ' and choose Save.');
+      } catch (e) { done('Saving is blocked here. Right-click the ' + kind + ' and choose Save.'); }
+    };
+    if (window.claude && window.claude.use) {
+      Promise.resolve().then(() => window.claude.use('downloads'))
+        .then((dl) => dl.save({ filename: name, data: blob }))
+        .then(() => done('Saved ' + name + '.'), (e) => { if (e && e.code === 'declined') done('Save cancelled.'); else fallback(); });
+    } else fallback();
+  }
+
+  openImage() {
+    const src = this.layerCanvas();
+    if (!src) return;
+    const what = this.state.layer === 'flock' ? 'The flock alone, on its background' : this.state.layer === 'fw' ? 'The fireworks alone, on a transparent background (the checks show where it is see-through)' : 'Everything you see';
+    src.toBlob((b) => {
+      if (!b) return;
+      this.imgBlob = b;
+      if (this.state.imgUrl) URL.revokeObjectURL(this.state.imgUrl);
+      this.setState({ dlg: 'image', menu: false, imgUrl: URL.createObjectURL(b), saveNote: `${what}. ${src.width} × ${src.height} pixels, captured the moment you opened this.` });
+    }, 'image/png');
+  }
+
+  recipe() {
+    const keys = ['palette', 'flocking', 'speed', 'count', 'trail', 'reach', 'mode', 'flock', 'fireworks', 'fwRate', 'fwSound', 'source', 'volume', 'response', 'frame', 'dark'];
+    const o = {};
+    keys.forEach((k) => { o[k] = k === 'palette' ? this.palName() : k === 'flocking' ? this.flockAmount() : (this.state[k] ?? this.props[k] ?? null); });
+    if (o.palette === 'Custom') o.custom = { bg: this.state.custom.bg, colors: this.state.custom.colors };
+    return JSON.stringify(o, null, 1);
+  }
+
+  applyRecipe() {
+    let r;
+    try { r = JSON.parse(this.state.recipeText); if (!r || typeof r !== 'object') throw 0; } catch (e) { this.setState({ recipeMsg: 'That recipe could not be read.' }); return; }
+    const next = {}, num = (v, a, b) => (typeof v === 'number' && isFinite(v) ? Math.max(a, Math.min(b, v)) : undefined);
+    const put = (k, v) => { if (v !== undefined) next[k] = v; };
+    if (PALETTES[r.palette]) next.palette = r.palette;
+    const hx = (v) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+    if (r.palette === 'Custom' && r.custom && hx(r.custom.bg) && Array.isArray(r.custom.colors) && r.custom.colors.length === 3 && r.custom.colors.every(hx)) {
+      next.custom = { bg: r.custom.bg, colors: r.custom.colors.slice(), chord: PALETTES.Tide.chord }; next.palette = 'Custom';
+    }
+    put('flocking', num(r.flocking, 0, 1)); put('speed', num(r.speed, 0.2, 2.5)); put('count', num(r.count, 300, 4000)); put('trail', num(r.trail, 0.02, 0.3)); put('reach', num(r.reach, 60, 400));
+    if (['attract', 'repel', 'none'].includes(r.mode)) next.mode = r.mode;
+    if (typeof r.flock === 'boolean') next.flock = r.flock;
+    if (['off', 'on', 'beat'].includes(r.fireworks)) next.fireworks = r.fireworks;
+    put('fwRate', num(r.fwRate, 0, 1)); put('volume', num(r.volume, 0, 1)); put('response', num(r.response, 0, 1.5));
+    if (typeof r.fwSound === 'boolean') next.fwSound = r.fwSound;
+    if (FRAMES[r.frame]) next.frame = r.frame;
+    if (typeof r.dark === 'boolean') next.dark = r.dark;
+    const src = SOURCE_ORDER.includes(r.source) && r.source !== 'file' ? r.source : null;
+    this.setState({ ...next, recipeMsg: 'Recipe applied.' }, () => {
+      this.wipe();
+      if (this.master) this.master.gain.setTargetAtTime(this.state.volume, this.ac.currentTime, 0.05);
+      if (src && src !== this.state.source) this.pickSource(src);
+    });
+  }
+
+  // ---------- frame ----------
+  frame() {
+    const ctx = this.ctx; if (!ctx || !this.flCtx) return;
+    const fl = this.flCtx, fx = this.fwCtx;
+    this.tick++;
+    this.readAudio();
+    this.drawMeter();
+    if (this.state.paused) return;
+    const W = this.w, H = this.h, pal = this.pal();
+    const area = (W * H) / (1280 * 800);
+    const target = Math.round(Math.max(100, Math.min(8000, Number(this.get('count', 1600)) * area)));
+    while (this.parts.length < target) this.parts.push(this.spawn());
+    if (this.parts.length > target) this.parts.length = target;
+    const reach = Number(this.get('reach', 180)), R2 = reach * reach;
+    const mode = this.state.mode, sign = mode === 'repel' ? -1 : 1, steer = mode !== 'none';
+    // glide toward the slider value over a second or two so the flock morphs instead of snapping
+    const kT = this.flockAmount();
+    this.kEff = this.kEff === undefined ? kT : this.kEff + (kT - this.kEff) * 0.025;
+    if (Math.abs(this.kEff - kT) < 0.002) this.kEff = kT;
+    const k = this.kEff < 0.004 ? 0 : this.kEff;
+    const resp = this.state.source === 'off' ? 0 : this.state.response;
+    const B = this.bass * resp, M = this.mid * resp, Hh = this.high * resp, beat = this.beat * resp;
+    const bpm = this.state.source !== 'off' && TRACKS[this.state.source] ? TRACKS[this.state.source].bpm : 0;
+    const tempoF = bpm ? Math.max(0.3, 1 + (bpm / 120 - 1) * 0.8 * resp) : 1;
+    // speed glides to the slider value so changes never jolt the flock
+    this.spd = this.spd === undefined ? this.state.speed : this.spd + (this.state.speed - this.spd) * 0.05;
+    const spd = this.spd;
+    const t = (this.t += 0.006 * (1 + M * 2.5) * tempoF * spd);
+    const P = this.ptr;
+    const fw = this.state.fireworks, rate = this.state.fwRate;
+
+    if (fw === 'on' && Math.random() < 0.004 + rate * 0.02) this.launch(W * (0.1 + Math.random() * 0.8), H * (0.12 + Math.random() * 0.4));
+    if (fw !== 'off' && this.beat > 0 && Math.random() < (fw === 'beat' ? 0.35 + rate * 0.65 : 0.25 * rate)) this.launch(W * (0.1 + Math.random() * 0.8), H * (0.12 + Math.random() * 0.4));
+    if (this.finaleLeft > 0) {
+      const f = this.finaleLeft--;
+      if (Math.random() < (f < 60 ? 0.45 : 0.2)) this.launch(W * (0.08 + Math.random() * 0.84), H * (0.08 + Math.random() * 0.45));
+      if (f === 40) for (let i = 0; i < 6; i++) this.launch(W * (0.15 + i * 0.14), H * (0.12 + Math.random() * 0.15));
+    }
+
+    const trailA = Number(this.get('trail', 0.07));
+    fl.globalCompositeOperation = 'source-over'; fl.globalAlpha = trailA; fl.fillStyle = pal.bg; fl.fillRect(0, 0, W, H);
+    fx.globalCompositeOperation = 'destination-out'; fx.globalAlpha = trailA; fx.fillStyle = '#000'; fx.fillRect(0, 0, W, H);
+
+    const flock = this.state.flock !== false;
+    const parts = this.parts, n = parts.length;
+    if (flock) {
+      const cell = 32, cols = Math.ceil(W / cell) + 1, rows = Math.ceil(H / cell) + 1, ncell = cols * rows;
+      if (!this.head || this.head.length < ncell) this.head = new Int32Array(ncell);
+      if (!this.nxt || this.nxt.length < n) this.nxt = new Int32Array(Math.max(n, 2048));
+      if (!this.cellOf || this.cellOf.length < n) this.cellOf = new Int32Array(Math.max(n, 2048));
+      const head = this.head, nxt = this.nxt, cellOf = this.cellOf;
+      if (k > 0) {
+        head.fill(-1, 0, ncell);
+        for (let i = 0; i < n; i++) {
+          const p = parts[i];
+          const cx = Math.min(cols - 1, Math.max(0, (p.x / cell) | 0)), cy = Math.min(rows - 1, Math.max(0, (p.y / cell) | 0));
+          const id = cy * cols + cx; cellOf[i] = id; nxt[i] = head[id]; head[id] = i;
+        }
+      }
+      const vision2 = 30 * 30, fieldW = 0.32 * (1 - 0.5 * k) * (1 + B * 1.4), maxS = 3.4 * (1 + B), damp = 0.92 + 0.01 * k;
+      const cxm = W / 2, cym = H / 2, swirl = (this.beats & 1) === 1;
+      // show choreography: each formation has a weight that fades in and out, so moves cross-fade
+      const sh = this.state.source !== 'off' && TRACKS[this.state.source] && (TRACKS[this.state.source].show || TRACKS[this.state.source].dance) ? this.showNow : null;
+      if (!this.cw) this.cw = { gather: 0, sweep: 0, rise: 0, bloom: 0, ripple: 0, hush: 0 };
+      const cwt = sh ? 0.55 + 0.15 * sh.lvl : 0;
+      for (const m in this.cw) this.cw[m] += ((sh && sh.mode === m ? cwt : 0) - this.cw[m]) * 0.02;
+      const CW = this.cw, chF = 0.22 * (0.4 + 0.6 * Math.min(1, resp)), tt = this.tick / 60;
+      const nCols = W > H ? 5 : 3, ringR = Math.min(W, H) * (0.22 + 0.06 * Math.sin(tt * 0.8));
+      if ((sh ? sh.mode : null) !== (this.state.showMode || null)) this.setState({ showMode: sh ? sh.mode : null });
+      const sweepX = Math.sin(tt * 0.9), anyCh = CW.gather + CW.sweep + CW.rise + CW.bloom + CW.ripple > 0.01;
+      let speedSum = 0;
+      for (let i = 0; i < n; i++) {
+        const p = parts[i];
+        p.px = p.x; p.py = p.y;
+        if (k > 0) {
+          const id = cellOf[i], cx = id % cols, cy = (id / cols) | 0;
+          let ax = 0, ay = 0, gx = 0, gy = 0, sx = 0, sy = 0, cnt = 0, seen = 0;
+          for (let oy = -1; oy <= 1; oy++) {
+            const yy = cy + oy; if (yy < 0 || yy >= rows) continue;
+            for (let ox = -1; ox <= 1; ox++) {
+              const xx = cx + ox; if (xx < 0 || xx >= cols) continue;
+              for (let j = head[yy * cols + xx]; j !== -1 && seen < 18; j = nxt[j]) {
+                if (j === i) continue;
+                seen++;
+                const q = parts[j], dx = q.x - p.x, dy = q.y - p.y, d2 = dx * dx + dy * dy;
+                if (d2 < vision2) {
+                  cnt++; ax += q.vx; ay += q.vy; gx += dx; gy += dy;
+                  if (d2 < 100 && d2 > 0.01) { sx -= dx / d2; sy -= dy / d2; }
+                }
+              }
+            }
+          }
+          if (cnt) {
+            p.vx += ((ax / cnt - p.vx) * 0.07 + (gx / cnt) * 0.003 + sx * 0.9) * k;
+            p.vy += ((ay / cnt - p.vy) * 0.07 + (gy / cnt) * 0.003 + sy * 0.9) * k;
+          }
+        }
+        const a = (Math.sin(p.x * 0.0021 + t * 2.5) + Math.cos(p.y * 0.0027 - t * 2) + Math.sin((p.x + p.y) * 0.0013 + t)) * 1.4;
+        p.vx = p.vx * damp + Math.cos(a) * fieldW;
+        p.vy = p.vy * damp + Math.sin(a) * fieldW;
+        if (anyCh) {
+          const dx = p.x - cxm, dy = p.y - cym, d = Math.sqrt(dx * dx + dy * dy) || 1;
+          if (CW.gather > 0.01) { const f = chF * CW.gather; p.vy += ((cym - p.y) / H) * f * 3; p.vx += f * 0.5; }
+          if (CW.sweep > 0.01) { const f = chF * CW.sweep; p.vx += f * 1.6 * sweepX; p.vy += f * 1.1 * Math.cos(p.x * 0.007 - tt * 1.7); }
+          if (CW.rise > 0.01) {
+            const f = chF * CW.rise, ph = (p.x / W) * nCols * Math.PI * 2, c = Math.cos(ph);
+            p.vx -= f * 0.9 * Math.sin(ph);                       // drawn toward the nearest jet
+            p.vy += c > 0.3 ? -f * 2.4 * c : f * 0.7;               // shoot up in the jets, fall back between them
+            if (beat > 0 && c > 0.5) p.vy -= beat * 5 * c * CW.rise; // the drums fire the jets higher
+          }
+          if (CW.bloom > 0.01) {
+            const f = chF * CW.bloom, pull = (ringR - d) / ringR;
+            p.vx += (dx / d) * pull * f * 2.6 + (-dy / d) * f * 1.1; p.vy += (dy / d) * pull * f * 2.6 + (dx / d) * f * 1.1;
+          }
+          if (CW.ripple > 0.01) { const f = chF * CW.ripple * 1.6 * Math.sin(d * 0.028 - tt * 3.2); p.vx += (dx / d) * f; p.vy += (dy / d) * f; }
+        }
+        if (beat > 0 && !(sh && sh.mode === 'rise')) {
+          // each beat breathes the flock outward from the centre, or gives it a turn
+          const dx = p.x - cxm, dy = p.y - cym, d = Math.sqrt(dx * dx + dy * dy) || 1, f = beat * (sh ? 1.4 : 2.4);
+          if (swirl) { p.vx += (-dy / d) * f; p.vy += (dx / d) * f; } else { p.vx += (dx / d) * f; p.vy += (dy / d) * f; }
+        }
+        if (steer && P.on) {
+          const dx = P.x - p.x, dy = P.y - p.y, d2 = dx * dx + dy * dy;
+          if (d2 < R2 && d2 > 1) {
+            const d = Math.sqrt(d2), f = (1 - d / reach) * 1.4;
+            p.vx += (dx / d) * f * sign - (dy / d) * f * 0.7;
+            p.vy += (dy / d) * f * sign + (dx / d) * f * 0.7;
+          }
+        }
+        const s2 = p.vx * p.vx + p.vy * p.vy;
+        if (k > 0 && s2 > maxS * maxS) { const s = 1 - k * (1 - maxS / Math.sqrt(s2)); p.vx *= s; p.vy *= s; }  // speed limit eases in with flocking
+        speedSum += Math.abs(p.vx) + Math.abs(p.vy);
+        p.x += p.vx * spd; p.y += p.vy * spd;
+        if (k > 0) {
+          let wrapped = false;
+          if (p.x < 0) { p.x += W; wrapped = true; } else if (p.x >= W) { p.x -= W; wrapped = true; }
+          if (p.y < 0) { p.y += H; wrapped = true; } else if (p.y >= H) { p.y -= H; wrapped = true; }
+          if (wrapped) { p.px = p.x; p.py = p.y; }
+        } else if (p.x < -10 || p.x > W + 10 || p.y < -10 || p.y > H + 10) {
+          p.x = Math.random() * W; p.y = Math.random() * H; p.px = p.x; p.py = p.y; p.vx = p.vy = 0;
+        }
+      }
+      this.avgSpeed = n ? speedSum / n : 0;
+    }
+
+    fl.globalCompositeOperation = 'lighter';
+    fl.lineCap = 'round';
+    if (flock) for (let c = 0; c < 3; c++) {
+      fl.strokeStyle = pal.colors[c];
+      fl.globalAlpha = Math.min(0.95, 0.55 + B * 0.35); fl.lineWidth = 1.1 + Hh * 1.6;
+      fl.beginPath();
+      for (const p of parts) if (p.c === c) { fl.moveTo(p.px, p.py); fl.lineTo(p.x, p.y); }
+      fl.stroke();
+    }
+
+    fx.globalCompositeOperation = 'lighter'; fx.lineCap = 'round';
+    const flying = [];
+    for (const r of this.rockets) {
+      r.px = r.x; r.py = r.y;
+      r.vy += 0.06; r.x += r.vx; r.y += r.vy;
+      if (Math.random() < 0.7) this.blooms.push({ x: r.x, y: r.y, px: r.x, py: r.y, vx: (Math.random() - 0.5) * 0.6, vy: Math.random() * 0.6, life: 0.45, c: r.c, g: 0.02, decay: 0.03 });
+      if (r.vy >= -0.4) { this.burst(r.x, r.y, 200 + ((Math.random() * 120) | 0)); this.boom(r.x, 0.6 + Math.random() * 0.4); }
+      else flying.push(r);
+    }
+    this.rockets = flying;
+    for (let c = 0; c < 3; c++) {
+      fx.strokeStyle = pal.colors[c];
+      fx.lineWidth = 2.2; fx.globalAlpha = 0.95;
+      fx.beginPath();
+      for (const r of flying) if (r.c === c) { fx.moveTo(r.px, r.py); fx.lineTo(r.x, r.y); }
+      fx.stroke();
+    }
+
+    const alive = [];
+    for (const b of this.blooms) {
+      b.px = b.x; b.py = b.y;
+      b.vx *= 0.955; b.vy = b.vy * 0.955 + b.g;
+      b.x += b.vx; b.y += b.vy;
+      b.life -= b.decay;
+      if (b.life > 0) alive.push(b);
+    }
+    this.blooms = alive;
+    // once the finale's last shells fade, the whole show ends: music stops and the screen fades to black
+    if (this.finaleEnd && this.finaleLeft <= 0 && !this.rockets.length && alive.length < 40) { this.finaleEnd = false; this.endShow(); }
+    for (let c = 0; c < 3; c++) {
+      fx.strokeStyle = pal.colors[c];
+      fx.lineWidth = 1.8; fx.globalAlpha = 0.7;
+      fx.beginPath();
+      for (const b of alive) if (b.c === c && b.life > 0.5) { fx.moveTo(b.px, b.py); fx.lineTo(b.x, b.y); }
+      fx.stroke();
+      fx.lineWidth = 1.2; fx.globalAlpha = 0.35;
+      fx.beginPath();
+      for (const b of alive) if (b.c === c && b.life <= 0.5) { fx.moveTo(b.px, b.py); fx.lineTo(b.x, b.y); }
+      fx.stroke();
+    }
+    fx.globalAlpha = 1;
+    // put the two layers together on the visible canvas
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'copy'; ctx.globalAlpha = 1; ctx.drawImage(this.flCanvas, 0, 0);
+    ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(this.fwCanvas, 0, 0);
+    if (this.blackA > 0) {
+      this.blackA = Math.min(1, this.blackA + 1 / (60 * END_FADE));
+      ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = this.blackA; ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1;
+      if (this.blackA >= 1) { this.pickSource('off', false, true); this.setState({ paused: true }); this.setMasterVolume(); if (this.ac) quietly(() => this.ac.suspend()); }
+    }
+    ctx.globalCompositeOperation = 'source-over'; ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    if (this.state.dlg === 'video') this.drawRec();
+  }
+
+  // ---------- view ----------
+  slider(id, label, key, min, max, step, value, out, after) {
+    return {
+      id, label, min, max, step, value, out,
+      fill: Math.round(((value - min) / (max - min)) * 1000) / 10 + '% 1px',
+      set: (e) => { const v = parseFloat(e.target.value); this.setState({ [key]: v }, after); }
+    };
+  }
+
+  renderVals() {
+    const st = this.state, name = this.palName(), pal = this.pal(), F = FRAMES[st.frame] || FRAMES.wide;
+    const big = !!st.big, k = this.flockAmount();
+    const count = Number(this.get('count', 1600)), trail = Number(this.get('trail', 0.07)), reach = Number(this.get('reach', 180));
+    const src = st.source, musicOn = src !== 'off', tr = TRACKS[src];
+    const pct = (v) => Math.round(v * 100) + '%';
+    const setVol = () => { if (this.master) this.master.gain.setTargetAtTime(this.state.volume, this.ac.currentTime, 0.05); };
+    const frames = Object.keys(FRAMES).map((id) => ({
+      label: FRAMES[id].label, long: FRAMES[id].long, selected: st.frame === id,
+      pick: () => this.setState({ frame: id, videoUrl: '', recPct: 0, recMsg: '' }, () => this.sizeRecCanvas())
+    }));
+    const openVideo = (frame) => () => {
+      const next = { dlg: 'video', menu: false, recMsg: '', recPct: 0 };
+      if (frame) next.frame = frame;
+      this.setState(next, () => this.sizeRecCanvas());
+    };
+    const close = () => {
+      if (this.state.recording) this.stopRec(true);
+      this.setState({ dlg: null });
+    };
+    return {
+      rootClass: 'mm ' + (st.dark ? 'dark ' : '') + (name === 'Custom' ? 'pc' : 'p' + PAL_NAMES.indexOf(name)),
+      bg: pal.bg,
+      // header
+      paused: st.paused, running: !st.paused,
+      pauseLabel: st.ended ? 'Play again' : st.paused ? 'Play' : 'Pause',
+      togglePause: () => {
+        if (this.state.ended) { this.restartShow(); return; }
+        const p = !this.state.paused;
+        this.setState({ paused: p });
+        if (this.ac) quietly(() => (p ? this.ac.suspend() : this.ac.resume()));
+      },
+      clear: () => { if (this.state.ended) { this.restartShow(); return; } this.blooms = []; this.rockets = []; this.finaleLeft = 0; this.parts = []; this.wipe(); },
+      isLight: !st.dark, isDark: st.dark,
+      themeLabel: st.dark ? 'Switch to light mode' : 'Switch to dark mode',
+      toggleTheme: () => this.setState({ dark: !this.state.dark }),
+      menuOpen: !!st.menu,
+      xBg: st.menu ? 'var(--ink)' : 'transparent', xFg: st.menu ? 'var(--bg)' : 'var(--ink)',
+      toggleMenu: () => this.setState({ menu: !this.state.menu }),
+      closeMenu: () => this.setState({ menu: false }),
+      menuKey: (e) => { if (e.key === 'Escape') this.setState({ menu: false }); },
+      openImage: () => this.openImage(),
+      openVideo: openVideo(null),
+      clipLabel: st.recording ? 'Recording…' : 'Save a clip',
+      quickClip: () => {
+        if (this.state.recording) { this.setState({ dlg: 'video' }); return; }
+        this.setState({ dlg: 'video', menu: false, recMsg: '', recPct: 0, videoUrl: '' }, () => {
+          this.sizeRecCanvas();
+          setTimeout(() => { if (this.state.dlg === 'video' && !this.state.recording) this.startRec(); }, 120);
+        });
+      },
+      presetPost: openVideo('portrait'),
+      presetStory: openVideo('story'),
+      presetWide: openVideo('wide'),
+      openRecipe: () => this.setState({ dlg: 'recipe', menu: false, recipeText: this.recipe(), recipeMsg: '' }),
+      // stage
+      setStage: this.setStage, setCanvas: this.setCanvas, setMeter: this.setMeter,
+      onMove: this.onMove, onLeave: this.onLeave,
+      artPos: big ? 'fixed' : 'relative',
+      artZ: big ? 50 : 'auto',
+      artW: big ? 'auto' : `min(100%, calc((100vh - 230px) * ${F.ratio.toFixed(4)}))`,
+      artAspect: big ? 'auto' : `${F.w} / ${F.h}`,
+      toggleFull: this.toggleFull,
+      isBig: big, isSmall: !big,
+      fullLabel: big ? 'Exit full screen' : 'Full screen',
+      nowPlaying: tr && tr.show && musicOn && !tr.nature ? `${tr.label} · ${st.showMode ? SHOW_NAMES[st.showMode] : 'starting'}` : st.tour && tr && tr.bpm ? `Tempo tour ${st.tourStep + 1} of ${TOUR.length} · ${tr.label} · ${tr.bpm} BPM` : !musicOn ? 'No music' : src === 'file' ? (st.fileReady ? st.fileName : 'Your music: no file yet') : tr.label + (tr.nature ? ' · nature' : tr.bpm ? ' · ' + tr.bpm + ' BPM' : ''),
+      frameLabel: `${F.label} · ${F.w} × ${F.h}`,
+      layers: [['all', 'Everything'], ['flock', 'Flock only'], ['fw', 'Fireworks only']].map(([id, label]) => ({
+        label, selected: (st.layer || 'all') === id,
+        pick: () => this.setState({ layer: id }, () => { if (this.state.dlg === 'image') this.openImage(); })
+      })),
+      frameSize: `${F.w} × ${F.h}`,
+      flockOn: st.flock !== false,
+      toggleFlock: () => {
+        if (this.state.flock === false) for (const p of this.parts) { p.px = p.x; p.py = p.y; }
+        this.setState({ flock: this.state.flock === false });
+      },
+      musicOn,
+      toggleMusic: () => this.pickSource(this.state.source !== 'off' ? 'off' : this.state.lastSource || 'nocturne'),
+      fwAny: st.fireworks !== 'off', fwOn: st.fireworks === 'on', fwOff: st.fireworks === 'off', fwBeat: st.fireworks === 'beat',
+      toggleFireworks: () => {
+        if (this.state.fireworks === 'off') this.ensureAudio();
+        this.setFireworks(this.state.fireworks === 'off' ? (this.state.source !== 'off' ? 'beat' : 'on') : 'off');
+      },
+      finale: () => {
+        if (this.state.ended) this.restartShow();
+        this.ensureAudio();
+        this.finaleLeft = 300; this.finaleEnd = true; this.blackA = 0;
+        // the finale plays on a clear sky; when its last sparks fade the show ends in black
+        if (this.state.fireworks === 'off' && this.state.flock !== false) this.showFlock(false);
+        if (this.state.paused) { this.setState({ paused: false }); if (this.ac) quietly(() => this.ac.resume()); }
+      },
+      // tabs
+      tabFlock: st.tab === 'flock', tabMusic: st.tab === 'music', tabFw: st.tab === 'fw',
+      showTabFlock: () => this.setState({ tab: 'flock' }),
+      showTabMusic: () => this.setState({ tab: 'music' }),
+      showTabFw: () => this.setState({ tab: 'fw' }),
+      tabLib: st.tab === 'lib', showTabLib: () => this.setState({ tab: 'lib' }),
+      libEmpty: !st.library.length, libHasSongs: st.library.length > 0,
+      libTitle: st.library.length ? `Your songs (${st.library.length})` : 'Your songs',
+      libTotal: st.library.length ? fmtTime(st.library.reduce((a, x) => a + x.dur, 0)) : '',
+      libMsg: st.libMsg,
+      songs: st.library.map((g) => ({
+        name: g.name, dur: fmtTime(g.dur), selected: src === 'file' && st.fileId === g.id,
+        playLabel: 'Play ' + g.name, removeLabel: 'Remove ' + g.name,
+        play: () => this.playSong(g.id), remove: () => this.removeSong(g.id)
+      })),
+      isRepeatList: st.libRepeat !== 'one', isRepeatOne: st.libRepeat === 'one',
+      repeatList: () => this.setState({ libRepeat: 'list' }, () => { if (this.fileNode) this.fileNode.loop = false; }),
+      repeatOne: () => this.setState({ libRepeat: 'one' }, () => { if (this.fileNode) this.fileNode.loop = true; }),
+      // flock tab
+      paletteName: name,
+      palettes: SHOWN.map((n) => {
+        const P = this.palOf(n), c = P.colors;
+        return {
+          name: n, selected: n === name, cls: 'sw' + (n === name ? ' on' : ''),
+          grad: `linear-gradient(90deg, ${P.bg} 0 25%, ${c[1]} 25% 50%, ${c[0]} 50% 75%, ${c[2]} 75% 100%)`,
+          pick: () => this.setState({ palette: n }, () => this.wipe())
+        };
+      }),
+      wells: [['bg', 'Sky'], [1, 'Colour 1'], [0, 'Colour 2'], [2, 'Colour 3']].map(([slot, label]) => ({
+        label, value: slot === 'bg' ? pal.bg : pal.colors[slot],
+        set: (e) => this.setCustom(slot, e.target.value)
+      })),
+      noCustom: !st.custom, hasCustom: !!st.custom, isCustom: name === 'Custom',
+      customCls: 'sw' + (name === 'Custom' ? ' on' : ''),
+      customGrad: st.custom ? `linear-gradient(90deg, ${st.custom.bg} 0 25%, ${st.custom.colors[1]} 25% 50%, ${st.custom.colors[0]} 50% 75%, ${st.custom.colors[2]} 75% 100%)` : 'none',
+      newCustom: () => { const b = this.pal(); this.setState({ custom: { bg: b.bg, colors: b.colors.slice(), chord: b.chord }, palette: 'Custom', basePalette: name }); },
+      deleteCustom: () => this.setState({ custom: null, palette: SHOWN.includes(this.state.basePalette) ? this.state.basePalette : 'Tide' }, () => this.wipe()),
+      pickCustom: () => this.setState({ palette: 'Custom' }, () => this.wipe()),
+      customNote: name === 'Custom' ? 'Your own colours. Click a circle to change one.' : 'Click a circle to start your own palette from this one.',
+      flockSliders: [
+        this.slider('mm-flocking', 'Flocking', 'flocking', 0, 1, 0.01, k, k === 0 ? 'Free drift' : pct(k)),
+        this.slider('mm-speed', 'Speed', 'speed', 0.2, 2.5, 0.05, st.speed, st.speed === 1 ? 'Normal' : (Math.round(st.speed * 100) / 100) + '×'),
+        this.slider('mm-count', 'Birds', 'count', 300, 4000, 100, count, count.toLocaleString())
+      ],
+      moreSliders: [
+        this.slider('mm-trail', 'Trail fade', 'trail', 0.02, 0.3, 0.01, trail, pct(trail)),
+        this.slider('mm-reach', 'Cursor reach', 'reach', 60, 400, 10, reach, reach + ' px')
+      ],
+      isAttract: st.mode === 'attract', isRepel: st.mode === 'repel', isIgnore: st.mode === 'none',
+      setAttract: () => this.setState({ mode: 'attract' }),
+      setRepel: () => this.setState({ mode: 'repel' }),
+      setIgnore: () => this.setState({ mode: 'none' }),
+      frames,
+      // music tab
+      nature: NATURE_ORDER.map((id) => ({ label: TRACKS[id].label, bpmLabel: '', beat: TRACKS[id].beat, selected: src === id, pick: () => this.pickSource(id) })),
+      shows: SHOW_ORDER.map((id) => ({
+        label: TRACKS[id].label, bpmLabel: TRACKS[id].bpm + ' BPM', beat: TRACKS[id].beat, selected: src === id, pick: () => this.pickSource(id)
+      })),
+      clips: CLIP_ORDER.map((id) => ({
+        label: TRACKS[id].label, bpmLabel: TRACKS[id].bpm + ' BPM', beat: TRACKS[id].beat,
+        tempoPct: Math.round((TRACKS[id].bpm / 180) * 100) + '%', selected: src === id, pick: () => this.pickSource(id)
+      })),
+      mpickOpen: !!st.mpick,
+      response: st.response, responsePct: pct(st.response),
+      respFill: Math.round((st.response / 1.5) * 1000) / 10 + '% 1px',
+      setResponse: (e) => this.setState({ response: parseFloat(e.target.value) }),
+      volume: st.volume, volumePct: 'Volume ' + pct(st.volume),
+      volFill: Math.round(st.volume * 1000) / 10 + '% 1px',
+      setVolume: (e) => this.setState({ volume: parseFloat(e.target.value), muteFrom: null }, setVol),
+      isMuted: st.volume === 0, notMuted: st.volume !== 0,
+      muteLabel: st.volume === 0 ? 'Unmute' : 'Mute',
+      toggleMute: () => this.setState(this.state.volume === 0 ? { volume: this.state.muteFrom || 0.8, muteFrom: null } : { volume: 0, muteFrom: this.state.volume }, setVol),
+      // browsers only allow sound after the first click, so Boom bap is chosen at load and starts on the first click anywhere
+      wake: () => {
+        if (!this.state.audioPending) return;
+        this.setState({ audioPending: false });
+        if (this.state.tour) { this.startTour(); return; }
+        if (this.state.source !== 'off' && this.ensureAudio()) this.startMusic(this.state.source);
+      },
+      mbtnCls: 'mbtn' + (musicOn && !st.audioPending ? '' : ' idle'),
+      musicBtnLabel: musicOn && st.audioPending ? `${st.tour ? 'Tempo tour' : tr.label} · click anywhere to start` : musicOn ? (st.tour ? `Tour ${st.tourStep + 1}/${TOUR.length} · ${tr.label}` : src === 'file' ? (st.fileReady ? st.fileName : 'Your music') : tr.label + (tr.show && st.showMode ? ' · ' + SHOW_NAMES[st.showMode] : tr.nature ? ' · nature' : tr.bpm ? ' · ' + tr.bpm + ' BPM' : '')) : 'Play music to the flock',
+      toggleMPick: () => this.setState({ mpick: !this.state.mpick }),
+      closeMPick: () => this.setState({ mpick: false }),
+      mpickKey: (e) => { if (e.key === 'Escape') this.setState({ mpick: false }); },
+      prevTrack: () => this.stepTrack(-1),
+      nextTrack: () => this.stepTrack(1),
+      musicRows: (() => {
+        const item = (id, label, sub, bpm) => ({ isHead: false, isItem: true, label, sub, bpm, selected: id === 'tour' ? !!st.tour : src === id && !st.tour, pick: () => this.pickFromMenu(id) });
+        const head = (label) => ({ isHead: true, isItem: false, label, sub: '', bpm: '', selected: false, pick: null });
+        return [head('Start here'), item('tour', 'Tempo tour', 'Five clips, slow to fast, 10 seconds each', TRACKS[TOUR[0]].bpm + '–' + TRACKS[TOUR[TOUR.length - 1]].bpm + ' BPM')]
+          .concat([head('With a beat: watch the flock jump')])
+          .concat(BEAT_ORDER.map((id) => item(id, TRACKS[id].label, TRACKS[id].beat, TRACKS[id].bpm + ' BPM')))
+          .concat([head('Shows: the flock dances in formations')])
+          .concat(SHOW_ORDER.map((id) => item(id, TRACKS[id].label, TRACKS[id].beat, TRACKS[id].bpm + ' BPM')))
+          .concat([head('Patriotic: made for fireworks')])
+          .concat(PATRIOTIC.map((id) => item(id, TRACKS[id].label, TRACKS[id].beat, TRACKS[id].bpm + ' BPM')))
+          .concat([head('Calm and slow')])
+          .concat(CALM_ORDER.map((id) => item(id, TRACKS[id].label, TRACKS[id].beat, TRACKS[id].bpm + ' BPM')))
+          .concat([head('Nature sounds')])
+          .concat(NATURE_ORDER.map((id) => item(id, TRACKS[id].label, TRACKS[id].beat, '')))
+          .concat([head('More')])
+          .concat([item('file', 'Your music', st.library.length ? `${st.library.length} song${st.library.length > 1 ? 's' : ''} uploaded` : 'Upload songs from your computer', ''), item('off', 'No music', 'Silence', '')]);
+      })(),
+      tourLabel: st.tour ? 'Stop tour' : 'Tempo tour',
+      toggleTour: () => (this.state.tour ? this.setState({ tour: false }) : this.startTour()),
+      sources: ['off', 'file'].map((id) => ({ label: id === 'off' ? 'Off' : 'Your music', selected: src === id, pick: () => (id === 'file' ? this.openLibrary() : this.pickSource(id)) })),
+      sourceNote: musicOn ? tr.note : 'Pick a show, a clip or a nature sound below, or play your own music. The flock moves to it.',
+      isFileSource: src === 'file',
+      onMusicFile: (e) => { this.loadFiles(e.target.files); quietly(() => { e.target.value = ''; }); },
+      setFileInput: this.setFileInput,
+      dropBorder: st.dragOver ? 'var(--ink)' : 'var(--line)',
+      onDragOver: (e) => { e.preventDefault(); if (!this.state.dragOver) this.setState({ dragOver: true }); },
+      onDragLeave: () => this.setState({ dragOver: false }),
+      onDrop: (e) => { e.preventDefault(); this.setState({ dragOver: false }); if (e.dataTransfer && e.dataTransfer.files) this.loadFiles(e.dataTransfer.files); },
+      musicSliders: [
+        this.slider('mm-response', 'How much the flock reacts', 'response', 0, 1.5, 0.05, st.response, pct(st.response))
+      ],
+      // fireworks tab
+      fireworksOff: () => this.setFireworks('off'),
+      fireworksOn: () => this.setFireworks('on'),
+      fireworksBeat: () => this.setFireworks('beat'),
+      flockWithFw: st.flock !== false,
+      toggleFlockWithFw: () => this.showFlock(this.state.flock === false),
+      fwSliders: [this.slider('mm-fwrate', 'How often', 'fwRate', 0, 1, 0.05, st.fwRate, pct(st.fwRate))],
+      fwSound: st.fwSound,
+      fwTracks: PATRIOTIC.map((id) => ({
+        label: TRACKS[id].label, bpmLabel: TRACKS[id].bpm + ' BPM', beat: TRACKS[id].beat,
+        selected: PATRIOTIC.indexOf(src) >= 0 ? src === id : st.fwTrack === id,
+        pick: () => { this.setState({ fwTrack: id }); this.pickSource(id, false, true); }
+      })),
+      toggleFwSound: () => this.setState({ fwSound: !this.state.fwSound }),
+      // dialogs
+      dlgOpen: !!st.dlg,
+      dlgImage: st.dlg === 'image', dlgVideo: st.dlg === 'video', dlgRecipe: st.dlg === 'recipe',
+      dlgTitle: st.dlg === 'image' ? 'Export image' : st.dlg === 'video' ? 'Export video' : 'Recipe',
+      closeDialog: close,
+      stop: (e) => e.stopPropagation(),
+      dialogKey: (e) => { if (e.key === 'Escape') close(); },
+      imgUrl: st.imgUrl, saveNote: st.saveNote,
+      saveImage: () => { if (this.imgBlob) this.saveBlob(`flock-${name.replace(/\W+/g, '-').toLowerCase()}${st.layer && st.layer !== 'all' ? '-' + (st.layer === 'fw' ? 'fireworks' : 'flock') : ''}.png`, this.imgBlob, 'image'); },
+      setRecCanvas: this.setRecCanvas,
+      recCanvasShow: st.videoUrl ? 'none' : 'block',
+      recLen: st.recLen, setRecLen: (e) => this.setState({ recLen: e.target.value }),
+      recQ: st.recQ, setRecQ: (e) => this.setState({ recQ: e.target.value }),
+      recAudio: st.recAudio, toggleRecAudio: () => this.setState({ recAudio: !this.state.recAudio }),
+      recording: st.recording, canRecord: !st.recording,
+      recLabel: st.videoUrl ? 'Record again' : 'Record',
+      startRec: () => this.startRec(),
+      stopRec: () => this.stopRec(false),
+      recPct: Math.round(st.recPct * 1000) / 10 + '%',
+      recMsg: st.recMsg || `Press Record. It runs for ${st.recLen} seconds, and Stop ends it early.`,
+      hasVideo: !!st.videoUrl && !st.recording, videoUrl: st.videoUrl,
+      saveVideo: () => { if (this.videoBlob) this.saveBlob(`flock-${st.frame}-${st.recLen}s.${this.recExt || 'webm'}`, this.videoBlob, 'video'); },
+      recipeText: st.recipeText, recipeMsg: st.recipeMsg,
+      onRecipeText: (e) => this.setState({ recipeText: e.target.value }),
+      copyRecipe: () => {
+        const t = this.state.recipeText;
+        Promise.resolve().then(() => navigator.clipboard.writeText(t))
+          .then(() => this.setState({ recipeMsg: 'Copied.' }), () => this.setState({ recipeMsg: 'Copying is blocked here. Select the text and copy it.' }));
+      },
+      applyRecipe: () => this.applyRecipe()
+    };
+  }
+}
+
+mountDC(document.getElementById('app'), "<div class=\"{{rootClass}}\" onPointerDown=\"{{wake}}\" style=\"min-height: 100vh; background: var(--bg); color: var(--ink); font: 13px/1.5 Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased\">\n\n<header style=\"height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 clamp(16px, 2.4vw, 32px)\">\n<div class=\"mark\" style=\"font: 700 17px/1 Manrope, Inter, sans-serif; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; white-space: nowrap\">\n<i aria-hidden=\"true\" style=\"width: 8px; height: 8px; border-radius: 50%; background: var(--acc); display: block\"><\/i>\n<div>Flock <span style=\"font-weight: 500; color: var(--mute)\">Studio<\/span><\/div>\n<\/div>\n<div style=\"display: flex; align-items: center; gap: 4px; position: relative\">\n<button type=\"button\" class=\"tb ic\" onClick=\"{{toggleTheme}}\" aria-label=\"{{themeLabel}}\" title=\"{{themeLabel}}\">\n<sc-if value=\"{{isLight}}\" hint-placeholder-val=\"{{ true }}\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z\"><\/path><\/svg><\/sc-if>\n<sc-if value=\"{{isDark}}\" hint-placeholder-val=\"{{ false }}\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"><\/circle><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"><\/path><\/svg><\/sc-if>\n<\/button>\n<button type=\"button\" onClick=\"{{toggleMenu}}\" aria-haspopup=\"menu\" aria-expanded=\"{{menuOpen}}\" style=\"height: 36px; padding: 0 16px; margin-left: 8px; border-radius: 999px; border: 1px solid var(--ink); font-weight: 500; background: {{xBg}}; color: {{xFg}}\">Export<svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"><\/path><\/svg><\/button>\n<sc-if value=\"{{menuOpen}}\" hint-placeholder-val=\"{{ false }}\">\n<div onClick=\"{{closeMenu}}\" aria-hidden=\"true\" style=\"position: fixed; inset: 0; z-index: 9\"><\/div>\n<div class=\"xmenu\" role=\"menu\" onKeyDown=\"{{menuKey}}\" style=\"position: absolute; top: 44px; right: 0; width: 264px; padding: 8px; border-radius: 12px; background: var(--pop); box-shadow: 0 0 0 1px var(--line), 0 24px 48px -12px rgba(0,0,0,0.28); display: flex; flex-direction: column; z-index: 10\">\n<button type=\"button\" role=\"menuitem\" onClick=\"{{openImage}}\"><span>Image<\/span><small style=\"color: var(--mute); font-size: 13px\">PNG<\/small><\/button>\n<button type=\"button\" role=\"menuitem\" onClick=\"{{openVideo}}\"><span>Video clip, with sound<\/span><small style=\"color: var(--mute); font-size: 13px\">MP4<\/small><\/button>\n<hr style=\"border: 0; height: 1px; background: var(--line); margin: 8px 4px\">\n<div style=\"padding: 4px 12px 8px; color: var(--mute)\">Presets<\/div>\n<button type=\"button\" role=\"menuitem\" onClick=\"{{presetPost}}\"><span>Instagram post<\/span><small style=\"color: var(--mute); font-size: 13px\">4:5 video<\/small><\/button>\n<button type=\"button\" role=\"menuitem\" onClick=\"{{presetStory}}\"><span>Story or Reel<\/span><small style=\"color: var(--mute); font-size: 13px\">9:16 video<\/small><\/button>\n<button type=\"button\" role=\"menuitem\" onClick=\"{{presetWide}}\"><span>YouTube<\/span><small style=\"color: var(--mute); font-size: 13px\">16:9 video<\/small><\/button>\n<hr style=\"border: 0; height: 1px; background: var(--line); margin: 8px 4px\">\n<button type=\"button\" role=\"menuitem\" onClick=\"{{openRecipe}}\"><span>Recipe<\/span><small style=\"color: var(--mute); font-size: 13px\">copy or paste<\/small><\/button>\n<\/div>\n<\/sc-if>\n<\/div>\n<\/header>\n\n<main style=\"display: flex; flex-wrap: wrap; min-height: calc(100vh - 64px)\">\n<section aria-label=\"Artwork\" style=\"flex: 999 1 560px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 20px; padding: 4px clamp(16px, 3vw, 40px) 32px\">\n<div ref=\"{{setStage}}\" style=\"position: {{artPos}}; inset: 0; z-index: {{artZ}}; width: {{artW}}; aspect-ratio: {{artAspect}}; overflow: hidden; border-radius: 2px; background: {{bg}}; box-shadow: 0 1px 2px rgba(0,0,0,0.06), 0 24px 60px -12px rgba(0,0,0,0.28)\">\n<canvas ref=\"{{setCanvas}}\" onPointerMove=\"{{onMove}}\" onPointerLeave=\"{{onLeave}}\" role=\"img\" aria-label=\"Generative artwork: a flock of thousands of particles moving together on a shifting current, reacting to music, with optional fireworks\" style=\"position: absolute; inset: 0; width: 100%; height: 100%; display: block\"><\/canvas>\n<button type=\"button\" onClick=\"{{toggleFull}}\" aria-label=\"{{fullLabel}}\" aria-pressed=\"{{isBig}}\" title=\"{{fullLabel}}\" style=\"position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; justify-content: center; border-radius: 8px; background: rgba(10,10,12,0.4); color: #F4F4F5\">\n<sc-if value=\"{{isSmall}}\" hint-placeholder-val=\"{{ true }}\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"15 3 21 3 21 9\"><\/polyline><polyline points=\"9 21 3 21 3 15\"><\/polyline><line x1=\"21\" y1=\"3\" x2=\"14\" y2=\"10\"><\/line><line x1=\"3\" y1=\"21\" x2=\"10\" y2=\"14\"><\/line><\/svg><\/sc-if>\n<sc-if value=\"{{isBig}}\" hint-placeholder-val=\"{{ false }}\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polyline points=\"4 14 10 14 10 20\"><\/polyline><polyline points=\"20 10 14 10 14 4\"><\/polyline><line x1=\"14\" y1=\"10\" x2=\"21\" y2=\"3\"><\/line><line x1=\"3\" y1=\"21\" x2=\"10\" y2=\"14\"><\/line><\/svg><\/sc-if>\n<\/button>\n<\/div>\n<div style=\"width: {{artW}}; margin-top: -8px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; color: var(--mute); min-height: 28px\">\n<div style=\"display: flex; align-items: center; gap: 8px; position: relative; flex-wrap: wrap\">\n<canvas ref=\"{{setMeter}}\" width=\"58\" height=\"20\" aria-hidden=\"true\" style=\"width: 58px; height: 20px; display: block; border-radius: 5px\"><\/canvas>\n<button type=\"button\" class=\"{{mbtnCls}}\" onClick=\"{{toggleMPick}}\" aria-haspopup=\"listbox\" aria-expanded=\"{{mpickOpen}}\" title=\"Choose the music the flock moves to\"><span class=\"mbl\">{{musicBtnLabel}}<\/span><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m6 9 6 6 6-6\"><\/path><\/svg><\/button>\n<button type=\"button\" class=\"tb ic mstep\" onClick=\"{{prevTrack}}\" aria-label=\"Previous music\" title=\"Previous\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m15 18-6-6 6-6\"><\/path><\/svg><\/button>\n<button type=\"button\" class=\"tb ic mstep\" onClick=\"{{nextTrack}}\" aria-label=\"Next music\" title=\"Next\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"><\/path><\/svg><\/button>\n<div style=\"display: flex; flex-direction: column; margin-left: 4px\">\n<div style=\"display: flex; align-items: center; gap: 2px\">\n<button type=\"button\" class=\"tb ic mstep\" onClick=\"{{toggleMute}}\" aria-label=\"{{muteLabel}}\" title=\"{{muteLabel}}\">\n<sc-if value=\"{{isMuted}}\" hint-placeholder-val=\"{{ false }}\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M11 5 6 9H3v6h3l5 4V5z\"><\/path><path d=\"m16 9 5 6M21 9l-5 6\"><\/path><\/svg><\/sc-if>\n<sc-if value=\"{{notMuted}}\" hint-placeholder-val=\"{{ true }}\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M11 5 6 9H3v6h3l5 4V5z\"><\/path><path d=\"M15.5 8.5a5 5 0 0 1 0 7\"><\/path><path d=\"M18.5 5.5a9 9 0 0 1 0 13\"><\/path><\/svg><\/sc-if>\n<\/button>\n<input type=\"range\" aria-label=\"Volume\" min=\"0\" max=\"1\" step=\"0.01\" value=\"{{volume}}\" onChange=\"{{setVolume}}\" title=\"{{volumePct}}\" style=\"width: 84px; background-size: {{volFill}}, 100% 1px\">\n<\/div>\n<\/div>\n<label title=\"How much the flock reacts to the music\" style=\"display: flex; align-items: center; gap: 6px; margin-left: 8px; cursor: pointer\"><span>React<\/span><input type=\"range\" aria-label=\"How much the flock reacts to the music\" min=\"0\" max=\"1.5\" step=\"0.05\" value=\"{{response}}\" onChange=\"{{setResponse}}\" style=\"width: 84px; background-size: {{respFill}}, 100% 1px\"><span style=\"min-width: 34px; color: var(--ink)\">{{responsePct}}<\/span><\/label>\n<sc-if value=\"{{mpickOpen}}\" hint-placeholder-val=\"{{ false }}\">\n<div onClick=\"{{closeMPick}}\" aria-hidden=\"true\" style=\"position: fixed; inset: 0; z-index: 19\"><\/div>\n<div class=\"mpick\" role=\"listbox\" aria-label=\"Music\" onKeyDown=\"{{mpickKey}}\" style=\"position: absolute; bottom: 40px; left: 0; width: 320px; max-width: 86vw; max-height: 420px; overflow: auto; padding: 8px; border-radius: 12px; background: var(--pop); box-shadow: 0 0 0 1px var(--line), 0 24px 48px -12px rgba(0,0,0,0.28); z-index: 20\">\n<sc-for list=\"{{musicRows}}\" as=\"r\" hint-placeholder-count=\"14\">\n<sc-if value=\"{{r.isHead}}\" hint-placeholder-val=\"{{ false }}\"><div class=\"mhead\">{{r.label}}<\/div><\/sc-if>\n<sc-if value=\"{{r.isItem}}\" hint-placeholder-val=\"{{ true }}\">\n<button type=\"button\" role=\"option\" class=\"mrow\" aria-selected=\"{{r.selected}}\" onClick=\"{{r.pick}}\"><span class=\"mrn\"><span>{{r.label}}<\/span><span class=\"mrs\">{{r.sub}}<\/span><\/span><span class=\"mrb\">{{r.bpm}}<\/span><\/button>\n<\/sc-if>\n<\/sc-for>\n<\/div>\n<\/sc-if>\n<\/div>\n<div class=\"seg\" role=\"group\" aria-label=\"Aspect ratio\" style=\"display: flex; align-items: center; gap: 4px 14px; flex-wrap: wrap\">\n<sc-for list=\"{{frames}}\" as=\"f\" hint-placeholder-count=\"4\">\n<button type=\"button\" onClick=\"{{f.pick}}\" aria-pressed=\"{{f.selected}}\" title=\"{{f.long}}\">{{f.label}}<\/button>\n<\/sc-for>\n<span style=\"color: var(--faint)\">{{frameSize}}<\/span>\n<\/div>\n<\/div>\n<div class=\"mot\" role=\"group\" aria-label=\"Playback and live controls\" style=\"display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; justify-content: center; color: var(--mute)\">\n<button type=\"button\" class=\"play\" onClick=\"{{togglePause}}\" aria-label=\"{{pauseLabel}}\" title=\"{{pauseLabel}}\">\n<sc-if value=\"{{paused}}\" hint-placeholder-val=\"{{ false }}\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><polygon points=\"7 4 19 12 7 20 7 4\"><\/polygon><\/svg><\/sc-if>\n<sc-if value=\"{{running}}\" hint-placeholder-val=\"{{ true }}\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" aria-hidden=\"true\"><line x1=\"9\" y1=\"5\" x2=\"9\" y2=\"19\"><\/line><line x1=\"15\" y1=\"5\" x2=\"15\" y2=\"19\"><\/line><\/svg><\/sc-if>\n<\/button>\n<button type=\"button\" class=\"tb\" onClick=\"{{clear}}\" title=\"Start the flock again\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M20 11a8 8 0 1 0-2.3 5.7\"><\/path><path d=\"M20 4v7h-7\"><\/path><\/svg><span>New flock<\/span><\/button>\n<button type=\"button\" class=\"tb\" onClick=\"{{quickClip}}\" title=\"Record a clip of the artwork with its sound, then download it\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"8\"><\/circle><circle cx=\"12\" cy=\"12\" r=\"3.5\" fill=\"#E8323C\" stroke=\"none\"><\/circle><\/svg><span>{{clipLabel}}<\/span><\/button>\n<i aria-hidden=\"true\" style=\"width: 1px; height: 20px; background: var(--line); display: block\"><\/i>\n<span>Live<\/span>\n<button type=\"button\" class=\"dot\" onClick=\"{{toggleFlock}}\" aria-pressed=\"{{flockOn}}\">Flock<\/button>\n<button type=\"button\" class=\"dot\" onClick=\"{{toggleMusic}}\" aria-pressed=\"{{musicOn}}\">Music<\/button>\n<\/div>\n<\/section>\n\n<aside aria-label=\"Controls\" style=\"flex: 1 1 300px; max-width: 100%; padding: 12px clamp(16px, 2.4vw, 32px) 32px 8px\">\n<div role=\"tablist\" aria-label=\"Control groups\" style=\"display: flex; gap: 24px; border-bottom: 1px solid var(--line); margin-bottom: 8px\">\n<button type=\"button\" role=\"tab\" aria-selected=\"{{tabFlock}}\" onClick=\"{{showTabFlock}}\">Flock<\/button>\n<button type=\"button\" role=\"tab\" aria-selected=\"{{tabLib}}\" onClick=\"{{showTabLib}}\">Your music<\/button>\n<button type=\"button\" role=\"tab\" aria-selected=\"{{tabFw}}\" onClick=\"{{showTabFw}}\">Fireworks<\/button>\n<\/div>\n\n<sc-if value=\"{{tabFlock}}\" hint-placeholder-val=\"{{ true }}\">\n<div role=\"tabpanel\" aria-label=\"Flock\" style=\"display: flex; flex-direction: column; gap: 22px; padding-top: 16px\">\n<div style=\"display: flex; flex-direction: column; gap: 12px\">\n<span style=\"display: flex; justify-content: space-between; color: var(--mute)\"><span>Palette<\/span><b style=\"color: var(--ink); font-weight: 400\">{{paletteName}}<\/b><\/span>\n<div style=\"display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px\">\n<sc-for list=\"{{palettes}}\" as=\"p\" hint-placeholder-count=\"7\">\n<button type=\"button\" class=\"{{p.cls}}\" onClick=\"{{p.pick}}\" aria-label=\"{{p.name}}\" aria-pressed=\"{{p.selected}}\" title=\"{{p.name}}\" style=\"background: {{p.grad}}\"><\/button>\n<\/sc-for>\n<sc-if value=\"{{noCustom}}\" hint-placeholder-val=\"{{ true }}\">\n<button type=\"button\" class=\"sw addsw\" onClick=\"{{newCustom}}\" title=\"Make your own palette\">+ Custom<\/button>\n<\/sc-if>\n<sc-if value=\"{{hasCustom}}\" hint-placeholder-val=\"{{ false }}\">\n<button type=\"button\" class=\"{{customCls}}\" onClick=\"{{pickCustom}}\" aria-label=\"Custom\" aria-pressed=\"{{isCustom}}\" title=\"Your custom palette\" style=\"background: {{customGrad}}\"><\/button>\n<\/sc-if>\n<\/div>\n<sc-if value=\"{{isCustom}}\" hint-placeholder-val=\"{{ false }}\">\n<div style=\"display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: 10px\">\n<div style=\"display: flex; justify-content: space-between; align-items: baseline; gap: 12px\"><span style=\"color: var(--ink); font-weight: 500\">Your palette<\/span><button type=\"button\" class=\"lnk\" onClick=\"{{deleteCustom}}\" title=\"Remove your custom palette\">Delete palette<\/button><\/div>\n<div style=\"display: flex; align-items: flex-start; gap: 18px\">\n<sc-for list=\"{{wells}}\" as=\"w\" hint-placeholder-count=\"4\">\n<label class=\"well\"><input type=\"color\" value=\"{{w.value}}\" onChange=\"{{w.set}}\" aria-label=\"{{w.label}}\"><span>{{w.label}}<\/span><\/label>\n<\/sc-for>\n<\/div>\n<p style=\"margin: 0; font-size: 12px; color: var(--mute)\">Click a circle to change that colour. Sky is the background; the other three colour the flock and the fireworks.<\/p>\n<\/div>\n<\/sc-if>\n<\/div>\n<sc-for list=\"{{flockSliders}}\" as=\"s\" hint-placeholder-count=\"3\">\n<div style=\"display: flex; flex-direction: column; gap: 6px\">\n<label for=\"{{s.id}}\" style=\"display: flex; justify-content: space-between; color: var(--mute)\"><span>{{s.label}}<\/span><output style=\"color: var(--ink)\">{{s.out}}<\/output><\/label>\n<input type=\"range\" id=\"{{s.id}}\" min=\"{{s.min}}\" max=\"{{s.max}}\" step=\"{{s.step}}\" value=\"{{s.value}}\" onChange=\"{{s.set}}\" style=\"background-size: {{s.fill}}, 100% 1px\">\n<\/div>\n<\/sc-for>\n<details style=\"border-top: 1px solid var(--line); padding-top: 14px\">\n<summary>More options<\/summary>\n<div style=\"display: flex; flex-direction: column; gap: 22px; padding-top: 18px\">\n<sc-for list=\"{{moreSliders}}\" as=\"s\" hint-placeholder-count=\"2\">\n<div style=\"display: flex; flex-direction: column; gap: 6px\">\n<label for=\"{{s.id}}\" style=\"display: flex; justify-content: space-between; color: var(--mute)\"><span>{{s.label}}<\/span><output style=\"color: var(--ink)\">{{s.out}}<\/output><\/label>\n<input type=\"range\" id=\"{{s.id}}\" min=\"{{s.min}}\" max=\"{{s.max}}\" step=\"{{s.step}}\" value=\"{{s.value}}\" onChange=\"{{s.set}}\" style=\"background-size: {{s.fill}}, 100% 1px\">\n<\/div>\n<\/sc-for>\n<div style=\"display: flex; flex-direction: column; gap: 6px\">\n<span style=\"color: var(--mute)\">Your cursor<\/span>\n<div class=\"seg\" role=\"group\" aria-label=\"Your cursor\" style=\"display: flex; flex-wrap: wrap; gap: 6px 18px\">\n<button type=\"button\" onClick=\"{{setIgnore}}\" aria-pressed=\"{{isIgnore}}\">Does nothing<\/button>\n<button type=\"button\" onClick=\"{{setAttract}}\" aria-pressed=\"{{isAttract}}\">Gathers<\/button>\n<button type=\"button\" onClick=\"{{setRepel}}\" aria-pressed=\"{{isRepel}}\">Scatters<\/button>\n<\/div>\n<\/div>\n<\/div>\n<\/details>\n<\/div>\n<\/sc-if>\n\n<sc-if value=\"{{tabLib}}\" hint-placeholder-val=\"{{ false }}\">\n<div role=\"tabpanel\" aria-label=\"Your music\" style=\"display: flex; flex-direction: column; gap: 20px; padding-top: 16px\">\n<label class=\"drop\" onDragOver=\"{{onDragOver}}\" onDragLeave=\"{{onDragLeave}}\" onDrop=\"{{onDrop}}\" style=\"border-color: {{dropBorder}}\">\n<input type=\"file\" accept=\"audio/*\" multiple ref=\"{{setFileInput}}\" onChange=\"{{onMusicFile}}\">\n<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 16V4\"><\/path><path d=\"m6 10 6-6 6 6\"><\/path><path d=\"M4 20h16\"><\/path><\/svg>\n<span style=\"display: flex; flex-direction: column; gap: 2px\"><b style=\"font-weight: 500; color: var(--ink)\">Upload music<\/b><span style=\"font-size: 12px\">Click to choose songs, or drag them here. MP3, M4A or WAV. They stay on this device.<\/span><\/span>\n<\/label>\n<div style=\"display: flex; flex-direction: column\">\n<div style=\"display: flex; justify-content: space-between; align-items: baseline; gap: 12px; color: var(--mute); padding-bottom: 6px; border-bottom: 1px solid var(--line)\"><span>{{libTitle}}<\/span><span>{{libTotal}}<\/span><\/div>\n<sc-if value=\"{{libEmpty}}\" hint-placeholder-val=\"{{ true }}\"><p style=\"margin: 12px 0 0; font-size: 12px; color: var(--mute)\">No songs yet. Upload a few and the flock will dance to them, one after another.<\/p><\/sc-if>\n<sc-for list=\"{{songs}}\" as=\"g\" hint-placeholder-count=\"3\">\n<div class=\"song\">\n<button type=\"button\" class=\"clip\" onClick=\"{{g.play}}\" aria-pressed=\"{{g.selected}}\" title=\"{{g.playLabel}}\"><span class=\"cn\"><span>{{g.name}}<\/span><span class=\"cb\">{{g.dur}}<\/span><\/span><\/button>\n<button type=\"button\" class=\"tb ic mstep\" onClick=\"{{g.remove}}\" aria-label=\"{{g.removeLabel}}\" title=\"Remove\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6 6 18\"><\/path><\/svg><\/button>\n<\/div>\n<\/sc-for>\n<\/div>\n<sc-if value=\"{{libHasSongs}}\" hint-placeholder-val=\"{{ false }}\">\n<div style=\"display: flex; flex-direction: column; gap: 6px\">\n<span style=\"color: var(--mute)\">When a song ends<\/span>\n<div class=\"seg\" role=\"group\" aria-label=\"When a song ends\" style=\"display: flex; flex-wrap: wrap; gap: 6px 18px\">\n<button type=\"button\" onClick=\"{{repeatList}}\" aria-pressed=\"{{isRepeatList}}\">Play the next one<\/button>\n<button type=\"button\" onClick=\"{{repeatOne}}\" aria-pressed=\"{{isRepeatOne}}\">Repeat it<\/button>\n<\/div>\n<\/div>\n<\/sc-if>\n<p aria-live=\"polite\" style=\"margin: 0; font-size: 12px; color: var(--mute)\">{{libMsg}}<\/p>\n<div style=\"display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line); padding-top: 14px\">\n<span style=\"color: var(--mute)\">How the music moves the flock<\/span>\n<p style=\"margin: 0; font-size: 12px; line-height: 1.55; color: var(--mute)\">The Studio listens to whatever is playing and splits it into low, middle and high sounds. The bass and kick drum push the flock outward on each beat, so songs with a strong beat make it pulse. The middle of the mix, such as voices, guitars and keys, speeds up the current the birds swim in. The high notes, such as cymbals and hi-hats, brighten and lengthen the trails. Quiet passages let the flock settle. React, under the artwork, sets how strongly it responds.<\/p>\n<\/div>\n<\/div>\n<\/sc-if>\n\n<sc-if value=\"{{tabFw}}\" hint-placeholder-val=\"{{ false }}\">\n<div role=\"tabpanel\" aria-label=\"Fireworks\" style=\"display: flex; flex-direction: column; gap: 22px; padding-top: 16px\">\n<div role=\"group\" aria-label=\"Fireworks controls\" style=\"display: flex; flex-direction: column; gap: 14px; padding-bottom: 20px; border-bottom: 1px solid var(--line)\">\n<div style=\"display: flex; flex-direction: column; gap: 6px\">\n<span style=\"color: var(--mute)\">Fireworks<\/span>\n<div class=\"seg\" role=\"group\" aria-label=\"Fireworks\" style=\"display: flex; flex-wrap: wrap; gap: 6px 18px\">\n<button type=\"button\" onClick=\"{{fireworksOff}}\" aria-pressed=\"{{fwOff}}\">Off<\/button>\n<button type=\"button\" onClick=\"{{fireworksOn}}\" aria-pressed=\"{{fwOn}}\">On<\/button>\n<button type=\"button\" onClick=\"{{fireworksBeat}}\" aria-pressed=\"{{fwBeat}}\">On the beat<\/button>\n<\/div>\n<\/div>\n<sc-for list=\"{{fwSliders}}\" as=\"s\" hint-placeholder-count=\"1\">\n<div style=\"display: flex; flex-direction: column; gap: 6px\">\n<label for=\"{{s.id}}\" style=\"display: flex; justify-content: space-between; color: var(--mute)\"><span>{{s.label}}<\/span><output style=\"color: var(--ink)\">{{s.out}}<\/output><\/label>\n<input type=\"range\" id=\"{{s.id}}\" min=\"{{s.min}}\" max=\"{{s.max}}\" step=\"{{s.step}}\" value=\"{{s.value}}\" onChange=\"{{s.set}}\" style=\"background-size: {{s.fill}}, 100% 1px\">\n<\/div>\n<\/sc-for>\n<label style=\"display: flex; align-items: center; gap: 10px; min-height: 28px; cursor: pointer\"><input type=\"checkbox\" checked=\"{{flockWithFw}}\" onChange=\"{{toggleFlockWithFw}}\" style=\"width: 15px; height: 15px; margin: 0; accent-color: var(--ink)\"><span>Add the flock behind the fireworks<\/span><\/label>\n<label style=\"display: flex; align-items: center; gap: 10px; min-height: 28px; cursor: pointer\"><input type=\"checkbox\" checked=\"{{fwSound}}\" onChange=\"{{toggleFwSound}}\" style=\"width: 15px; height: 15px; margin: 0; accent-color: var(--ink)\"><span>Fireworks sound<\/span><\/label>\n<div><button type=\"button\" class=\"pill pri\" onClick=\"{{finale}}\">Play the finale<\/button><\/div>\n<p style=\"margin: 0; font-size: 12px; color: var(--mute)\">The finale is a five-second volley that ends with six shells across the sky. It clears the sky of the flock (unless you've added the flock above), and when the last sparks fade the music and picture slowly fade out together until the screen is black. Press Play to start again.<\/p>\n<\/div>\n<div style=\"display: flex; flex-direction: column\">\n<div style=\"color: var(--mute); padding-bottom: 6px; border-bottom: 1px solid var(--line)\">Patriotic music<\/div>\n<sc-for list=\"{{fwTracks}}\" as=\"c\" hint-placeholder-count=\"4\">\n<button type=\"button\" class=\"clip\" onClick=\"{{c.pick}}\" aria-pressed=\"{{c.selected}}\">\n<span class=\"cn\"><span>{{c.label}}<\/span><span class=\"cb\">{{c.bpmLabel}}<\/span><\/span>\n<span class=\"cd\">{{c.beat}}<\/span>\n<\/button>\n<\/sc-for>\n<p style=\"margin: 10px 0 0; font-size: 12px; color: var(--mute)\">Turning fireworks on plays the one ticked here, quietly. Click any of them to hear it now.<\/p>\n<\/div>\n<\/div>\n<\/sc-if>\n<\/aside>\n<\/main>\n\n<sc-if value=\"{{dlgOpen}}\" hint-placeholder-val=\"{{ false }}\">\n<div onClick=\"{{closeDialog}}\" style=\"position: fixed; inset: 0; z-index: 60; background: rgba(12,12,14,0.45); display: flex; align-items: center; justify-content: center; padding: 16px\">\n<div role=\"dialog\" aria-modal=\"true\" aria-label=\"{{dlgTitle}}\" onClick=\"{{stop}}\" onKeyDown=\"{{dialogKey}}\" style=\"background: var(--pop); color: var(--ink); box-shadow: 0 0 0 1px var(--line), 0 32px 64px -16px rgba(0,0,0,0.35); border-radius: 14px; padding: 24px; width: min(92vw, 640px); max-height: 92vh; overflow: auto\">\n<p style=\"margin: 0 0 6px; font-weight: 500; font-size: 15px\">{{dlgTitle}}<\/p>\n\n<sc-if value=\"{{dlgImage}}\" hint-placeholder-val=\"{{ false }}\">\n<div>\n<div style=\"margin-top: 12px\">\n<span style=\"color: var(--mute)\">Include<\/span>\n<div class=\"seg\" role=\"group\" aria-label=\"What to export\" style=\"display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 4px\">\n<sc-for list=\"{{layers}}\" as=\"l\" hint-placeholder-count=\"3\">\n<button type=\"button\" onClick=\"{{l.pick}}\" aria-pressed=\"{{l.selected}}\">{{l.label}}<\/button>\n<\/sc-for>\n<\/div>\n<\/div>\n<img src=\"{{imgUrl}}\" alt=\"Your Flock artwork\" style=\"width: 100%; display: block; border-radius: 6px; margin-top: 12px; background: repeating-conic-gradient(#d6d6d6 0 25%, #f4f4f4 0 50%) 0 0 / 16px 16px\">\n<p style=\"margin: 10px 0 0; font-size: 12px; color: var(--mute)\">{{saveNote}}<\/p>\n<div style=\"display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px\">\n<button type=\"button\" class=\"pill pri\" onClick=\"{{saveImage}}\">Save PNG<\/button>\n<button type=\"button\" class=\"pill\" onClick=\"{{closeDialog}}\">Close<\/button>\n<\/div>\n<\/div>\n<\/sc-if>\n\n<sc-if value=\"{{dlgVideo}}\" hint-placeholder-val=\"{{ false }}\">\n<div>\n<p style=\"margin: 0 0 4px; font-size: 12px; color: var(--mute)\">Records the artwork as it plays, in real time, with the music and fireworks sounds. The frame on the page changes to match the size you pick.<\/p>\n<div style=\"margin-top: 12px\">\n<span style=\"color: var(--mute)\">Include<\/span>\n<div class=\"seg\" role=\"group\" aria-label=\"What to export\" style=\"display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 4px\">\n<sc-for list=\"{{layers}}\" as=\"l\" hint-placeholder-count=\"3\">\n<button type=\"button\" onClick=\"{{l.pick}}\" aria-pressed=\"{{l.selected}}\">{{l.label}}<\/button>\n<\/sc-for>\n<\/div>\n<\/div>\n<div style=\"display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 16px\">\n<div style=\"grid-column: 1 / -1; margin-top: 14px\">\n<span style=\"color: var(--mute)\">Size<\/span>\n<div class=\"seg\" role=\"group\" aria-label=\"Video size\" style=\"display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 4px\">\n<sc-for list=\"{{frames}}\" as=\"f\" hint-placeholder-count=\"4\">\n<button type=\"button\" onClick=\"{{f.pick}}\" aria-pressed=\"{{f.selected}}\">{{f.long}}<\/button>\n<\/sc-for>\n<\/div>\n<\/div>\n<div style=\"margin-top: 14px\">\n<label for=\"mm-len\" style=\"display: block; color: var(--mute); margin-bottom: 6px\">Length<\/label>\n<select id=\"mm-len\" value=\"{{recLen}}\" onChange=\"{{setRecLen}}\"><option value=\"10\">10 seconds<\/option><option value=\"15\">15 seconds<\/option><option value=\"30\">30 seconds<\/option><option value=\"60\">60 seconds<\/option><\/select>\n<\/div>\n<div style=\"margin-top: 14px\">\n<label for=\"mm-q\" style=\"display: block; color: var(--mute); margin-bottom: 6px\">Quality<\/label>\n<select id=\"mm-q\" value=\"{{recQ}}\" onChange=\"{{setRecQ}}\"><option value=\"8\">Standard<\/option><option value=\"16\">High, larger file<\/option><\/select>\n<\/div>\n<\/div>\n<label style=\"display: flex; align-items: center; gap: 10px; min-height: 28px; margin-top: 12px; cursor: pointer\"><input type=\"checkbox\" checked=\"{{recAudio}}\" onChange=\"{{toggleRecAudio}}\" style=\"width: 15px; height: 15px; margin: 0; accent-color: var(--ink)\"><span>Include sound<\/span><\/label>\n<canvas ref=\"{{setRecCanvas}}\" aria-label=\"Live preview of the recording\" style=\"display: {{recCanvasShow}}; max-width: 100%; max-height: 40vh; margin: 16px auto 0; border-radius: 6px; background: #000\"><\/canvas>\n<sc-if value=\"{{hasVideo}}\" hint-placeholder-val=\"{{ false }}\">\n<video src=\"{{videoUrl}}\" controls loop playsinline style=\"width: 100%; max-height: 46vh; display: block; border-radius: 6px; background: #000; margin-top: 16px\"><\/video>\n<\/sc-if>\n<div aria-hidden=\"true\" style=\"height: 2px; margin-top: 14px; background: var(--track); border-radius: 1px; overflow: hidden\"><div style=\"height: 2px; width: {{recPct}}; background: var(--ink)\"><\/div><\/div>\n<p aria-live=\"polite\" style=\"margin: 8px 0 0; font-size: 12px; color: var(--mute)\">{{recMsg}}<\/p>\n<div style=\"display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px\">\n<sc-if value=\"{{canRecord}}\" hint-placeholder-val=\"{{ true }}\"><button type=\"button\" class=\"pill pri\" onClick=\"{{startRec}}\">{{recLabel}}<\/button><\/sc-if>\n<sc-if value=\"{{recording}}\" hint-placeholder-val=\"{{ false }}\"><button type=\"button\" class=\"pill\" onClick=\"{{stopRec}}\">Stop<\/button><\/sc-if>\n<sc-if value=\"{{hasVideo}}\" hint-placeholder-val=\"{{ false }}\"><button type=\"button\" class=\"pill pri\" onClick=\"{{saveVideo}}\">Save video<\/button><\/sc-if>\n<button type=\"button\" class=\"pill\" onClick=\"{{closeDialog}}\">Close<\/button>\n<\/div>\n<\/div>\n<\/sc-if>\n\n<sc-if value=\"{{dlgRecipe}}\" hint-placeholder-val=\"{{ false }}\">\n<div>\n<p style=\"margin: 0 0 8px; font-size: 12px; color: var(--mute)\">Every setting as text. Copy it to keep a look, or paste one in and apply it.<\/p>\n<textarea aria-label=\"Recipe\" spellcheck=\"false\" value=\"{{recipeText}}\" onChange=\"{{onRecipeText}}\" style=\"width: 100%; min-height: 180px; font: 12px/1.5 ui-monospace, Menlo, monospace; background: var(--field); color: var(--ink); border: 0; border-radius: 8px; padding: 12px\"><\/textarea>\n<p aria-live=\"polite\" style=\"margin: 8px 0 0; font-size: 12px; color: var(--mute)\">{{recipeMsg}}<\/p>\n<div style=\"display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px\">\n<button type=\"button\" class=\"pill\" onClick=\"{{copyRecipe}}\">Copy<\/button>\n<button type=\"button\" class=\"pill pri\" onClick=\"{{applyRecipe}}\">Apply<\/button>\n<button type=\"button\" class=\"pill\" onClick=\"{{closeDialog}}\">Close<\/button>\n<\/div>\n<\/div>\n<\/sc-if>\n<\/div>\n<\/div>\n<\/sc-if>\n<\/div>\n", Component, {"palette": "Tide", "count": 1600, "flocking": 0, "trail": 0.07, "reach": 180});
+</script>
+</body>
+</html>
