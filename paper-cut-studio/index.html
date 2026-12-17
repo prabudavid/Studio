@@ -59,16 +59,24 @@ body.v3 #cv,body.v3 #ring{display:none}body.v3 #scene{display:block}body:not(.v3
 #sculptBtn{height:28px;padding:0 11px 0 9px;border-radius:999px;border:1px solid var(--faint);font-size:12px;color:var(--mute)}
 #sculptBtn svg{width:13px;height:13px}
 #sculptBtn[aria-pressed=true]{border-color:var(--ink);color:var(--ink);font-weight:500}
+#sculptBtn[aria-pressed=true] svg circle:last-child{fill:var(--acc);stroke:var(--acc)}
 #sculptBtn:hover{border-color:var(--ink);color:var(--ink)}
+#clear{height:28px;padding:0 4px;gap:6px;font-size:12px;color:var(--mute)}#clear svg{width:13px;height:13px}#clear:hover{color:var(--ink)}#clear[hidden]{display:none}
 .lnk{font-size:12px;color:var(--mute);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--faint)}
 .lnk:hover{color:var(--ink)}
 #seed{white-space:nowrap}
 #mot{display:flex;align-items:center;gap:28px;color:var(--mute)}
-#mot button{gap:8px;min-height:32px}
-#mot button::before{content:'';width:6px;height:6px;border-radius:50%;border:1px solid var(--faint);box-sizing:border-box;transition:background .2s}
-#mot button[aria-pressed=true]{color:var(--ink)}
-#mot button[aria-pressed=true]::before{background:var(--acc);border-color:var(--acc)}
-#mot button:hover{color:var(--ink)}
+#mot [data-mt]{gap:8px;min-height:32px}
+#mot [data-mt]::before{content:'';width:6px;height:6px;border-radius:50%;border:1px solid var(--faint);box-sizing:border-box;transition:background .2s}
+#mot [data-mt][aria-pressed=true]{color:var(--ink)}
+#mot [data-mt][aria-pressed=true]::before{background:var(--acc);border-color:var(--acc)}
+#mot [data-mt]:hover{color:var(--ink)}
+/* the round play button: the same control as in Flock Studio */
+#play{width:40px;height:40px;justify-content:center;border-radius:50%;background:var(--ink);color:var(--bg);margin-right:-12px}#play:hover{opacity:.85}
+#play svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}#play .pa,#play.on .pl{display:none}#play.on .pa{display:block}
+#fsBtn{position:absolute;top:12px;right:12px;width:36px;height:36px;justify-content:center;border-radius:8px;background:rgba(10,10,12,.4);color:#f4f4f5;z-index:2;opacity:0;transition:opacity .2s}
+#art:hover #fsBtn,#fsBtn:focus-visible,body.bare #fsBtn{opacity:1}#fsBtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}#fsBtn .fc,body.bare #fsBtn .fo{display:none}body.bare #fsBtn .fc{display:block}
+@media(hover:none){#fsBtn{opacity:1}}
 #saved{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;max-width:var(--art)}
 #saved>span{margin-right:6px;color:var(--mute)}
 .th{position:relative;width:40px;height:40px;border-radius:4px;overflow:visible}
@@ -193,18 +201,19 @@ body:not(.sculpt) .scOnly,body.v3 .scOnly{display:none!important}
       <canvas id="cv" width="1080" height="1080" aria-label="Generated layered paper-cut artwork"></canvas>
       <div id="ring" aria-hidden="true"></div>
       <div id="scene" aria-label="3D view of the paper layers. Drag to tilt."><div id="stack"></div></div>
+      <button id="fsBtn" type="button" aria-label="Full screen (F)" title="Full screen (F)" aria-pressed="false"><svg class="fo" viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg><svg class="fc" viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button>
     </div>
     <div class="cap">
       <div>
         <button id="sculptBtn" class="no3" type="button" aria-pressed="false" title="Sculpt (S)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Sculpt</button>
         <span id="hint" class="no3" hidden>Drag to raise · Shift-drag to carve</span>
-        <button id="clear" class="lnk no3" type="button" hidden>Clear sculpting</button>
+        <button id="clear" class="no3" type="button" title="Clear sculpting (Undo brings it back)" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 21h10"/><path d="M19.4 13.6 12 21H8.4l-4-4a2 2 0 0 1 0-2.8L13.6 5a2 2 0 0 1 2.8 0l3 3a2 2 0 0 1 0 2.8z"/><path d="m9 9 6 6"/></svg>Clear sculpting</button>
         <span class="only3">Drag to tilt</span>
       </div>
       <span id="seed"></span>
     </div>
-    <div id="mot" role="group" aria-label="Motion"><span>Motion</span><button type="button" data-mt="drift" title="Drift (Space)">Drift</button><button type="button" data-mt="sweep">Light sweep</button><button type="button" data-mt="orbit" class="only3" title="Sway: the stack swings gently side to side">Sway</button></div>
-    <div id="saved" role="group" aria-label="Saved designs"></div>
+    <div id="mot" role="group" aria-label="Motion"><button id="play" type="button" aria-label="Play (Space)" title="Play (Space)"><svg class="pl" viewBox="0 0 24 24" aria-hidden="true"><polygon points="7 4 19 12 7 20 7 4"/></svg><svg class="pa" viewBox="0 0 24 24" aria-hidden="true"><line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/></svg></button><span>Motion</span><button type="button" data-mt="drift" title="Drift: the paper slowly flows">Drift</button><button type="button" data-mt="sweep" title="Light sweep: the light circles the paper">Light sweep</button><button type="button" data-mt="orbit" class="only3" title="Sway: the stack swings gently side to side">Sway</button></div>
+    <div id="saved" role="group" aria-label="Kept designs"></div>
   </section>
   <aside id="panel" aria-label="Controls"></aside>
 </main>
@@ -434,11 +443,19 @@ function orbTick(now){if(!orb.on)return;[orb.x,orb.y]=orbOff(orbAmp(),(now-orb.t
 function setOrbit(on){if(on===orb.on)return;orb.on=on;cancelAnimationFrame(orb.raf);if(on){orb.t0=performance.now();orb.raf=requestAnimationFrame(orbTick)}else{orb.x=orb.y=0;tilt()}syncMot()}
 function swTick(now){if(!sw.on)return;LA=((now-sw.t0)/8000*360)%360;if(!S.animate)draw();sw.raf=requestAnimationFrame(swTick)}
 function setSweep(on){if(on===sw.on)return;sw.on=on;SWX=on?1:0;cancelAnimationFrame(sw.raf);if(on){sw.t0=performance.now()-LA/360*8000;sw.raf=requestAnimationFrame(swTick)}else{LA=0;schedule(1)}syncMot()}
-const syncMot=()=>document.querySelectorAll('[data-mt]').forEach(b=>b.setAttribute('aria-pressed',{drift:S.animate,sweep:sw.on,orbit:orb.on}[b.dataset.mt]));
-$('#mot').addEventListener('click',e=>{const m=e.target.closest('[data-mt]')?.dataset.mt;if(!m)return;if(m==='drift')setAnim(!S.animate);else if(m==='sweep')setSweep(!sw.on);else setOrbit(!orb.on)});
+/* motion: the dots choose which motions play, the round button plays or pauses them */
+const pick={drift:true,sweep:false,orbit:false};
+const playing=()=>S.animate||sw.on||orb.on;
+const syncMot=()=>{document.querySelectorAll('[data-mt]').forEach(b=>b.setAttribute('aria-pressed',pick[b.dataset.mt]));
+  const p=$('#play');if(!p)return;const on=playing(),l=(on?'Pause':'Play')+' (Space)';p.classList.toggle('on',on);p.setAttribute('aria-label',l);p.title=l};
+function setPlay(on){if(on&&!pick.drift&&!pick.sweep&&!(pick.orbit&&S.view3d))pick.drift=true;
+  setAnim(on&&pick.drift);setSweep(on&&pick.sweep);setOrbit(on&&pick.orbit&&S.view3d);syncMot()}
+$('#play').addEventListener('click',()=>setPlay(!playing()));
+$('#mot').addEventListener('click',e=>{const m=e.target.closest('[data-mt]')?.dataset.mt;if(!m)return;pick[m]=!pick[m];
+  if(playing()){if(m==='drift')setAnim(pick.drift);else if(m==='sweep')setSweep(pick.sweep);else setOrbit(pick.orbit&&S.view3d)}syncMot()});
 new ResizeObserver(()=>{if(S.view3d)tilt()}).observe(scene);
 const draw=()=>S.view3d?render3D():composite();
-function setView3d(on){S.view3d=on;if(!on)setOrbit(false);syncMot();document.body.classList.toggle('v3',on);$('#v3').setAttribute('aria-pressed',on);if(!on)L3.forEach(c=>c.getContext('2d').clearRect(0,0,D,D));schedule(1)}
+function setView3d(on){const was=playing();S.view3d=on;if(!on)setOrbit(false);else if(was&&pick.orbit)setOrbit(true);syncMot();document.body.classList.toggle('v3',on);$('#v3').setAttribute('aria-pressed',on);if(!on)L3.forEach(c=>c.getContext('2d').clearRect(0,0,D,D));schedule(1)}
 let orbit=null;
 scene.addEventListener('pointerdown',e=>{orbit=[e.clientX,e.clientY,S.rx,S.ry];scene.setPointerCapture(e.pointerId);scene.classList.add('grab')});
 scene.addEventListener('pointermove',e=>{if(!orbit)return;S.ry=Math.max(-85,Math.min(85,orbit[3]+(e.clientX-orbit[0])*.35));S.rx=Math.max(-85,Math.min(85,orbit[2]-(e.clientY-orbit[1])*.35));tilt()});
@@ -568,6 +585,12 @@ function moveRing(e){if(!sculptOn){ringEl.classList.remove('on');return}const r=
   clearTimeout(ringT);if(S.animate||sw.on)ringT=setTimeout(()=>{if(!painting)ringEl.classList.remove('on')},1000)}
 function setSculpt(on){sculptOn=on;if(!on)ringEl.classList.remove('on');syncUI()}
 $('#sculptBtn').addEventListener('click',()=>setSculpt(!sculptOn));
+/* full screen: the art alone, as large as the screen allows (H hides the interface without going full screen) */
+function setBare(on){document.body.classList.toggle('bare',on);ringEl.classList.remove('on');const b=$('#fsBtn'),l=on?'Exit full screen (F)':'Full screen (F)';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',l);b.title=l;
+  if(!on&&document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});if(S.view3d)tilt()}
+function toggleFs(){const on=!document.body.classList.contains('bare');setBare(on);if(on&&document.fullscreenEnabled)document.documentElement.requestFullscreen?.().catch(()=>{})}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('bare'))setBare(false)});
+$('#fsBtn').addEventListener('click',toggleFs);
 cv.addEventListener('pointerdown',e=>{if(!sculptOn)return;painting=true;lastB=null;cv.setPointerCapture(e.pointerId);strokes.push(S.bumps.length);hist.push({t:'s'});addBump(e,true)});
 cv.addEventListener('pointermove',e=>{moveRing(e);
   if(S.follow){const[u,v]=uv(e),x=(u-.5)*2,y=(v-.5)*2,d=Math.hypot(x,y),g=.35+Math.min(1.4,d)*1.1;
@@ -850,16 +873,16 @@ try{saved=JSON.parse(localStorage.getItem(SKEY)||'[]');if(!Array.isArray(saved))
 const keepSaved=()=>{try{localStorage.setItem(SKEY,JSON.stringify(saved))}catch(e){toast('Could not keep saved designs in this browser')}};
 function renderSaved(){
   if(hov)playThumb(null,false);
-  $('#saved').innerHTML=`<span>${saved.length?'Saved':'Keep designs you like'}</span>`+saved.map((s,i)=>`<div class="th${i===curSaved?' cur':''}"><button type="button" data-ld="${i}" style="padding:0;border-radius:4px" aria-label="Saved design ${i+1}${s.m?', with motion':''}"><img src="${s.img}" alt="">${s.m?'<span class="mo" aria-hidden="true"></span>':''}</button><button type="button" class="x" data-rm="${i}" aria-label="Remove saved design ${i+1}">×</button></div>`).join('')+
-  `<button id="addSave" type="button" aria-label="Save this design" title="Save this design"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px"><path d="M12 5v14M5 12h14"/></svg></button>`}
+  $('#saved').innerHTML=`<span>${saved.length?'Kept':'Keep designs you like'}</span>`+saved.map((s,i)=>`<div class="th${i===curSaved?' cur':''}"><button type="button" data-ld="${i}" style="padding:0;border-radius:4px" aria-label="Kept design ${i+1}${s.m?', with motion':''}"><img src="${s.img}" alt="">${s.m?'<span class="mo" aria-hidden="true"></span>':''}</button><button type="button" class="x" data-rm="${i}" aria-label="Remove kept design ${i+1}">×</button></div>`).join('')+
+  `<button id="addSave" type="button" aria-label="Keep this design" title="Keep this design"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px"><path d="M12 5v14M5 12h14"/></svg></button>`}
 $('#saved').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.id==='addSave'){if(saved.length>=30){toast('Remove a saved design first');return}
+  if(b.id==='addSave'){if(saved.length>=30){toast('Remove a kept design first');return}
     const c=document.createElement('canvas');c.width=c.height=96;composite(c.getContext('2d'),96);
     const m=S.animate||sw.on||orb.on?{d:S.animate,s:sw.on,o:orb.on}:null;
-    saved.push({r:recipe(),img:c.toDataURL('image/jpeg',.82),m});curSaved=saved.length-1;keepSaved();renderSaved();toast('Design saved')}
+    saved.push({r:recipe(),img:c.toDataURL('image/jpeg',.82),m});curSaved=saved.length-1;keepSaved();renderSaved();toast('Design kept')}
   else if(b.dataset.rm){const i=+b.dataset.rm;saved.splice(i,1);if(curSaved===i)curSaved=-1;else if(curSaved>i)curSaved--;keepSaved();renderSaved()}
   else if(b.dataset.ld){const i=+b.dataset.ld,s=saved[i];try{applyRecipe(JSON.parse(s.r))}catch(err){toast('That design could not be read');return}
-    const m=s.m||{};setAnim(!!m.d);setSweep(!!m.s);setOrbit(!!(m.o&&S.view3d));curSaved=i;renderSaved()}});
+    const m=s.m||{};if(s.m){pick.drift=!!m.d;pick.sweep=!!m.s;pick.orbit=!!m.o}setAnim(!!m.d);setSweep(!!m.s);setOrbit(!!(m.o&&S.view3d));curSaved=i;renderSaved()}});
 
 /* hover a saved design with motion and it plays a small loop of that motion in place */
 const loops=new Map(),reduceMo=matchMedia('(prefers-reduced-motion: reduce)');
@@ -888,9 +911,10 @@ document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA|BUTTON/.test(e
   else if(e.key==='v'&&plain)setView3d(!S.view3d);
   else if(e.key==='d'&&plain)toggleTheme();
   else if(e.key==='s'&&plain&&!S.view3d)setSculpt(!sculptOn);
-  else if(e.key==='h'&&plain){document.body.classList.toggle('bare');ringEl.classList.remove('on');if(S.view3d)tilt()}
-  else if(e.key==='Escape'&&document.body.classList.contains('bare')){document.body.classList.remove('bare');if(S.view3d)tilt()}
-  else if(e.key===' '){e.preventDefault();setAnim(!S.animate)}});
+  else if(e.key==='h'&&plain)setBare(!document.body.classList.contains('bare'));
+  else if(e.key==='Escape'&&document.body.classList.contains('bare'))setBare(false);
+  else if(e.key==='f'&&plain)toggleFs();
+  else if(e.key===' '){e.preventDefault();setPlay(!playing())}});
 
 renderSaved();syncUI();if(S.view3d)setView3d(true);schedule(4);
 }
