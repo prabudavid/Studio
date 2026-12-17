@@ -166,7 +166,7 @@ body:not(.sculpt) .scOnly,body.v3 .scOnly{display:none!important}
   <div class="mark"><i aria-hidden="true"></i><div>Paper Cut <span>Studio</span></div></div>
   <div class="mid">
     <button id="newSeed" class="tb" type="button" title="New design (R)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span class="t">New design</span></button>
-    <button id="undo" class="tb ic" type="button" aria-label="Undo" title="Undo (‚åòZ)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button id="undo" class="tb ic" type="button" aria-label="Undo" title="Undo (⌘Z)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
   </div>
   <div class="right">
     <button id="resetV" class="tb only3" type="button" title="Reset tilt">Reset</button>
@@ -197,7 +197,7 @@ body:not(.sculpt) .scOnly,body.v3 .scOnly{display:none!important}
     <div class="cap">
       <div>
         <button id="sculptBtn" class="no3" type="button" aria-pressed="false" title="Sculpt (S)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Sculpt</button>
-        <span id="hint" class="no3" hidden>Drag to raise ¬∑ Shift-drag to carve</span>
+        <span id="hint" class="no3" hidden>Drag to raise · Shift-drag to carve</span>
         <button id="clear" class="lnk no3" type="button" hidden>Clear sculpting</button>
         <span class="only3">Drag to tilt</span>
       </div>
@@ -224,7 +224,7 @@ body:not(.sculpt) .scOnly,body.v3 .scOnly{display:none!important}
 <p class="note" style="margin:0 0 4px">The preview below plays the motion live, at low resolution. A seamless loop that starts and ends on the design you see now, with any mix of drifting paper, a sweeping light and a 3D stack the camera circles, rendered frame by frame at full quality and saved as MP4.</p>
 <div class="grid">
 <div style="grid-column:1/-1"><p class="row" style="margin-bottom:0"><span>Motion, pick any mix</span></p><div class="seg" id="vMot" role="group" aria-label="Video motion"><button type="button" data-vm="d3">3D stack</button><button type="button" data-vm="orbit">Sway</button><button type="button" data-vm="drift">Drift</button><button type="button" data-vm="sweep">Light sweep</button></div></div>
-<div><label class="row" for="vSize"><span>Size</span></label><select id="vSize"><option value="1080x1080">Square 1:1 ¬∑ feed posts</option><option value="1080x1350">Portrait 4:5 ¬∑ Instagram feed</option><option value="1080x1920">Vertical 9:16 ¬∑ Reels, TikTok, Shorts</option><option value="1920x1080">Wide 16:9 ¬∑ YouTube</option></select></div>
+<div><label class="row" for="vSize"><span>Size</span></label><select id="vSize"><option value="1080x1080">Square 1:1 · feed posts</option><option value="1080x1350">Portrait 4:5 · Instagram feed</option><option value="1080x1920">Vertical 9:16 · Reels, TikTok, Shorts</option><option value="1920x1080">Wide 16:9 · YouTube</option></select></div>
 <div><label class="row" for="vLen"><span>Loop length</span></label><select id="vLen"><option value="4">4 seconds</option><option value="6" selected>6 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option><option value="15">15 seconds</option></select></div>
 <div><label class="row" for="vMove"><span>Movement</span></label><select id="vMove"><option value="0.02">Subtle</option><option value="0.045" selected>Medium</option><option value="0.08">Strong</option><option value="0.14">Wild</option></select></div>
 <div><label class="row" for="vFps"><span>Frame rate</span></label><select id="vFps"><option value="30">30 fps</option><option value="60">60 fps, smoother</option></select></div>
@@ -490,7 +490,7 @@ const TABS=[
  [{k:'follow',t:'check',lab:'Light follows your cursor',l:1},
   {k:'speed',t:'range',lab:'Drift speed',min:.1,max:4,step:.1,l:0}]]
 ];
-const fmt={size:v=>(+v).toFixed(1),warp:v=>(+v).toFixed(2),angle:v=>v+'¬∞',shadow:v=>Math.round(v*100)+'%',grain:v=>Math.round(v*100)+'%',brush:v=>Math.round(v*100),speed:v=>(+v).toFixed(1)+'√ó',gap:v=>Math.round(v)+' px',depth:v=>v};
+const fmt={size:v=>(+v).toFixed(1),warp:v=>(+v).toFixed(2),angle:v=>v+'°',shadow:v=>Math.round(v*100)+'%',grain:v=>Math.round(v*100)+'%',brush:v=>Math.round(v*100),speed:v=>(+v).toFixed(1)+'×',gap:v=>Math.round(v)+' px',depth:v=>v};
 const ctl=c=>{const id='c-'+c.k,cl=c.cls||'';
   if(c.t==='range')return`<div class="f ${cl}"><label class="row" for="${id}"><span>${c.lab}</span><output id="o-${c.k}"></output></label><input type="range" id="${id}" data-k="${c.k}" data-l="${c.l}" min="${c.min}" max="${c.max}" step="${c.step}"></div>`;
   if(c.t==='select')return`<div class="f ${cl}"><label class="row" for="${id}"><span>${c.lab}</span></label><select id="${id}" data-k="${c.k}" data-l="${c.l}">${c.o.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div>`;
@@ -650,7 +650,7 @@ function cutSVG(mm,only){const{sheets:sh2,G,step}=sheets(),list=only==null?sh2.m
   s+=`<!-- Red hairlines are cut lines. Sheet 1 is the bottom; stack upward in number order. -->\n`;
   list.forEach((li,j)=>{const o=sh2[li],ox=gap+(j%cols)*(mm+gap),oy=gap+Math.floor(j/cols)*(mm+lab+gap);
     s+=`<g id="sheet-${li+1}" fill="none" stroke="#ff0000" stroke-width="0.1"><path fill-rule="evenodd" d="${pathD(o.loops,G,step,mm,ox,oy)}"/>${pins(mm,ox,oy)}</g>\n`;
-    s+=`<text x="${ox.toFixed(2)}" y="${(oy+mm+lab*.9).toFixed(2)}" font-family="sans-serif" font-size="${(lab*.7).toFixed(2)}" fill="#000">Sheet ${li+1} of ${sh2.length} ¬∑ ${o.col} ¬∑ ${o.loops.length} pieces</text>\n`});
+    s+=`<text x="${ox.toFixed(2)}" y="${(oy+mm+lab*.9).toFixed(2)}" font-family="sans-serif" font-size="${(lab*.7).toFixed(2)}" fill="#000">Sheet ${li+1} of ${sh2.length} · ${o.col} · ${o.loops.length} pieces</text>\n`});
   return s+'</svg>\n'}
 const svgMsg=m=>{$('#svgMsg').textContent=m};
 async function offer(name,text){
@@ -659,10 +659,10 @@ async function offer(name,text){
     if(e&&e.code==='declined'){svgMsg('Save cancelled.');return false}if(e&&e.code==='rate_limited'){svgMsg('Another save is still waiting for you. Finish it, then try again.');return false}}}
   $('#svgCode').style.display=$('#svgCopy').style.display='block';$('#svgCode').value=text;svgMsg('Saving files is not available in this view. Copy the code below and save it as '+name+'.');return false}
 const mmVal=()=>Math.max(20,Math.min(2000,+$('#svgMm').value||200));
-const busy=(f)=>async()=>{svgMsg('Tracing the paper‚Ä¶');await new Promise(r=>setTimeout(r,30));try{await f()}catch(e){svgMsg('Export failed: '+(e&&e.message||e))}};
+const busy=(f)=>async()=>{svgMsg('Tracing the paper…');await new Promise(r=>setTimeout(r,30));try{await f()}catch(e){svgMsg('Export failed: '+(e&&e.message||e))}};
 $('#svgArt').addEventListener('click',busy(()=>offer(`paper-cut-${S.seed}.svg`,artSVG(mmVal(),$('#svgSh').checked))));
 $('#svgCut').addEventListener('click',busy(()=>offer(`paper-cut-${S.seed}-cut-sheets.svg`,cutSVG(mmVal()))));
-$('#svgEach').addEventListener('click',busy(async()=>{for(let i=0;i<S.layers;i++){svgMsg(`Sheet ${i+1} of ${S.layers}‚Ä¶`);if(!await offer(`paper-cut-${S.seed}-sheet-${String(i+1).padStart(2,'0')}.svg`,cutSVG(mmVal(),i)))return}svgMsg(`Saved all ${S.layers} sheets.`)}));
+$('#svgEach').addEventListener('click',busy(async()=>{for(let i=0;i<S.layers;i++){svgMsg(`Sheet ${i+1} of ${S.layers}…`);if(!await offer(`paper-cut-${S.seed}-sheet-${String(i+1).padStart(2,'0')}.svg`,cutSVG(mmVal(),i)))return}svgMsg(`Saved all ${S.layers} sheets.`)}));
 $('#svgCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#svgCode').value);toast('SVG copied')}catch(e){$('#svgCode').select();toast('Select all and copy')}});
 const mmInfo=()=>{$('#svgIn').textContent=(mmVal()/25.4).toFixed(1)+' in'};
 $('#svgMm').addEventListener('input',mmInfo);
@@ -745,7 +745,7 @@ async function renderVideo(){
   if(typeof VideoEncoder==='undefined'||typeof VideoFrame==='undefined'){vMsg('This browser cannot encode video. Try a current Chrome, Edge or Safari.');pvStart();return}
   const[W,H]=$('#vSize').value.split('x').map(Number),len=+$('#vLen').value,fps=+$('#vFps').value,qf=+$('#vQ').value,F=len*fps;
   const bitrate=Math.round(W*H*fps*.2),cfg={width:W,height:H,bitrate,framerate:fps};
-  vRun=true;vStopReq=false;vBlob=null;$('#vGo').hidden=$('#vSave').hidden=$('#vPrev').hidden=true;$('#vStop').hidden=false;$('#vProg').hidden=false;$('#vProg').value=0;vMsg('Loading the video encoder‚Ä¶');
+  vRun=true;vStopReq=false;vBlob=null;$('#vGo').hidden=$('#vSave').hidden=$('#vPrev').hidden=true;$('#vStop').hidden=false;$('#vProg').hidden=false;$('#vProg').value=0;vMsg('Loading the video encoder…');
   const T0=T,LA0=LA;let err=null;
   try{
     const M=await loadMux(),codec=await pickCodec(cfg);if(!codec)throw new Error('This browser cannot encode H.264 video at this size.');
@@ -761,17 +761,17 @@ async function renderVideo(){
       const vf=new VideoFrame(src,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});enc.encode(vf,{keyFrame:i%(fps*2)===0});vf.close();
       while(enc.encodeQueueSize>4)await nap(4);
       const el=(performance.now()-t0)/1000,left=el/(i+1)*(F-i-1);$('#vProg').value=(i+1)/F;
-      vMsg(`Frame ${i+1} of ${F}`+(i>4?` ¬∑ about ${left<60?Math.ceil(left)+' s':Math.ceil(left/60)+' min'} left`:''));
+      vMsg(`Frame ${i+1} of ${F}`+(i>4?` · about ${left<60?Math.ceil(left)+' s':Math.ceil(left/60)+' min'} left`:''));
       await nap(0)}
     if(err)throw err;
     if(vStopReq){enc.close();vMsg('Stopped. Nothing was saved.')}
-    else{vMsg('Finishing the file‚Ä¶');await enc.flush();mux.finalize();
+    else{vMsg('Finishing the file…');await enc.flush();mux.finalize();
       vBlob=new Blob([mux.target.buffer],{type:'video/mp4'});
       const ratio={'1080x1080':'square','1080x1350':'4x5','1080x1920':'9x16','1920x1080':'16x9'}[$('#vSize').value];
       const tags=['d3','orbit','drift','sweep'].filter(k=>VM[k]).join('-')||'still';
       vName=`paper-cut-${S.seed}-${ratio}-${len}s-${tags}.mp4`;
       const v=$('#vPrev');if(v.src)URL.revokeObjectURL(v.src);v.src=URL.createObjectURL(vBlob);v.hidden=false;v.play().catch(()=>{});
-      vMsg(`${W}√ó${H}, ${len} s loop, ${(vBlob.size/1048576).toFixed(1)} MB. It loops seamlessly when the player repeats it.`+(canSave()?'':' Saving files is not available in this view; open the published page to save.'));
+      vMsg(`${W}×${H}, ${len} s loop, ${(vBlob.size/1048576).toFixed(1)} MB. It loops seamlessly when the player repeats it.`+(canSave()?'':' Saving files is not available in this view; open the published page to save.'));
       $('#vSave').hidden=!canSave()}
   }catch(e){vMsg('Video export failed: '+(e&&e.message||e))}
   TX=0;T=T0;LA=LA0;SWX=sw.on?1:0;EXT=0;vRun=false;$('#vGo').hidden=false;$('#vStop').hidden=true;$('#vProg').hidden=true;
@@ -850,7 +850,7 @@ try{saved=JSON.parse(localStorage.getItem(SKEY)||'[]');if(!Array.isArray(saved))
 const keepSaved=()=>{try{localStorage.setItem(SKEY,JSON.stringify(saved))}catch(e){toast('Could not keep saved designs in this browser')}};
 function renderSaved(){
   if(hov)playThumb(null,false);
-  $('#saved').innerHTML=`<span>${saved.length?'Saved':'Keep designs you like'}</span>`+saved.map((s,i)=>`<div class="th${i===curSaved?' cur':''}"><button type="button" data-ld="${i}" style="padding:0;border-radius:4px" aria-label="Saved design ${i+1}${s.m?', with motion':''}"><img src="${s.img}" alt="">${s.m?'<span class="mo" aria-hidden="true"></span>':''}</button><button type="button" class="x" data-rm="${i}" aria-label="Remove saved design ${i+1}">√ó</button></div>`).join('')+
+  $('#saved').innerHTML=`<span>${saved.length?'Saved':'Keep designs you like'}</span>`+saved.map((s,i)=>`<div class="th${i===curSaved?' cur':''}"><button type="button" data-ld="${i}" style="padding:0;border-radius:4px" aria-label="Saved design ${i+1}${s.m?', with motion':''}"><img src="${s.img}" alt="">${s.m?'<span class="mo" aria-hidden="true"></span>':''}</button><button type="button" class="x" data-rm="${i}" aria-label="Remove saved design ${i+1}">×</button></div>`).join('')+
   `<button id="addSave" type="button" aria-label="Save this design" title="Save this design"><svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px"><path d="M12 5v14M5 12h14"/></svg></button>`}
 $('#saved').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.id==='addSave'){if(saved.length>=30){toast('Remove a saved design first');return}
