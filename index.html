@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Studio</title>
-<meta name="description" content="Small generative-art studios that run in the browser.">
+<meta name="description" content="Interactive generative art: small studios built with Claude to play, create and post on social.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Manrope:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&family=Inter:wght@400;500&family=Manrope:wght@500;700&display=swap">
 <style>
   :root { --bg:#e4e3e0; --ink:#1c1c1e; --mute:#5f5f64; --line:#cfcdc8; --card:#efeeeb; --acc:#2F7FD8; color-scheme: light; }
   @media (prefers-color-scheme: dark) {
@@ -18,7 +18,7 @@
   header { height: 64px; display: flex; align-items: center; gap: 10px; font: 700 17px/1 Manrope, Inter, sans-serif; letter-spacing: -0.02em; }
   header i { width: 8px; height: 8px; border-radius: 50%; background: var(--acc); display: block; }
   .intro { padding: clamp(32px, 8vh, 88px) 0 clamp(28px, 5vh, 48px); max-width: 620px; }
-  h1 { margin: 0 0 12px; font: 700 clamp(32px, 5vw, 48px)/1.08 Manrope, Inter, sans-serif; letter-spacing: -0.03em; }
+  h1 { margin: 0 0 14px; font: 600 clamp(36px, 6vw, 60px)/1.02 'Bricolage Grotesque', Manrope, Inter, sans-serif; font-optical-sizing: auto; letter-spacing: -0.035em; }
   .intro p { margin: 0; color: var(--mute); font-size: 17px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 24px; padding-bottom: 72px; }
   a.card { display: flex; flex-direction: column; color: inherit; text-decoration: none; background: var(--card); border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); transition: transform .2s ease, box-shadow .2s ease; }
@@ -38,8 +38,8 @@
 <div class="wrap">
   <header><i aria-hidden="true"></i>Studio</header>
   <section class="intro">
-    <h1>Generative art you can play with</h1>
-    <p>Small studios that run in your browser. Nothing to install, and nothing you make leaves your device until you save it.</p>
+    <h1>Interactive Generative Art</h1>
+    <p>Small studios built with Claude to play, create and post on social.</p>
   </section>
   <main class="grid">
     <a class="card" href="flock-studio/index.html">
