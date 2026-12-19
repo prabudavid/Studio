@@ -58,6 +58,14 @@
         <span class="go">Open Paper Cut Studio <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
       </div>
     </a>
+    <a class="card" href="morphogen-studio/index.html">
+      <video class="pv" src="morphogen-studio/preview.mp4" poster="morphogen-studio/preview.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
+      <div class="body">
+        <h2>Morphogen <span>Studio</span></h2>
+        <p>Living patterns like the markings on a leopard or a pufferfish. They start as glowing neon rings, grow into spots, worms or ridges, and keep moving. Export pictures or videos.</p>
+        <span class="go">Open Morphogen Studio <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </div>
+    </a>
   </main>
   <footer>Best in a desktop browser. Flock Studio is best with sound on.</footer>
 </div>
@@ -92,10 +100,10 @@
   size(); window.addEventListener('resize', size);
   if (still) { for (let i = 0; i < 160; i++) step(); } else loop();
 })();
-// Paper Cut's preview is a looping clip; hold it on its first frame for people who prefer less motion.
+// Paper Cut and Morphogen previews are looping clips; hold them on their first frame for people who prefer less motion.
 (function () {
-  const v = document.querySelector('video.pv');
-  if (v && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { v.removeAttribute('autoplay'); v.pause(); }
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('video.pv').forEach(v => { v.removeAttribute('autoplay'); v.pause(); });
 })();
 </script>
 </body>
