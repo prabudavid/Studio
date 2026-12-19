@@ -56,7 +56,7 @@ body.bare main{grid-template-columns:1fr;min-height:100svh}body.bare{--art:min(9
 #mot [data-p][aria-pressed=true]{color:var(--ink)}
 #mot [data-p][aria-pressed=true]::before{background:var(--acc);border-color:var(--acc)}
 #mot [data-p]:hover{color:var(--ink)}
-#formMini button{height:22px;padding:0 9px;font-size:11px}
+#formMini button,#scaleMini button{height:22px;padding:0 9px;font-size:11px}
 #play{width:40px;height:40px;justify-content:center;border-radius:50%;background:var(--ink);color:var(--bg);margin-right:-12px}#play:hover{opacity:.85}
 #play svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}#play .pl,#play.paused .pa{display:none}#play.paused .pl{display:block}
 aside{padding:12px clamp(16px,2.4vw,32px) 32px 8px}
@@ -151,7 +151,7 @@ dialog .row{margin-top:14px;margin-bottom:6px}
       </div>
       <span id="stat"></span>
     </div>
-    <div id="mot" role="group" aria-label="Preset"><button id="play" type="button" aria-label="Pause (Space)" title="Pause or play (Space)"><svg class="pl" viewBox="0 0 24 24" aria-hidden="true"><polygon points="7 4 19 12 7 20 7 4"/></svg><svg class="pa" viewBox="0 0 24 24" aria-hidden="true"><line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/></svg></button><button type="button" data-p="g" aria-pressed="true" title="Spots: the texture this seed grows (1)">Spots</button><button type="button" data-p="b" aria-pressed="false" title="Stripes: marks join into long stripes, following the stripe direction (2)">Stripes</button><button type="button" data-p="w" aria-pressed="false" title="Fades: marks thin out and disappear (3)">Fades</button><span class="pill" role="group" aria-label="Form" id="formMini"><button type="button" data-f="open" aria-pressed="true" title="Open: the pattern stays near its starting shape">Open</button><button type="button" data-f="closed" aria-pressed="false" title="Closed: the pattern spreads to fill most of the canvas">Closed</button></span></div>
+    <div id="mot" role="group" aria-label="Preset"><button id="play" type="button" aria-label="Pause (Space)" title="Pause or play (Space)"><svg class="pl" viewBox="0 0 24 24" aria-hidden="true"><polygon points="7 4 19 12 7 20 7 4"/></svg><svg class="pa" viewBox="0 0 24 24" aria-hidden="true"><line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/></svg></button><button type="button" data-p="g" aria-pressed="true" title="Spots: the texture this seed grows (1)">Spots</button><button type="button" data-p="b" aria-pressed="false" title="Stripes: marks join into long stripes, following the stripe direction (2)">Stripes</button><button type="button" data-p="w" aria-pressed="false" title="Fades: marks thin out and disappear (3)">Fades</button><span class="pill" role="group" aria-label="Pattern scale" id="scaleMini"><button type="button" data-r="8" aria-pressed="false" title="Fine: small, tightly packed marks (starts a new design)">Fine</button><button type="button" data-r="12" aria-pressed="true" title="Medium marks (starts a new design)">Medium</button><button type="button" data-r="18" aria-pressed="false" title="Broad: large, bold marks (starts a new design)">Broad</button></span><span class="pill" role="group" aria-label="Form" id="formMini"><button type="button" data-f="open" aria-pressed="true" title="Open: the pattern stays near its starting shape">Open</button><button type="button" data-f="closed" aria-pressed="false" title="Closed: the pattern spreads to fill most of the canvas">Closed</button></span></div>
   </section>
   <aside aria-label="Controls">
     <div role="tablist">
@@ -264,7 +264,7 @@ function patternLayout(seed){const lat={keep:1,salt:0},r=mulberry(seed|0),TAU=Ma
   else if(kind===2){name='Lines';const ls=[...Array(2+Math.floor(r()*3))].map(()=>{const a=r()*Math.PI,o=(r()-.5)*500;return[Math.cos(a),Math.sin(a),o];});hit=(x,y)=>Math.hypot(x-500,y-500)<420&&ls.some(l=>Math.abs((x-500)*l[1]-(y-500)*l[0]-l[2])<8);I.push(['Lines',ls.length],['Line angles',ls.map(l=>dg(Math.atan2(l[1],l[0]))).join(', ')],['Offsets from center',ls.map(l=>pc(l[2])).join(', ')]);}
   else if(kind===3){name='Spiral';const b=30+r()*26,dir=r()<.5?1:-1,a0=r()*TAU;hit=(x,y)=>{const d=Math.hypot(x-500,y-500);if(d>440||d<10)return false;const a=((dir*Math.atan2(y-500,x-500)-a0)%TAU+TAU)%TAU,u=(d/b-a)/TAU,w=Math.abs(u-Math.round(u))*TAU*b;return w<8;};I.push(['Spacing between turns',pc(b*TAU)],['Winds outward',dir>0?'clockwise':'counterclockwise'],['Start angle',dg(a0)]);}
   else if(kind===4){name='Scatter';const c=[...Array(12+Math.floor(r()*16))].map(()=>{const a=r()*TAU,d=Math.sqrt(r())*450;return[500+Math.cos(a)*d,500+Math.sin(a)*d];});hit=(x,y)=>c.some(q=>Math.hypot(x-q[0],y-q[1])<10);I.push(['Dots',c.length],['Dot size',pc(20)+' across'],['Spread',pc(450)+' from center']);}
-  else if(kind===5){name='Wave';const A=60+r()*120,fr=.008+r()*.02,an=r()*Math.PI,c=Math.cos(an),sn=Math.sin(an),ph=r()*TAU;hit=(x,y)=>{const u=(x-500)*c+(y-500)*sn,v=-(x-500)*sn+(y-500)*c;return Math.abs(u)<420&&Math.abs(v-A*Math.sin(u*fr+ph))<8;};I.push(['Wave height',pc(A)],['Wavelength',pc(TAU/fr)],['Angle',dg(an)],['Phase',dg(ph)]);}
+  else if(kind===5){name='Ribbon';const A=60+r()*120,fr=.008+r()*.02,an=r()*Math.PI,c=Math.cos(an),sn=Math.sin(an),ph=r()*TAU;hit=(x,y)=>{const u=(x-500)*c+(y-500)*sn,v=-(x-500)*sn+(y-500)*c;return Math.abs(u)<420&&Math.abs(v-A*Math.sin(u*fr+ph))<8;};I.push(['Wave height',pc(A)],['Wavelength',pc(TAU/fr)],['Angle',dg(an)],['Phase',dg(ph)]);}
   else{name='Lattice';const g=90+r()*90,o=r()*g,an=r()*Math.PI/4,c=Math.cos(an),sn=Math.sin(an);hit=(x,y)=>{const u=(x-500)*c+(y-500)*sn+o,v=-(x-500)*sn+(y-500)*c+o,iu=Math.round(u/g),iv=Math.round(v/g),du=u-iu*g,dv=v-iv*g,hs=Math.sin(iu*12.9898+iv*78.233+lat.salt)*43758.5453;return Math.hypot(x-500,y-500)<440&&hs-Math.floor(hs)<lat.keep&&Math.hypot(du,dv)<9;};I.push(['Grid spacing',pc(g)],['Grid offset',pc(o)],['Grid tilt',dg(an)]);}
   L.dir=Math.floor(r()*5);L.da=r()*Math.PI;r();if(kind===6){lat.keep=.3+r()*.25;lat.salt=r()*100;I.push(['Grid points kept',Math.round(lat.keep*100)+'%']);}L.reach=kind===4?24+r()*26:kind===3?14+r()*18:kind===0?60+r()*50:kind===6?18+r()*22:22+r()*30;L.name=name+' · '+T.n;L.hit=hit;
   const TD={spots:'dots that split and multiply',worms:'short, wiggly stripes',ripples:'long, even ridges, like fingerprints',net:'a mesh with round holes',threads:'thin, connected lines'};
@@ -628,6 +628,8 @@ function storeSaved(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(saved));}
 try{const v=JSON.parse(localStorage.getItem(SAVE_KEY));if(Array.isArray(v))saved=v;}catch(e){}
 // Waves was replaced by Ripples: update any seed saved with it, once
 if(saved.some(l=>l.useTex==='waves'||/ · waves/.test(l.name))){saved.forEach(l=>{if(l.useTex==='waves')l.useTex='ripples';l.name=l.name.replace(' · waves',' · ripples');});storeSaved();}
+// The Wave shape was renamed Ribbon: update seeds saved under the old name, once
+if(saved.some(l=>/^Wave · /.test(l.name))){saved.forEach(l=>{l.name=l.name.replace(/^Wave · /,'Ribbon · ');});storeSaved();}
 function savedNow(){return saved.find(l=>l.seed===st.seed);}
 function updateSaved(){const on=!!savedNow();$('gSave').setAttribute('aria-pressed',on);$('gSave').querySelector('span').textContent=on?'Saved':'Save';
   const box=$('savedBox'),list=$('savedList');box.hidden=!saved.length;$('savedEmpty').hidden=!!saved.length;$('tabSaved').textContent=saved.length?'Saved ('+saved.length+')':'Saved';list.innerHTML='';
@@ -689,7 +691,7 @@ document.querySelectorAll('.sec').forEach(d=>d.addEventListener('toggle',savePre
 // sliders: [id, output, format, slider value -> setting, setting -> slider value]
 const pct=v=>v+'%',SHIM_TEX=[['sSpots','spots'],['sWorms','worms'],['sRipples','ripples'],['sNet','net'],['sThreads','threads'],['sStripes','stripes']];
 const RANGES=[
-  ['gFold','oFold',v=>v<10?'Fine':v<16?'Medium':'Broad',v=>{st.R=v;},()=>st.R],
+  ['gFold','oFold',v=>v<10?'Fine':v<16?'Medium':'Broad',v=>{st.R=v;showScale();},()=>st.R],
   ['gSpeed','oSpeed',pct,v=>{st.g=v/100;},()=>st.g*100],
   ['gLive','oLive',v=>v?v+'%':'Still',v=>{st.live=v/100;},()=>st.live*100],
   ['gBlob','oBlob',v=>v?v+'%':'Off',v=>{st.blobs=v/100;},()=>st.blobs*100],
@@ -703,6 +705,9 @@ const RANGES=[
 const paint=(el,out,fmt)=>{el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100)+'%');$(out).textContent=fmt(+el.value);};
 RANGES.forEach(([id,out,fmt,set])=>{const el=$(id);el.addEventListener('input',()=>{paint(el,out,fmt);set(+el.value);});el.addEventListener('change',savePrefs);});
 $('gFold').addEventListener('change',()=>{if(RD.N)newGrowth();});
+// Scale pill on the play bar: Fine, Medium and Broad are the slider's three ranges; a pick sets the middle of the range
+function showScale(){const k=st.R<10?'8':st.R<16?'12':'18';document.querySelectorAll('#scaleMini button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===k));}
+document.querySelectorAll('#scaleMini button').forEach(b=>b.onclick=()=>{const v=+b.dataset.r;if(st.R===v)return;st.R=v;syncUI();savePrefs();if(RD.N)newGrowth();});
 // checkboxes: [id, setting, what else changes]
 const showTrails=()=>document.querySelectorAll('[data-tr]').forEach(e=>e.hidden=!st.trails);
 const CHECKS=[['gNeon','neon'],['gCycle','cycle',()=>{cyc.at=cyc.fade=0;}],['lTube','tube'],['lAge','ageCol'],
@@ -716,7 +721,7 @@ function setPal(k){st.pal=k;trailClear();document.querySelectorAll('#pals button
   b.type='button';b.dataset.k=k;b.title=p.name;b.setAttribute('aria-label',p.name);dot.style.background=p.ink;b.append(dot);
   b.style.background=p.bg;b.style.boxShadow='inset 0 0 0 1px rgba(0,0,0,.08)';b.onclick=()=>{setPal(k);savePrefs();};$('pals').appendChild(b);});
 // syncUI: put every control in step with the current settings
-function syncUI(){RANGES.forEach(([id,out,fmt,,get])=>{const el=$(id);el.value=Math.round(get());paint(el,out,fmt);});
+function syncUI(){showScale();RANGES.forEach(([id,out,fmt,,get])=>{const el=$(id);el.value=Math.round(get());paint(el,out,fmt);});
   CHECKS.forEach(([id,k])=>{$(id).checked=st[k];});$('ringEvery').hidden=!st.rings;showTrails();setTrCol(st.trCol);setPal(st.pal);}
 $('setReset').onclick=()=>{const R=st.R;Object.assign(st,DEF);shim.set=Object.assign({},SHIM_DEF);syncUI();showSeedInfo();savePrefs();if(st.R!==R)newGrowth();toast('Settings reset');};
 $('gSeed').value=st.seed;
