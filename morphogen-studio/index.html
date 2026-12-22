@@ -171,9 +171,12 @@ dialog .row{margin-top:14px;margin-bottom:6px}
     <div role="tabpanel" id="tSet" aria-labelledby="tabSet" hidden>
       <details class="sec" data-sec="pattern" open><summary>Pattern</summary><div class="secb">
         <div class="f"><span class="row">Texture</span><span class="pill" role="group" aria-label="Texture" id="tex"><button type="button" data-t="spots" aria-pressed="true" title="Dots that split and multiply">Spots</button><button type="button" data-t="worms" aria-pressed="false" title="Short, wiggly stripes">Worms</button><button type="button" data-t="ripples" aria-pressed="false" title="Long, even ridges, like fingerprints">Ripples</button><button type="button" data-t="net" aria-pressed="false" title="A glowing mesh with round holes">Net</button><button type="button" data-t="threads" aria-pressed="false" title="Thin, connected lines">Threads</button></span></div>
+        <div class="f" id="coatRow"><span class="row">Spot coat</span><span class="pill" role="group" aria-label="Spot coat" id="coat"><button type="button" data-c="0" aria-pressed="false" title="Even dots">Even</button><button type="button" data-c="1" aria-pressed="false" title="Leopard: larger and smaller dots in patches">Leopard</button><button type="button" data-c="2" aria-pressed="false" title="Cheetah: big dots, peanuts and short dashes in patches">Cheetah</button><button type="button" data-c="3" aria-pressed="false" title="Jaguar: big dots that open into rings and C shapes in patches">Jaguar</button></span></div>
+        <div class="f"><span class="row">Fade style</span><span class="pill" role="group" aria-label="Fade style" id="fadeSt"><button type="button" data-fs="0" aria-pressed="false" title="Dissolve: marks break into dots that wink out">Dissolve</button><button type="button" data-fs="1" aria-pressed="false" title="Age out: the oldest marks die first, so the design un-grows">Age out</button><button type="button" data-fs="2" aria-pressed="false" title="Blight: decay starts at a few spots and spreads">Blight</button><button type="button" data-fs="3" aria-pressed="false" title="Bleach: the color drains to white, then the marks crumble">Bleach</button></span></div>
         <div class="f"><span class="row">Stripe direction</span><span class="pill" role="group" aria-label="Stripe direction" id="sDir"><button type="button" data-d="0" aria-pressed="true" title="Stripes wander into a maze">Maze</button><button type="button" data-d="1" aria-pressed="false" title="Parallel bands">Bands</button><button type="button" data-d="2" aria-pressed="false" title="Stripes radiate from the center">Sunburst</button><button type="button" data-d="3" aria-pressed="false" title="Stripes circle the center">Rings</button><button type="button" data-d="4" aria-pressed="false" title="Stripes spiral around the center">Swirl</button></span></div>
         <div class="f"><label class="row" for="gFold"><span>Pattern scale</span><output id="oFold"></output></label><input type="range" id="gFold" min="6" max="24" step="1" value="12"></div>
-        <p class="note">Changing the scale starts a new design.</p>
+        <div class="f"><label class="row" for="gIrr"><span>Irregular dots (Spots and Net)</span><output id="oIrr"></output></label><input type="range" id="gIrr" min="0" max="100" step="5" value="60"></div>
+        <p class="note">Changing the scale starts a new design. Irregular dots vary the size of the dots and stretch some into ovals and teardrops; on Spots they also set how strong the coat is (mixed sizes, dots and dashes, or open rosettes).</p>
       </div></details>
       <details class="sec" data-sec="motion" open><summary>Motion</summary><div class="secb">
         <div class="f"><label class="row" for="gSpeed"><span>Growth speed</span><output id="oSpeed"></output></label><input type="range" id="gSpeed" min="0" max="200" step="5" value="100"></div>
@@ -243,12 +246,16 @@ const PAL={
   clay:{name:'Clay',bg:'#efe4d2',ink:'#8a3b22',fill:'rgba(138,59,34,.06)',a:'#e0c7a6',b:'#c06a42'}
 };
 // DEF: the Settings tab's defaults. Reset all settings returns to these; palette and form are kept.
-const DEF={g:1,R:12,live:.6,blobs:.9,cycle:true,neon:true,tube:true,glow:.4,ageCol:true,rings:true,ringSec:3,trails:true,trOp:.14,trLen:10,trCol:'shift',shimmer:true,seedInfo:false};
+const DEF={g:1,R:12,irr:.6,live:.6,blobs:.9,cycle:true,neon:true,tube:true,glow:.4,ageCol:true,rings:true,ringSec:3,trails:true,trOp:.14,trLen:10,trCol:'shift',shimmer:true,seedInfo:false};
 const st={...DEF,pal:'bloom',form:'open',lw:1.2,sDir:0,patInfo:null,seed:1+Math.floor(Math.random()*99999),preset:'g',playing:true};
 const rec={on:false,stop:false,txt:''};
-// FADE_MS: in a cycle, Fades lasts at most this long before the design regrows; FADE_HOLD: its pause once gone
+// FADE_HOLD: Fades' pause once gone
 // NEON_EVERY: with cycling off, a fully grown design replays neon rings this often (ms)
-const NEON_EVERY=20000,CYCLE_HOLD=3500,FADE_MS=2200,FADE_HOLD=600,MIN_COV=.35,NEXT={g:'b',b:'w',w:'g'},cyc={at:0,fade:0,neon:0,loops:0};
+// FADE_T: how long Fades lasts in a cycle, per style (Dissolve, Age out, Blight, Bleach), in ms. Age out, Blight and
+// Bleach unfold in stages, so they get longer, and run their course in all but the last 0.6 s of it.
+// REGROW_BOOST, REGROW_DONE: a regrow in place runs fast for this long and counts as done after this long (ms, real
+// time). RING_MAX: neon rings last at most this long.
+const REGROW_BOOST=4000,REGROW_DONE=4500,RING_MAX=3500,FADE_T=[3500,5000,5000,4500],FADE_EASE=.009,NEON_EVERY=20000,CYCLE_HOLD=3500,FADE_HOLD=600,MIN_COV=.35,NEXT={g:'b',b:'w',w:'g'},cyc={at:0,fade:0,neon:0,loops:0};
 let layers=[],lastSnapT=0;
 
 /* Pattern: Gray-Scott reaction-diffusion on the GPU (WebGL2 with float render targets) */
@@ -258,7 +265,55 @@ const TEMPER=[{n:'spots',f:.025,k:.06},{n:'worms',f:.03,k:.06},{n:'ripples',f:.0
 // Net: about 1 seed in 5 grows it. The choice comes from its own random stream, so a seed keeps its shape,
 // direction and reach, and seeds that don't pick Net keep the texture they had.
 const NET={n:'net',f:.039,k:.058},TEX_ALL=TEMPER.concat([NET]);
-function patternLayout(seed){const lat={keep:1,salt:0},r=mulberry(seed|0),TAU=Math.PI*2,kind=Math.floor(r()*7),T0=TEMPER[Math.floor(r()*TEMPER.length)],T=mulberry((seed|0)^0x5bd1e995)()<.2?NET:T0,L={f:T.f,k:T.k,n:T.n};let name,hit;
+const TEX_DESC={spots:'dots that split and multiply',worms:'short, wiggly stripes',ripples:'long, even ridges, like fingerprints',net:'a mesh with round holes',threads:'thin, connected lines'};
+// Coats: p is the kill shift, feed shift and reaction rate in the patches (a rate below 1 makes larger marks);
+// s: the short name the first preset button shows, like the stripe directions on the second.
+// The values are steady: a timed kill drop (tried for Jaguar) flooded the patches and then wiped the design out.
+const COATS=[{n:'Mixed sizes',s:'Leopard',d:'larger and smaller dots in patches',p:[0,0,.5]},
+  {n:'Dots and dashes',s:'Cheetah',d:'big dots, peanuts and short dashes in patches',p:[0,.004,.35]},
+  {n:'Open rosettes',s:'Jaguar',d:'big, open, ring-like dots in patches',p:[.002,.008,.4]}];
+// Spot states, in cycle order: Even (null), then the three coats. Each loop of the cycle moves Spots on to the next.
+// Fade styles, in cycle order. Each loop after the first moves Fades on to the next.
+// Each fades the way living things die back: Dissolve (marks break into dots that wink out, the model's own way of
+// dying), Age out (the oldest marks die first, so the design un-grows in the order it grew), Blight (decay starts at a
+// few spots and spreads), Bleach (the color drains to white, then the marks crumble). Dormancy: in every style a few
+// survivors live on, and the next growth sprouts from them.
+const FADES=[{n:'Dissolve',d:'marks break into dots that wink out'},{n:'Age out',d:'the oldest marks die first, so the design un-grows'},
+  {n:'Blight',d:'decay starts at a few spots and spreads'},{n:'Bleach',d:'the color drains to white, then the marks crumble'}];
+const COAT_ALL=[null,...COATS],nextCoat=()=>COAT_ALL[(COAT_ALL.indexOf(RD.coat)+1)%COAT_ALL.length];
+const CLOSED_KEY=0x19725a9a;
+// Irregular dots per texture: [stretch strength, uneven-skin strength]. Net sits near the edge of its regime:
+// any uneven skin leaves bare patches, so it gets the stretch only.
+const IRR_TEX={spots:[1,1.6],net:[.9,0]};
+// Polyline marks for the drawn shapes (Veins, Tendrils): segments [x1, y1, x2, y2, half width], tested by distance
+function segHit(S,x,y){for(const g of S){const dx=g[2]-g[0],dy=g[3]-g[1],L2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-g[0])*dx+(y-g[1])*dy)/L2));if(Math.hypot(x-g[0]-t*dx,y-g[1]-t*dy)<g[4])return true;}return false;}
+// A path walked from (x, y) at angle a: n steps of length st, turning by turn(t) per step (t runs 0 to 1); half width w0 at the start, w1 at the tip
+function walk(S,x,y,a,n,st,turn,w0,w1){const pts=[[x,y]];for(let i=1;i<=n;i++){a+=turn(i/n);x+=Math.cos(a)*st;y+=Math.sin(a)*st;pts.push([x,y]);S.push([pts[i-1][0],pts[i-1][1],x,y,w0+(w1-w0)*i/n]);}return pts;}
+// Outlines: soft, seed-made shapes as a signed distance (art units, positive inside) around a center c with size S.
+// Used as starting shapes for Open designs and as the outline Closed designs grow toward.
+const OUTLINES=['Amoeba','Lobed','Coastline','Cell division'];
+// Shapes with holes, in the Ring's family: drawn as thin lines, so the pattern spreads into a band around an open middle
+const LOOPS=['Double ring','Figure 8','Crescent','Horseshoe','Broken ring'];
+function outlineShape(type,q,cx,cy,S){const TAU=Math.PI*2,rot=q()*TAU,ang=(x,y)=>Math.atan2(y-cy,x-cx);
+  if(type==='Cell division'){const n=2+(q()<.35?1:0),c=[];let px=0;for(let i=0;i<n;i++){const r=S*(.62-.12*i+q()*.1);if(i)px+=(c[i-1][2]+r)*.88;c.push([px,(q()-.5)*S*.2,r]);}
+    const off=px/2,C=c.map(([u,v,r])=>[cx+Math.cos(rot)*(u-off)-Math.sin(rot)*v,cy+Math.sin(rot)*(u-off)+Math.cos(rot)*v,r]);
+    // a smooth union keeps a pinched waist between the blobs
+    return(x,y)=>{let k=0;for(const [a,b,r] of C)k+=Math.exp((r-Math.hypot(x-a,y-b))/16);return 16*Math.log(k);};}
+  let R;
+  if(type==='Amoeba'){const arms=[...Array(3+Math.floor(q()*4))].map(()=>[q()*TAU,.45+q()*.6,.2+q()*.18]),h=[q()*TAU,q()*TAU];
+    R=a=>{let v=.5+.05*Math.sin(3*a+h[0])+.04*Math.sin(5*a+h[1]);for(const [p,l,w] of arms){let d=Math.abs(a-p)%TAU;d=Math.min(d,TAU-d);v+=l*Math.exp(-((d/w)**2));}return S*v;};}
+  else if(type==='Lobed'){const n=5+Math.floor(q()*5),n2=n*(2+Math.floor(q()*2)),p=q()*TAU,p2=q()*TAU;
+    R=a=>S*(.7+.3*Math.abs(Math.cos(n*(a+p)/2))+.08*Math.abs(Math.cos(n2*(a+p2)/2)));}
+  else{const H=[...Array(24)].map((_,k)=>[(.24+q()*.12)*Math.pow(k+1,-.95)*(q()<.5?-1:1),q()*TAU]);
+    R=a=>{let v=1;for(let k=0;k<24;k++)v+=H[k][0]*Math.sin((k+1)*a+H[k][1]);return S*Math.max(.25,v*.9);};}
+  return(x,y)=>R(ang(x,y))-Math.hypot(x-cx,y-cy);}
+function patternLayout(seed){const lat={keep:1,salt:0},r=mulberry(seed|0),TAU=Math.PI*2,
+  // Seven classic shapes come from the seed's main stream. About 1 seed in 3 instead takes one of four nature shapes,
+  // chosen from a separate stream, so every other seed keeps exactly the shape, texture and direction it had.
+  // (The stream's key was picked so the showcase seed and the seeds saved so far keep their classic shapes.)
+  s2=mulberry((seed|0)^0x7d2bcdef),kind0=Math.floor(r()*7),kind1=s2()<.34?7+Math.floor(s2()*8):kind0,
+  // About 3 in 10 of the classic seeds take a shape with a hole from a sixth stream (keyed so saved seeds keep theirs)
+  s6=mulberry((seed|0)^0xc2b2ae35),kind=kind1<7&&s6()<.3?15+Math.floor(s6()*LOOPS.length):kind1,T0=TEMPER[Math.floor(r()*TEMPER.length)],T=mulberry((seed|0)^0x5bd1e995)()<.2?NET:T0,L={f:T.f,k:T.k,n:T.n};let name,hit;
   // I: the seed's parameters in plain words, for the seed details field. Sizes are % of canvas width.
   const I=[],pc=v=>(v/10).toFixed(1)+'%',dg=a=>Math.round(a*180/Math.PI)+'°',at=q=>'('+Math.round(q[0]/10)+', '+Math.round(q[1]/10)+')';
   if(kind===0){name='Spots';const c=[...Array(3+Math.floor(r()*4))].map(()=>[200+r()*600,200+r()*600]);hit=(x,y)=>c.some(q=>Math.hypot(x-q[0],y-q[1])<14);I.push(['Dots',c.length],['Dot size',pc(28)+' across'],['Dot positions',c.map(at).join(' ')]);}
@@ -267,11 +322,71 @@ function patternLayout(seed){const lat={keep:1,salt:0},r=mulberry(seed|0),TAU=Ma
   else if(kind===3){name='Spiral';const b=30+r()*26,dir=r()<.5?1:-1,a0=r()*TAU;hit=(x,y)=>{const d=Math.hypot(x-500,y-500);if(d>440||d<10)return false;const a=((dir*Math.atan2(y-500,x-500)-a0)%TAU+TAU)%TAU,u=(d/b-a)/TAU,w=Math.abs(u-Math.round(u))*TAU*b;return w<8;};I.push(['Spacing between turns',pc(b*TAU)],['Winds outward',dir>0?'clockwise':'counterclockwise'],['Start angle',dg(a0)]);}
   else if(kind===4){name='Scatter';const c=[...Array(12+Math.floor(r()*16))].map(()=>{const a=r()*TAU,d=Math.sqrt(r())*450;return[500+Math.cos(a)*d,500+Math.sin(a)*d];});hit=(x,y)=>c.some(q=>Math.hypot(x-q[0],y-q[1])<10);I.push(['Dots',c.length],['Dot size',pc(20)+' across'],['Spread',pc(450)+' from center']);}
   else if(kind===5){name='Ribbon';const A=60+r()*120,fr=.008+r()*.02,an=r()*Math.PI,c=Math.cos(an),sn=Math.sin(an),ph=r()*TAU;hit=(x,y)=>{const u=(x-500)*c+(y-500)*sn,v=-(x-500)*sn+(y-500)*c;return Math.abs(u)<420&&Math.abs(v-A*Math.sin(u*fr+ph))<8;};I.push(['Wave height',pc(A)],['Wavelength',pc(TAU/fr)],['Angle',dg(an)],['Phase',dg(ph)]);}
+  else if(kind===7){name='Veins';const S=[],a=s2()*TAU,L0=560+s2()*200,x0=500-Math.cos(a)*L0/2,y0=500-Math.sin(a)*L0/2,bend=(s2()-.5)*.012;
+    // a curved main vein, then side veins that taper and now and then split once
+    const main=walk(S,x0,y0,a,28,L0/28,()=>bend,8,4),nb=4+Math.floor(s2()*4);
+    for(let b=0;b<nb;b++){const i=3+Math.floor((b+.5)/nb*22),side=b%2?1:-1,la=(1-i/28)*.7+.3,P=main[i],ba=a+side*(.75+s2()*.45);
+      const tw=walk(S,P[0],P[1],ba,12,la*320/12,()=>-side*.025,5,2);if(s2()<.5){const Q=tw[5+Math.floor(s2()*4)];walk(S,Q[0],Q[1],ba+side*(.5+s2()*.4),7,la*120/7,()=>0,4,2);}}
+    hit=(x,y)=>segHit(S,x,y);I.push(['Main vein length',pc(L0)],['Side veins',nb],['Angle',dg(a)]);}
+  else if(kind===8){name='Archipelago';const a=s2()*TAU,len=700+s2()*160,bow=(s2()-.5)*260,n=4+Math.floor(s2()*4),isl=[];
+    // islands of falling size along a bowed path; each outline is a circle bent by two harmonics
+    for(let i=0;i<n;i++){const t=i/(n-1),u=(t-.5)*len,v=bow*(1-4*(t-.5)*(t-.5)),R=44-32*t+s2()*8;isl.push([500+Math.cos(a)*u-Math.sin(a)*v,500+Math.sin(a)*u+Math.cos(a)*v,R,s2()*TAU,s2()*TAU]);}
+    hit=(x,y)=>isl.some(q=>{const dx=x-q[0],dy=y-q[1],th=Math.atan2(dy,dx);return Math.hypot(dx,dy)<q[2]*(1+.22*Math.sin(3*th+q[3])+.12*Math.sin(5*th+q[4]));});
+    I.push(['Islands',n],['Largest',pc(116)+' across'],['Path angle',dg(a)]);}
+  else if(kind===9){name='Tendrils';const S=[],cx=500+(s2()-.5)*240,cy=500+(s2()-.5)*240,n=3+Math.floor(s2()*3),a0=s2()*TAU;
+    // arms from one off-center point; each curls more and more toward its tip
+    for(let i=0;i<n;i++){const side=s2()<.5?1:-1,k=.05+s2()*.07;walk(S,cx,cy,a0+i*TAU/n+(s2()-.5)*.5,60,(380+s2()*120)/60,t=>side*(.012+k*Math.max(0,t-.45)*4.5),8,3);}
+    hit=(x,y)=>segHit(S,x,y);I.push(['Arms',n],['Start',at([cx,cy])]);}
+  else if(kind===10){name='Cracks';const c=[...Array(14+Math.floor(s2()*10))].map(()=>{const a=s2()*TAU,d=Math.sqrt(s2())*420;return[500+Math.cos(a)*d,500+Math.sin(a)*d];});
+    // the walls between uneven cells: points where the nearest two cell centers are about equally far
+    hit=(x,y)=>{if(Math.hypot(x-500,y-500)>430)return false;let d1=1e9,d2=1e9;for(const q of c){const d=Math.hypot(x-q[0],y-q[1]);if(d<d1){d2=d1;d1=d;}else if(d<d2)d2=d;}return d2-d1<9;};
+    I.push(['Cells',c.length]);}
+  else if(kind>=15){name=LOOPS[kind-15];const q=s6,W=8,rot=q()*TAU,c=Math.cos(rot),sn=Math.sin(rot),
+      cx=500+(q()-.5)*80,cy=500+(q()-.5)*80,ring=(x,y,a,b,R)=>Math.abs(Math.hypot(x-a,y-b)-R)<W,
+      // angle of (x, y) around (a, b), turned by the shape's rotation, from 0 to TAU
+      ang=(x,y,a,b)=>((Math.atan2(y-b,x-a)-rot)%TAU+TAU)%TAU;
+    if(name==='Double ring'){const R1=290+q()*110,R2=R1*(.5+q()*.12);hit=(x,y)=>ring(x,y,cx,cy,R1)||ring(x,y,cx,cy,R2);I.push(['Outer radius',pc(R1)],['Inner radius',pc(R2)]);}
+    else if(name==='Figure 8'){const R=160+q()*50,d=R*(1.02+q()*.1),ax=cx+c*d,ay=cy+sn*d,bx=cx-c*d,by=cy-sn*d,R2=R*(.75+q()*.25);
+      hit=(x,y)=>ring(x,y,ax,ay,R)||ring(x,y,bx,by,R2);I.push(['Loop sizes',pc(R*2)+', '+pc(R2*2)+' across'],['Angle',dg(rot)]);}
+    else if(name==='Crescent'){const R=220+q()*120,o=R*(.3+q()*.2),r2=R*(.85+q()*.1),ix=cx+c*o,iy=cy+sn*o,
+      inO=(x,y)=>Math.hypot(x-cx,y-cy)<R,inI=(x,y)=>Math.hypot(x-ix,y-iy)<r2;
+      hit=(x,y)=>ring(x,y,cx,cy,R)&&!inI(x,y)||ring(x,y,ix,iy,r2)&&inO(x,y);I.push(['Size',pc(R*2)+' across'],['Opening toward',dg(rot)]);}
+    else if(name==='Horseshoe'){const R=180+q()*150,gap=1.1+q()*.9;
+      hit=(x,y)=>ring(x,y,cx,cy,R)&&Math.abs(ang(x,y,cx,cy)-Math.PI)<Math.PI-gap/2;I.push(['Radius',pc(R)],['Opening',dg(gap)]);}
+    else{const R=200+q()*170,n=3+Math.floor(q()*3),gp=.12+q()*.12,h=[q()*TAU,q()*TAU];
+      // arcs with small gaps; the radius swells and narrows a little around the loop
+      hit=(x,y)=>{const a=ang(x,y,cx,cy),u=a/TAU*n;if(Math.abs(u-Math.round(u))<gp/2)return false;return ring(x,y,cx,cy,R*(1+.08*Math.sin(2*a+h[0])+.05*Math.sin(3*a+h[1])));};
+      I.push(['Radius',pc(R)],['Pieces',n]);}}
+  else if(kind>=11){name=OUTLINES[kind-11];const S=200+s2()*70,f=outlineShape(name,s2,500+(s2()-.5)*180,500+(s2()-.5)*180,S);
+    // a filled outline; the pattern grows across it and its edge stays visible
+    hit=(x,y)=>f(x,y)>0;I.push(['Outline',name.toLowerCase()],['Size',pc(S*2)+' across']);}
   else{name='Lattice';const g=90+r()*90,o=r()*g,an=r()*Math.PI/4,c=Math.cos(an),sn=Math.sin(an);hit=(x,y)=>{const u=(x-500)*c+(y-500)*sn+o,v=-(x-500)*sn+(y-500)*c+o,iu=Math.round(u/g),iv=Math.round(v/g),du=u-iu*g,dv=v-iv*g,hs=Math.sin(iu*12.9898+iv*78.233+lat.salt)*43758.5453;return Math.hypot(x-500,y-500)<440&&hs-Math.floor(hs)<lat.keep&&Math.hypot(du,dv)<9;};I.push(['Grid spacing',pc(g)],['Grid offset',pc(o)],['Grid tilt',dg(an)]);}
-  L.dir=Math.floor(r()*5);L.da=r()*Math.PI;r();if(kind===6){lat.keep=.3+r()*.25;lat.salt=r()*100;I.push(['Grid points kept',Math.round(lat.keep*100)+'%']);}L.reach=kind===4?24+r()*26:kind===3?14+r()*18:kind===0?60+r()*50:kind===6?18+r()*22:22+r()*30;L.name=name+' · '+T.n;L.hit=hit;
-  const TD={spots:'dots that split and multiply',worms:'short, wiggly stripes',ripples:'long, even ridges, like fingerprints',net:'a mesh with round holes',threads:'thin, connected lines'};
-  L.info=[['Shape',name],...I,['Texture',T.n+' ('+TD[T.n]+')'],['Feed / kill rates',T.f+' / '+T.k],['Spreads','near the shape; separate parts are joined by thin, wandering bridges'],
-    ['Reach',pc(L.reach)+' beyond the shape'],['Stripe direction',SDIRS[L.dir]+(L.dir===1?' at '+dg(L.da):'')]];return L;}
+  L.dir=Math.floor(r()*5);L.da=r()*Math.PI;r();if(kind0===6){lat.keep=.3+r()*.25;lat.salt=r()*100;if(kind===6)I.push(['Grid points kept',Math.round(lat.keep*100)+'%']);}L.reach=kind===4?24+r()*26:kind===3?14+r()*18:kind===0?60+r()*50:kind===6?18+r()*22:22+r()*30;L.reach*=kind===7||kind===9?.4:kind===8?.45:kind===10?.6:kind>=11&&kind<15?.35:1;
+  // the nature shapes are thin or broken on purpose, so Open designs only fatten them up to a smaller share of the plate
+  if(kind>6&&kind<15)L.minCov=kind===10?.2:.1;
+  // Archipelago's islands stay apart: no bridges
+  if(kind===8)L.apart=true;
+  // Open designs only: wobble bends every line and outline a little, and the spread beyond the shape swells on
+  // one side and stays tight on another. Both come from a third stream, so they never change the shape itself.
+  const s3=mulberry((seed|0)^0x6c8e9cf5),wA=14+s3()*22,wF=TAU/(260+s3()*220),wp=[0,0,0,0].map(()=>s3()*TAU),sU=.35+s3()*.25,sF=TAU/(700+s3()*500),sp=[s3()*TAU,s3()*TAU];
+  L.wobble=(x,y)=>[wA*(Math.sin(y*wF+wp[0])+.5*Math.sin((x+y)*wF*1.7+wp[1])),wA*(Math.sin(x*wF+wp[2])+.5*Math.sin((x-y)*wF*1.7+wp[3]))];
+  // Closed designs: about 1 seed in 4 keeps the classic round plate filled to 85%. The rest grow unevenly toward
+  // a seed-made outline (one of the four above, sometimes with holes) and stop at their own share of it.
+  // A fourth stream, keyed so the showcase seed and the saved Closed seeds keep the classic plate.
+  const s4=mulberry((seed|0)^CLOSED_KEY);if(s4()<.25){L.fill=.85;L.closedInfo='round plate, filled to 85%';}
+  else{const ty=OUTLINES[Math.floor(s4()*4)],sh=outlineShape(ty,s4,500+(s4()-.5)*60,500+(s4()-.5)*60,300+s4()*80),holes=s4()<.35?[...Array(1+Math.floor(s4()*3))].map(()=>{const a=s4()*TAU,d=s4()*220;return[500+Math.cos(a)*d,500+Math.sin(a)*d,35+s4()*55];}):[];
+    L.outline=(x,y)=>{let v=sh(x,y);for(const h of holes)v=Math.min(v,Math.hypot(x-h[0],y-h[1])-h[2]);return v;};L.fill=.5+s4()*.4;
+    L.closedInfo=ty.toLowerCase()+' outline'+(holes.length?' with '+holes.length+(holes.length>1?' holes':' hole'):'')+', filled to about '+Math.round(L.fill*100)+'%, unevenly';}
+  // irregular dots: the seed's phases for the uneven skin and the stretch directions (a fifth stream)
+  {const s5=mulberry((seed|0)^0x3c6ef372);L.ip=[0,0,0,0].map(()=>s5()*TAU);L.cp=[0,0,0,0].map(()=>s5()*TAU);
+    // Coats for Spots: patches where the dots change character (see COATS). About 1 seed in 10 stays even.
+    const cr=s5(),share=.35+s5()*.2;L.coat=cr<.1?null:COATS[Math.floor((cr-.1)/.9*3)];L.coatShare=share;
+    // the fade style the seed starts with
+    L.fade=Math.floor(s5()*FADES.length);}
+  L.spread=(x,y)=>Math.max(.4,1+sU*(.6*Math.sin(x*sF+sp[0])+.6*Math.cos(y*sF*1.2+sp[1])));L.name=name+' · '+T.n;L.hit=hit;
+    const TD=TEX_DESC;
+  L.info=[['Shape',name],...I,['Texture',T.n+' ('+TD[T.n]+')'],...(T.n==='spots'?[['Coat',L.coat?L.coat.n.toLowerCase()+' in patches':'even']]:[]),['Feed / kill rates',T.f+' / '+T.k],['Spreads','near the shape; separate parts are joined by thin, wandering bridges'],
+    ['Reach',pc(L.reach)+' beyond the shape'+(st.form==='open'?', more on one side than the other':'')],['Stripe direction',SDIRS[L.dir]+(L.dir===1?' at '+dg(L.da):'')]];return L;}
 const SDIRS=['Maze','Bands','Sunburst','Rings','Swirl'];
 // Growth rings are drawn faintly, so they hint at how the design grew without crowding the neon tubes.
 const RING_OP=.2;
@@ -289,14 +404,16 @@ const shim={t:0,a:0,last:0,since:0,set:Object.assign({},SHIM_DEF)};
 // MERGE: [reach in texels, gain, 1 spots / -1 holes] per texture; BLOB: steps between zones, steps each lasts (about 1,000 steps a second), radius.
 const MERGE={spots:[6,4,1],net:[6,4.5,-1]},BLOB={every:1500,life:4500,r:.065};
 let STRIPE_TONE=.45;const stripeTone=()=>1-STRIPE_TONE*(RD.W?RD.W.b:0);
-const RD={ok:null,N:0,cur:0,iters:0,W:{g:1,b:0,w:0},fk:{f:.025,k:.06},pt:0,pa:0,lv:0,lt:0,
+const RD={ok:null,N:0,cur:0,iters:0,W:{g:1,b:0,w:0},fk:{f:.025,k:.06},lv:0,lt:0,
   init(){if(this.ok!==null)return this.ok;
     try{const c=document.createElement('canvas'),gl=c.getContext('webgl2',{preserveDrawingBuffer:true,premultipliedAlpha:false,antialias:false});
       if(!gl||!gl.getExtension('EXT_color_buffer_float'))throw new Error('no float targets');
       this.c=c;this.gl=gl;
       const vs='#version 300 es\nin vec2 p;out vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}';
       this.step=this.prog(vs,`#version 300 es
-precision highp float;in vec2 v;out vec4 o;uniform sampler2D s,hm;uniform vec2 px;uniform float f,k,bm,hmOn,now,an,dm,da,lv,lt;uniform vec3 br;
+precision highp float;in vec2 v;out vec4 o;uniform sampler2D s,hm,am;uniform vec2 px;uniform float f,k,bm,hmOn,now,an,dm,da,lv,lt,rs,ir,ik,fs,fp;uniform vec2 b0;uniform vec4 fa,bl[6],sv[10];uniform vec4 cx,cp;uniform vec3 br;uniform vec4 ip;
+float hs2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float vn2(vec2 p){vec2 i=floor(p),u=fract(p);u=u*u*(3.-2.*u);return mix(mix(hs2(i),hs2(i+vec2(1.,0.)),u.x),mix(hs2(i+vec2(0.,1.)),hs2(i+1.),u.x),u.y);}
 // Stripe direction field. Only the feed (A) diffuses faster along u; stripes then line up across u:
 // 1 bands, 2 sunburst (u circles the center), 3 rings (u points outward), 4 swirl.
 vec2 dirAt(vec2 q){vec2 p=q-.5;float r=length(p)+1e-4;
@@ -306,15 +423,45 @@ void main(){vec4 c4=texture(s,v);vec2 c=c4.rg;float bt=c4.b;
 vec2 e1=texture(s,v+vec2(px.x,0.)).rg,e2=texture(s,v-vec2(px.x,0.)).rg,e3=texture(s,v+vec2(0.,px.y)).rg,e4=texture(s,v-vec2(0.,px.y)).rg,l=e1+e2+e3+e4;
 vec2 c1=texture(s,v+px).rg,c2=texture(s,v-px).rg,c3=texture(s,v+vec2(px.x,-px.y)).rg,c4b=texture(s,v+vec2(-px.x,px.y)).rg,d=c1+c2+c3+c4b;
 vec2 lap=.2*l+.05*d-c;
-if(an>0.){vec2 u=dirAt(v);vec2 dxx=e1+e2-2.*c,dyy=e3+e4-2.*c,dxy=(c1+c2-c3-c4b)*.25,lu=u.x*u.x*dxx+2.*u.x*u.y*dxy+u.y*u.y*dyy,ln=dxx+dyy-lu;lap.r=mix(lap.r,.2*(1.9*lu.r+.1*ln.r),an);}float kk=k,ff=f;
+// second derivatives, shared by the stripe direction and the irregular-dot stretch
+vec2 dxx=e1+e2-2.*c,dyy=e3+e4-2.*c,dxy=(c1+c2-c3-c4b)*.25;
+if(an>0.){vec2 u=dirAt(v),lu=u.x*u.x*dxx+2.*u.x*u.y*dxy+u.y*u.y*dyy,ln=dxx+dyy-lu;lap.r=mix(lap.r,.2*(1.9*lu.r+.1*ln.r),an);}float kk=k,ff=f;
+// Irregular dots (Spots and Net): an uneven skin, where feed and kill drift slowly across the canvas so dots differ in
+// size and some sit close to splitting, and a soft stretch along a direction that turns across the canvas, so dots
+// come out as ovals, eggs and teardrops in loose flows. ip: the seed's phases; ir: strength.
+if(ir>0.){vec2 q=v*6.2832;float n1=sin(q.x*1.3+ip.x)*cos(q.y*1.1+ip.y)+.5*sin((q.x-q.y)*2.3+ip.z),n2=cos(q.x*.9-ip.w)*sin(q.y*1.6+ip.x)+.5*cos((q.x+q.y)*1.9+ip.y);
+  // kill only rises (a lower kill keeps dots dividing forever, so the design never settles); feed drifts both ways
+  kk+=ir*ik*.0016*max(n1,0.);ff+=ir*ik*.0022*n2;
+  float th=1.5708*(sin(q.x*.8+ip.z)+cos(q.y*.7+ip.w));vec2 u=vec2(cos(th),sin(th));
+  vec2 lu=u.x*u.x*dxx+2.*u.x*u.y*dxy+u.y*u.y*dyy,ln=dxx+dyy-lu;
+  // .2 keeps the stretched spread inside the stable step size (the same limit as the round 9-point spread)
+  lap=mix(lap,.2*(1.45*lu+.55*ln),ir*.8);}
 if(lv>0.){float lw=sin(v.x*9.+lt*.7)*cos(v.y*7.-lt*.5)+.6*sin((v.x+v.y)*13.-lt*1.1);ff+=lv*.0035*lw;kk+=lv*.0012*lw;}
 if(hmOn>.5)kk+=.016*(1.-texture(hm,v).r);
-float A=c.r,B=c.g,r=A*B*B;A+=lap.r-r+ff*(1.-A);B+=.5*lap.g+r-(kk+ff)*B;
+// Coats (Spots only): seed-made patches where the dots change character. cx: kill shift, feed shift, reaction rate
+// (below 1 makes larger marks), patch share; cp: the seed's patch phases. pm is 1 inside a patch, 0 outside.
+float rl=rs;if(cx.w>0.){vec2 q=v*6.2832;float pn=sin(q.x*2.1+cp.x)*cos(q.y*1.8+cp.y)+.6*sin((q.x+q.y)*3.3+cp.z)+.4*cos((q.x-q.y)*4.1+cp.w);
+  float pm=smoothstep(1.-2.*cx.w-.15,1.-2.*cx.w+.15,pn*.5+.5);kk+=cx.x*pm;ff+=cx.y*pm;rl=rs*mix(1.,cx.z,pm);}
+// Fade styles, by progress fp (0 to 1); ex is where marks die now (strong kill, no feed: gone at once, no dot stage).
+// Dissolve (fs 0) works through the global feed and kill instead. Age out (1): am holds when each area first filled
+// in during growth, ranked 0 (first) to 1 (last), so the design un-grows in the order it grew; anything born during
+// the fade (after fa.z) dies at once, so nothing grows back into the gaps. Every style clears what is left at the end. Blight (2): decay discs bl (x, y, start, final radius) open one after another and widen.
+// Bleach (3): the drawing pales (display shader); in the second half the marks crumble away in irregular pieces.
+float ex=0.;
+if(fs>.5&&fp>0.){if(fs<1.5){float a=texture(am,v).r+.06*(vn2(v*24.)-.5);ex=max(smoothstep(a-.03,a+.03,fp*.97),step(fa.z,bt));}
+  else if(fs<2.5){for(int i=0;i<6;i++){vec4 b=bl[i];if(b.w<=0.)continue;float t=clamp((fp-b.z)/(1.-b.z),0.,1.),r=b.w*pow(t,1.7);ex=max(ex,1.-smoothstep(r-.012,r+.012,length(v-b.xy)));}}
+  else{float cr=(fp-.35)/.55;if(cr>0.){cr=.22+.56*cr;ex=1.-smoothstep(cr-.04,cr+.04,vn2(v*38.));}}
+  ex=max(ex,smoothstep(.9,.96,fp));}
+// Dormancy: inside the survivor discs sv (x, y, radius) the marks keep their own feed and kill through the fade
+if(b0.x>0.){bool sur=false;for(int i=0;i<10;i++){vec4 q=sv[i];if(q.z>0.&&length(v-q.xy)<q.z)sur=true;}if(sur){ex=0.;kk=b0.y;ff=b0.x;}}
+kk+=.06*ex;ff*=1.-ex;
+// rs slows the reaction against diffusion: marks come out larger in cells, so Broad stays sharp on a fine grid
+float A=c.r,B=c.g,r=A*B*B;A+=lap.r+rl*(ff*(1.-A)-r);B+=.5*lap.g+rl*(r-(kk+ff)*B);
 if(bm>.5&&length(v-br.xy)<br.z){if(bm<1.5){B=1.;}else{A=1.;B=0.;}}
 if(B>.25&&bt<=0.)bt=now;if(B<.05)bt=0.;
 o=vec4(clamp(A,0.,1.),clamp(B,0.,1.),bt,1.);}`);
       this.disp=this.prog(vs,`#version 300 es
-precision highp float;in vec2 v;out vec4 o;uniform sampler2D s;uniform vec3 ink,ink2;uniform float aged,now,glw,dark,shT,shA,op,dim,tube;uniform vec4 mz[4];uniform vec3 md;uniform vec2 dpx;
+precision highp float;in vec2 v;out vec4 o;uniform sampler2D s;uniform vec3 ink,ink2;uniform float aged,now,glw,dark,shT,shA,op,dim,tube;uniform vec4 mz[4];uniform vec3 md;uniform vec2 dpx;uniform float bc;
 float hsh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float vnz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hsh(i),hsh(i+vec2(1.,0.)),f.x),mix(hsh(i+vec2(0.,1.)),hsh(i+1.),f.x),f.y);}
 void main(){vec4 t=texture(s,v);float B=t.g;vec3 col=ink;
@@ -327,6 +474,8 @@ void main(){vec4 t=texture(s,v);float B=t.g;vec3 col=ink;
   vec2 q=v-.5;float w=shA*(.6*sin(dot(q,vec2(.8,.6))*11.-shT*1.3)+.4*sin(length(q)*17.-shT*.9));
   B+=.035*w;
   if(aged>.5&&t.b>0.)col=mix(ink,ink2,clamp(t.b/max(now,1.),0.,1.));
+  // Bleach (a fade style): the ink drains toward a pale bone white (a soft gray on light paper)
+  if(bc>0.)col=mix(col,dark>.5?vec3(.93,.92,.88):vec3(.66,.65,.62),bc);
   float core=smoothstep(.24,.4,B)*glw;col=dark>.5?mix(col,vec3(1.,.97,.92),core*.7):col*(1.-.45*core);
   col*=1.+.22*w*(dark>.5?1.:-.6);
   col=dark>.5?col*(1.-dim):mix(col,vec3(1.),dim*.5);
@@ -347,13 +496,19 @@ void main(){vec2 q=floor(gl_FragCoord.xy);float x=floor(q.x*(N-1.)/(n-1.)+1e-3),
       const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
       gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
       this.hmTex=gl.createTexture();this.hmOn=0;
+      // age map for Age out: 64 x 64, filtered so the fading edge is smooth
+      this.ageTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.ageTex);gl.texImage2D(gl.TEXTURE_2D,0,gl.R16F,64,64,0,gl.RED,gl.FLOAT,new Float32Array(4096));
+      [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER].forEach(q=>gl.texParameteri(gl.TEXTURE_2D,q,gl.LINEAR));[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(q=>gl.texParameteri(gl.TEXTURE_2D,q,gl.CLAMP_TO_EDGE));
+      this.ageMap=new Float32Array(4096);
       this.ok=true;}catch(e){console.warn('Pattern unavailable:',e);this.ok=false;}
     return this.ok;},
   prog(vs,fs){const gl=this.gl,sh=(t,src)=>{const o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o;};
     const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);
     if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
     const u={},n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name]=gl.getUniformLocation(p,a.name);}return{p,u};},
-  reset(layout){const gl=this.gl,N=Math.max(256,Math.min(768,Math.round(512*12/st.R/16)*16));
+  // Scale: Fine shrinks marks with a finer grid. Broad keeps the grid fine and slows the reaction by m instead
+  // (marks grow by sqrt(m) in cells), running m passes per step so every step-counted timing stays the same.
+  reset(layout){const gl=this.gl,m=st.R>12?Math.max(1,Math.round((st.R/12)**2)):1,N=Math.max(256,Math.min(768,Math.round(512*12*Math.sqrt(m)/st.R/16)*16));this.m=m;
     if(N!==this.N){(this.tex||[]).forEach(t=>gl.deleteTexture(t));(this.fb||[]).forEach(f=>gl.deleteFramebuffer(f));this.tex=[];this.fb=[];
       for(let i=0;i<2;i++){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,N,N,0,gl.RGBA,gl.FLOAT,null);
         gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
@@ -361,43 +516,54 @@ void main(){vec2 q=floor(gl_FragCoord.xy);float x=floor(q.x*(N-1.)/(n-1.)+1e-3),
         const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);this.tex.push(t);this.fb.push(f);}
       this.N=N;this.c.width=this.c.height=N;this.buf=new Float32Array(N*N*4);}
     const d=new Float32Array(N*N*4);for(let i=0;i<N*N;i++){d[i*4]=1;d[i*4+3]=1;}
-    for(const t of this.tex){gl.bindTexture(gl.TEXTURE_2D,t);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,N,N,gl.RGBA,gl.FLOAT,d);}
-    this.cur=0;this.iters=0;this.wake();this.boost=0;this.mz=[];this.mt=0;this.fk={f:.025,k:.06,n:'spots'};
-    this.hmOn=0;
-    this.layout=layout;this.rescued=false;this.stage=0;this.bridged=false;this.grown=0;this.ring=null;this.replant=false;
-    this.fk=layout;const H=new Float32Array(N*N);for(let j=0;j<N;j++){const y=1000*(1-(j+.5)/N);for(let i=0;i<N;i++){const x=(i+.5)/N*1000;if(layout.hit(x,y)){if(Math.random()<.45)d[(j*N+i)*4+1]=1;H[j*N+i]=1;}}}
-    this.setHome(H,N,Math.round(N*layout.reach/1000));this.hmOn=1;
+    this.cur=0;this.iters=0;this.wake();this.boostUntil=0;this.stirT=0;this.mz=[];this.mt=0;this.hmOn=0;
+    this.layout=layout;this.coat=layout.coat||null;this.fadeStyle=layout.fade||0;this.stirAt=0;this.grownOnce=false;this.ageMap&&this.ageMap.fill(0);this.outlineOn=st.form==='closed'&&!!layout.outline;this.plate=this.makePlate(N);this.rescued=false;this.stage=0;this.bridged=false;this.grown=0;this.ring=null;this.replant=false;
+    this.fk=layout;const H=new Float32Array(N*N),open=st.form!=='closed'&&layout.wobble;
+    // the shape as planted: wobbled on Open designs (rescue plants on the same shape)
+    this.hitFn=open?(x,y)=>{const w=layout.wobble(x,y);return layout.hit(x+w[0],y+w[1]);}:layout.hit;for(let j=0;j<N;j++){const y=1000*(1-(j+.5)/N);for(let i=0;i<N;i++){const x=(i+.5)/N*1000;if(this.hitFn(x,y)){if(Math.random()<.45)d[(j*N+i)*4+1]=1;H[j*N+i]=1;}}}
+    this.setHome(H,N,Math.round(N*layout.reach/1000),open?layout.spread:null);this.hmOn=1;
     // Closed form: open the home out to most of the plate from the start, so the pattern spreads there in one go
     // instead of pausing small at each step. The settle-time extend() stays as a fallback.
-    if(st.form==='closed')for(let k=0;k<8&&this.homeCov()<.85;k++){for(let q=0;q<N*N;q++)H[q]=this.hm[q]>128?1:0;this.setHome(H,N,Math.round(N*60/1000));}
+    if(st.form==='closed'){const uneven=layout.outline?layout.spread:null;for(let k=0;k<8&&this.homeCov()<layout.fill;k++){for(let q=0;q<N*N;q++)H[q]=this.hm[q]>128?1:0;this.setHome(H,N,Math.round(N*60/1000),uneven);}}
     for(const t of this.tex){gl.bindTexture(gl.TEXTURE_2D,t);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,N,N,gl.RGBA,gl.FLOAT,d);}},
   // begin() sets the step's uniforms once for a batch of steps; step1() runs one step.
   // Stripes (W.b) blend toward the stripe regime; Fades (W.w) lower feed and raise kill so marks thin away.
   begin(){const gl=this.gl,S=this.step,w=this.W,N=this.N;gl.useProgram(S.p);
-    const f=(this.fk.f+(.029-this.fk.f)*w.b)*(1-.45*w.w),k=this.fk.k+(.057-this.fk.k)*w.b+.006*w.w;
-    gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,this.hmTex);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(S.u.hm,2);gl.uniform1i(S.u.s,0);
+    const fs=this.fadeStyle||0,dz=fs?0:w.w,f=(this.fk.f+(.029-this.fk.f)*w.b)*(1-.45*dz),k=this.fk.k+(.057-this.fk.k)*w.b+.006*dz,
+      fp=st.preset==='w'&&fs?Math.min(1,(this.iters-(this.fadeAt||0))/(this.fadeSteps||2800)):0;gl.uniform1f(S.u.fs,fs);gl.uniform1f(S.u.fp,fp);this.bleach=fs===3&&fp>0?Math.min(1,fp/.4):0;
+      const FA=this.fadeA||[0,1,1e9];gl.uniform4f(S.u.fa,FA[0],FA[1],FA[2],0);gl.uniform4fv(S.u['bl[0]'],this.blight||new Float32Array(24));
+      // survivors keep the texture's own feed and kill from the start of a fade until the next growth sprouts from them
+      gl.uniform4fv(S.u['sv[0]'],this.dormant||new Float32Array(40));gl.uniform2f(S.u.b0,this.dormant?this.fk.f:0,this.fk.k);
+    gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,this.hmTex);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,this.ageTex);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(S.u.hm,2);gl.uniform1i(S.u.am,3);gl.uniform1i(S.u.s,0);
     gl.uniform1f(S.u.hmOn,this.hmOn);gl.uniform2f(S.u.px,1/N,1/N);gl.uniform1f(S.u.f,f);gl.uniform1f(S.u.k,k);gl.uniform1f(S.u.bm,0);
-    gl.uniform1f(S.u.an,w.b*(st.sDir>0?1:0));gl.uniform1f(S.u.dm,st.sDir);gl.uniform1f(S.u.da,this.da||0);gl.uniform1f(S.u.lv,this.lv*st.live);gl.uniform1f(S.u.lt,this.lt);gl.viewport(0,0,N,N);},
-  step1(){const gl=this.gl;gl.bindTexture(gl.TEXTURE_2D,this.tex[this.cur]);gl.uniform1f(this.step.u.now,++this.iters);
-    gl.bindFramebuffer(gl.FRAMEBUFFER,this.fb[1-this.cur]);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);this.cur=1-this.cur;},
+    gl.uniform1f(S.u.an,w.b*(st.sDir>0?1:0));gl.uniform1f(S.u.dm,st.sDir);gl.uniform1f(S.u.da,this.da||0);gl.uniform1f(S.u.lv,this.lv*st.live);gl.uniform1f(S.u.lt,this.lt);gl.uniform1f(S.u.rs,1/(this.m||1));
+    const IRR=IRR_TEX[this.fk.n],irr=IRR&&!this.ring?st.irr*IRR[0]*(1-w.b):0,P=(this.layout&&this.layout.ip)||[0,0,0,0];gl.uniform1f(S.u.ir,irr);const cs=Math.min(1,st.irr/.6),c0=this.fk.n==='spots'&&!this.ring&&this.coat&&cs>0?this.coat.p:null,
+      CX=c0?[c0[0]*cs,c0[1]*cs,1-(1-c0[2])*cs,this.layout.coatShare]:[0,0,1,0],CP=(this.layout&&this.layout.cp)||[0,0,0,0];gl.uniform4f(S.u.cx,CX[0],CX[1],CX[2],CX[3]*(1-w.b));gl.uniform4f(S.u.cp,CP[0],CP[1],CP[2],CP[3]);gl.uniform1f(S.u.ik,IRR?IRR[1]:0);gl.uniform4f(S.u.ip,P[0],P[1],P[2],P[3]);gl.viewport(0,0,N,N);},
+  step1(){const gl=this.gl;gl.uniform1f(this.step.u.now,++this.iters);
+    for(let p=0;p<(this.m||1);p++){gl.bindTexture(gl.TEXTURE_2D,this.tex[this.cur]);gl.bindFramebuffer(gl.FRAMEBUFFER,this.fb[1-this.cur]);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);this.cur=1-this.cur;}},
   // Home: a soft halo around the starting marks. Outside it the pattern is starved, so it stays in the seed's shape.
-  setHome(H,N,rad){const T=new Float32Array(N*N),r=Math.max(2,rad),b=Math.max(2,rad>>2);
+  setHome(H,N,rad,vary){const T=new Float32Array(N*N),r=Math.max(2,rad),b=Math.max(2,rad>>2);
     // grow the marks by rad in every direction (a chamfer distance, so halos come out round), then soften the edge with a short blur
     const D=new Float32Array(N*N);for(let q=0;q<N*N;q++)D[q]=H[q]>0?0:1e9;
     for(let j=0;j<N;j++)for(let i=0;i<N;i++){const q=j*N+i;let v=D[q];if(i>0)v=Math.min(v,D[q-1]+1);if(j>0){v=Math.min(v,D[q-N]+1);if(i>0)v=Math.min(v,D[q-N-1]+1.4142);if(i<N-1)v=Math.min(v,D[q-N+1]+1.4142);}D[q]=v;}
     for(let j=N-1;j>=0;j--)for(let i=N-1;i>=0;i--){const q=j*N+i;let v=D[q];if(i<N-1)v=Math.min(v,D[q+1]+1);if(j<N-1){v=Math.min(v,D[q+N]+1);if(i<N-1)v=Math.min(v,D[q+N+1]+1.4142);if(i>0)v=Math.min(v,D[q+N-1]+1.4142);}D[q]=v;}
-    for(let q=0;q<N*N;q++)H[q]=D[q]<=r?1:0;
+    // vary (Open designs): the reach scales by place, so the spread is uneven around the shape
+    for(let q=0;q<N*N;q++)H[q]=D[q]<=(vary?r*vary((q%N+.5)/N*1000,1000*(1-((q/N|0)+.5)/N)):r)?1:0;
     for(let j=0;j<N;j++){let acc=0;for(let i=-b;i<N;i++){if(i+b<N)acc+=H[j*N+i+b];if(i-b-1>=0)acc-=H[j*N+i-b-1];if(i>=0)T[j*N+i]=acc/(2*b+1);}}
     for(let i=0;i<N;i++){let acc=0;for(let j=-b;j<N;j++){if(j+b<N)acc+=T[(j+b)*N+i];if(j-b-1>=0)acc-=T[(j-b-1)*N+i];if(j>=0)H[j*N+i]=acc/(2*b+1);}}
-    const u=new Uint8Array(N*N);for(let q=0;q<N*N;q++)u[q]=Math.round(255*H[q]*this.plateAt(q,N));this.hm=u;this.upHome();},
-  plateAt(q,N){const i=q%N,j=(q-i)/N,d=Math.hypot((i+.5)/N-.5,(j+.5)/N-.5)*1000;return d<435?1:d>468?0:1-(d-435)/33;},
+    const u=new Uint8Array(N*N);for(let q=0;q<N*N;q++)u[q]=Math.round(255*H[q]*this.plate[q]);this.hm=u;this.upHome();},
+  // the plate: a round disc with a soft rim, cut to the seed's outline on Closed designs. Built once per design.
+  makePlate(N){const P=new Float32Array(N*N);for(let q=0;q<N*N;q++){const i=q%N,j=(q-i)/N,d=Math.hypot((i+.5)/N-.5,(j+.5)/N-.5)*1000;let p=d<435?1:d>468?0:1-(d-435)/33;
+      if(this.outlineOn&&p){const o=this.layout.outline((i+.5)/N*1000,1000*(1-(j+.5)/N));p=Math.min(p,o>=0?1:o<-33?0:1+o/33);}P[q]=p;}return P;},
   upHome(){const gl=this.gl,N=this.N;gl.bindTexture(gl.TEXTURE_2D,this.hmTex);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,N,N,0,gl.RED,gl.UNSIGNED_BYTE,this.hm);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);},
+  // clearField: every cell back to A = 1, B = 0, birth time t, done on the GPU (no buffer upload)
+  clearField(t){const gl=this.gl;for(const f of this.fb){gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.clearBufferfv(gl.COLOR,0,[1,0,t,1]);}},
   // seed: one step that also sets B to 1 inside a disc at (x, y), radius r (art units, 0-1000)
   seed(x,y,r){this.begin();const S=this.step,gl=this.gl;gl.uniform1f(S.u.bm,1);gl.uniform3f(S.u.br,x/1000,1-y/1000,r/1000);this.step1();},
   // homeCov: the share of the round plate that the home covers
-  homeCov(){const N=this.N,h=this.hm;let inP=0,on=0;for(let q=0;q<N*N;q+=3){if(this.plateAt(q,N)>.99){inP++;if(h[q]>128)on++;}}return on/Math.max(1,inP);},
+  homeCov(){const N=this.N,h=this.hm;let inP=0,on=0;for(let q=0;q<N*N;q+=3){if(this.plate[q]>.99){inP++;if(h[q]>128)on++;}}return on/Math.max(1,inP);},
   // Islands: separate parts of the home (hm > half), each as a list of grid cells.
   islands(){const N=this.N,h=this.hm,lab=new Int32Array(N*N),out=[];
     for(let q=0;q<N*N;q++){if(h[q]<=128||lab[q])continue;const id=out.length+1,cells=[],stk=[q];lab[q]=id;
@@ -431,21 +597,44 @@ void main(){vec2 q=floor(gl_FragCoord.xy);float x=floor(q.x*(N-1.)/(n-1.)+1e-3),
   // Closed form: grow the home outward in round steps until the pattern fills most of the plate.
   // Open form uses smaller steps (32) to bring small designs up to MIN_COV of the plate before bridging.
   extend(by=110){const N=this.N,H=new Float32Array(N*N);for(let q=0;q<N*N;q++)H[q]=this.hm[q]>128?1:0;
-    this.setHome(H,N,Math.round(N*by/1000));this.stage++;this.wake();},
+    // Open designs widen unevenly here too (the same side swells as at the start)
+    this.setHome(H,N,Math.round(N*by/1000),(st.form!=='closed'||this.outlineOn)&&this.layout.spread?this.layout.spread:null);this.stage++;this.wake();},
+  // fadeStart: a fade begins. Its length in steps follows the style's time at the current speed (about 960 steps a
+  // second at 100%). From a 128 x 128 sample of the marks it sets: the birth-time range for Age out (3rd to 97th
+  // percentile), Blight's decay spots (4 to 6 marks, opening one after another, each able to reach across the
+  // design), and the survivors for Dormancy (10 marks spread apart).
+  fadeStart(){if(!this.N)return;const n=128,rnd=Math.random;this.grid(n);const b=this.small[n].buf,pts=[],ages=[];
+    this.fadeAt=this.iters;this.fadeSteps=Math.max(600,(FADE_T[this.fadeStyle||0]-600)*.96*st.g);
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){const q=(y*n+x)*4;if(b[q+1]>.2){pts.push([x/(n-1),1-y/(n-1)]);if(b[q+2]>0)ages.push(b[q+2]);}}
+    ages.sort((p,q)=>p-q);const at=f=>ages.length?ages[Math.min(ages.length-1,Math.floor(f*ages.length))]:0,a0=at(.03),a1=Math.max(a0+1,at(.97));
+    this.fadeA=[a0,a1,this.iters+1];
+    // Age out: rank the areas by when they first filled in, so equal shares die in each moment; areas never noted
+    // count as the youngest; a light blur smooths the order
+    const M=this.ageMap,m=64,ix=[];for(let i=0;i<m*m;i++)if(M[i]>0)ix.push(i);ix.sort((p,q)=>M[p]-M[q]);
+    const A=new Float32Array(m*m).fill(1);ix.forEach((i,r)=>A[i]=ix.length>1?r/(ix.length-1):0);
+    const Bl=new Float32Array(m*m);for(let y=0;y<m;y++)for(let x=0;x<m;x++){let t=0,c=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const X=x+i,Y=y+j;if(X<0||Y<0||X>=m||Y>=m)continue;t+=A[Y*m+X];c++;}Bl[y*m+x]=t/c;}
+    // the 64 x 64 sample runs top to bottom; the texture runs bottom to top
+    const U=new Float32Array(m*m);for(let y=0;y<m;y++)U.set(Bl.subarray(y*m,y*m+m),(m-1-y)*m);
+    const gl=this.gl;gl.bindTexture(gl.TEXTURE_2D,this.ageTex);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,m,m,gl.RED,gl.FLOAT,U);
+    let cx=0,cy=0;pts.forEach(p=>{cx+=p[0];cy+=p[1];});cx/=pts.length||1;cy/=pts.length||1;let R=.05;pts.forEach(p=>{R=Math.max(R,Math.hypot(p[0]-cx,p[1]-cy));});
+    const pick=(k,gap)=>{const o=[];for(let t=0;t<k*40&&o.length<k&&pts.length;t++){const p=pts[Math.floor(rnd()*pts.length)];if(o.every(q=>Math.hypot(q[0]-p[0],q[1]-p[1])>gap))o.push(p);}return o;};
+    const bs=pick(4+Math.floor(rnd()*3),R*.5),B=new Float32Array(24);bs.forEach((p,i)=>B.set([p[0],p[1],i?Math.min(.45,i*.09+rnd()*.04):0,R*1.4],i*4));this.blight=B;
+    const sv=pick(10,R*.35),S=new Float32Array(40);sv.forEach((p,i)=>S.set([p[0],p[1],.018,0],i*4));this.dormant=sv.length?S:null;},
+  // ageNote: while a design grows, note when each area first fills in (for Age out)
+  ageNote(){const g=this.grid(64),M=this.ageMap;for(let i=0;i<4096;i++)if(g[i]>.2&&!M[i])M[i]=this.iters;},
   wake(){this.full=false;this.calm=0;this.prev=null;this.since=this.iters||0;this.minRun=3000;},
   // Stir: grown marks are stable, so a new texture, stripe direction or Grow/Stripes switch would only creep in.
   // Instead the field is cleared and small discs are planted across the current marks, so the
   // design regrows in place in the new style within a couple of seconds. It runs three times faster for about
-  // four seconds and can't be called fully grown too early.
+  // four seconds (real time) and can't be called fully grown too early.
   stir(){if(!this.N)return;if(this.ring){this.fk=this.ringBack;this.ring=null;}const gl=this.gl,N=this.N,n=64,g=this.grid(n),cand=[],rad=10;
     for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(g[y*n+x]>.2)cand.push([x/(n-1)*1000,y/(n-1)*1000]);
     if(!cand.length){this.wake();return;}
     for(let i=cand.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cand[i],cand[j]]=[cand[j],cand[i]];}
     const want=Math.min(120,Math.ceil(cand.length*.5)),pick=[];
     for(const c of cand){if(pick.length>=want)break;if(pick.every(q=>Math.hypot(q[0]-c[0],q[1]-c[1])>rad*2.6))pick.push(c);}
-    const d=new Float32Array(N*N*4);for(let i=0;i<N*N;i++){d[i*4]=1;d[i*4+2]=this.iters;d[i*4+3]=1;}
-    for(const t of this.tex){gl.bindTexture(gl.TEXTURE_2D,t);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,N,N,gl.RGBA,gl.FLOAT,d);}
-    pick.forEach(c=>this.seed(c[0],c[1],rad));this.wake();this.boost=240;this.minRun=12000;},
+    this.clearField(this.iters);
+    pick.forEach(c=>this.seed(c[0],c[1],rad));this.stirAt=this.iters;this.stirT=this.now||0;this.wake();this.boostUntil=this.stirT+REGROW_BOOST;this.minRun=12000;},
   // Neon rings: the field is cleared and seeds are planted far apart across the design's area, at least one in
   // each separate part. They grow in the Worms regime, where each seed swells into a glowing hollow ring that traces
   // the edge of the design. Once the rings have met (the covered share of the home stops rising), the
@@ -458,11 +647,10 @@ void main(){vec2 q=floor(gl_FragCoord.xy);float x=floor(q.x*(N-1.)/(n-1.)+1e-3),
       for(let i=pts.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pts[i],pts[j]]=[pts[j],pts[i]];}
       let first=true;for(const c of pts){if(pick.length>=40&&!first)break;if(first||pick.every(q=>Math.hypot(q[0]-c[0],q[1]-c[1])>space)){pick.push(c);first=false;}}}
     if(!pick.length)return false;
-    const d=new Float32Array(N*N*4);for(let i=0;i<N*N;i++){d[i*4]=1;d[i*4+2]=this.iters;d[i*4+3]=1;}
-    for(const t of this.tex){gl.bindTexture(gl.TEXTURE_2D,t);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,N,N,gl.RGBA,gl.FLOAT,d);}
+    this.clearField(this.iters);
     pick.forEach(c=>this.seed(c[0],c[1],12));
     this.ringBack=Object.assign({},this.fk);this.fk=Object.assign({},this.fk,{f:.03,k:.06});
-    this.ring={start:this.iters,fill:0};this.rescued=true;this.wake();return true;},
+    this.ring={start:this.iters,t:this.now||0,fill:0};this.rescued=true;this.wake();return true;},
   // Plant a seed in any separate part of the design that has no marks left, so no part is lost.
   fillEmpty(){if(!this.hmOn)return;const N=this.N,B=this.readFull();
     for(const cells of this.islands()){let any=false;for(let k=0;k<cells.length&&!any;k+=3)if(B[cells[k]*4+1]>.2)any=true;
@@ -470,19 +658,29 @@ void main(){vec2 q=floor(gl_FragCoord.xy);float x=floor(q.x*(N-1.)/(n-1.)+1e-3),
   homeFill(){const g=this.grid(64),N=this.N;let h=0,on=0;
     for(let y=0;y<64;y++){const r=N-1-Math.floor(y*(N-1)/63);for(let x=0;x<64;x++){if(!this.hmOn||this.hm[r*N+Math.floor(x*(N-1)/63)]>128){h++;if(g[y*64+x]>.2)on++;}}}return on/Math.max(1,h);},
   ringCheck(){const R=this.ring,age=this.iters-R.start,f=this.homeFill();
-    if(age>=2500&&f-R.fill<.01||age>8000){const back=this.ringBack,worms=back.f===.03&&back.k===.06;this.ring=null;this.fk=back;if(worms)this.wake();else this.stir();this.fillEmpty();}
+    if(age>=2500&&f-R.fill<.01||age>8000||this.now-R.t>RING_MAX){const back=this.ringBack,worms=back.f===.03&&back.k===.06;this.ring=null;this.fk=back;
+      // Worms carry on from the rings (same regime) instead of regrowing, but get the same regrow timing
+      if(worms){this.stirAt=this.iters;this.stirT=this.now||0;this.wake();this.boostUntil=this.stirT+REGROW_BOOST;this.minRun=12000;}else this.stir();this.fillEmpty();}
     else R.fill=f;},
   // settleCheck: fully grown once the marks stop changing (or after 40,000 steps). Before that, an Open design
   // that is still small grows its home (up to four times) and separate parts are joined by bridges;
   // a Closed design grows its home until it covers 85% of the plate.
   settleCheck(){if(this.ring)return;const g=this.grid(64),had=this.prev;let d=0,on=0;for(let i=0;i<g.length;i++){if(g[i]>.2)on++;if(had)d+=Math.abs(g[i]-had[i]);}
-    const was=this.on||0;this.prev=g;this.on=on;if(!had||this.iters-this.since<(this.minRun||3000))return;const per=d/g.length;this.lastDelta=per;
+    const was=this.on||0;this.prev=g;this.on=on;// regrow: a regrow in place after the design has fully grown once (the first growth settles on its own)
+    const regrow=this.grownOnce&&this.stirAt&&this.since===this.stirAt,late=regrow&&this.now-this.stirT>REGROW_DONE;if(!had||this.iters-this.since<(this.minRun||3000)&&!late)return;const per=d/g.length;this.lastDelta=per;
     // calm = the covered area has stopped growing and the marks only shimmer
-    this.calm=per<.012&&Math.abs(on-was)<=Math.max(8,on*.03)?this.calm+1:0;if(this.calm>=3||this.iters-this.since>40000){if(this.hmOn&&st.preset!=='w'&&this.stage<6){if(st.form==='closed'){if(this.homeCov()<.85){this.extend();return;}}else{if(!this.bridged&&this.grown<4&&this.homeCov()<MIN_COV){this.extend(32);this.grown++;return;}const isl=this.islands();if(isl.length>1){this.bridge(isl);this.bridged=true;return;}}}this.full=true;}},
+    const steady=Math.abs(on-was)<=Math.max(8,on*.03);this.calm=per<.012&&steady?this.calm+1:0;
+    // a regrow in place (a new stage of the cycle, texture, coat or direction) looks finished within about 4 s, while
+    // stripes keep making small shifts for 15 s or more: 11,000 steps or REGROW_DONE ms (real time, so slow frames
+    // can't stretch it) after the regrow counts as settled, once the covered area has stopped growing
+    if(this.calm>=3||this.iters-this.since>40000||(late||regrow&&this.iters-this.stirAt>11000)&&steady){if(this.hmOn&&st.preset!=='w'&&this.stage<6){if(st.form==='closed'){if(this.homeCov()<this.layout.fill-.02){this.extend();return;}}else{if(!this.bridged&&this.grown<4&&this.homeCov()<(this.layout.minCov||MIN_COV)){this.extend(32);this.grown++;return;}const isl=this.islands();if(isl.length>1&&!this.layout.apart){this.bridge(isl);this.bridged=true;return;}}}this.full=true;this.grownOnce=true;}},
   // rescue: some starting shapes burn out at once; if so, replant the shape as a chain of seeds
-  rescue(){const L=this.layout,pts=[];for(let y=4;y<1000;y+=8)for(let x=4;x<1000;x+=8)if(L.hit(x,y)&&pts.every(q=>Math.hypot(q[0]-x,q[1]-y)>40))pts.push([x,y]);
+  rescue(){const pts=[];for(let y=4;y<1000;y+=8)for(let x=4;x<1000;x+=8)if(this.hitFn(x,y)&&pts.every(q=>Math.hypot(q[0]-x,q[1]-y)>40))pts.push([x,y]);
     pts.forEach(q=>this.seed(q[0],q[1],14));this.rescued=true;},
-  run(n){for(const k of ['g','b','w'])this.W[k]+=((st.preset===k?1:0)-this.W[k])*.03;
+  // Stage weights ease toward the stage shown. Fades eases in slowly, so the marks thin out over about 3 s instead of 1.
+  run(n){for(const k of ['g','b','w'])this.W[k]+=((st.preset===k?1:0)-this.W[k])*(k==='w'&&st.preset==='w'?FADE_EASE:.03);
+    // Dormancy: the next growth sprouts from the survivors (no neon rings), with the regrow timing
+    if(this.replant&&this.dormant&&this.W.w<.3){this.replant=false;this.dormant=null;this.stirAt=this.iters;this.stirT=this.now||0;this.wake();this.boostUntil=this.stirT+REGROW_BOOST;this.minRun=6000;}
     if(this.replant&&this.W.w<.25&&st.neon){this.replant=false;this.rings();}
     if(this.replant&&this.W.w<.02){this.replant=false;const g=this.grid(64);let m=0;for(const x of g)if(x>m)m=x;
       if(m<.25)this.rescue();}
@@ -493,7 +691,7 @@ void main(){vec2 q=floor(gl_FragCoord.xy);float x=floor(q.x*(N-1.)/(n-1.)+1e-3),
     if(this.ring&&(this.iters&511)<n)this.ringCheck();},
   render(ink,o){o=o||{};const gl=this.gl,D=this.disp;gl.useProgram(D.p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.tex[this.cur]);gl.uniform1i(D.u.s,0);
     const c=hex(ink),c2=hex(o.ink2||ink);gl.uniform3f(D.u.ink,c[0]/255,c[1]/255,c[2]/255);gl.uniform3f(D.u.ink2,c2[0]/255,c2[1]/255,c2[2]/255);
-    gl.uniform1f(D.u.aged,o.ink2?1:0);gl.uniform1f(D.u.now,this.iters);gl.uniform1f(D.u.glw,o.glow||0);gl.uniform1f(D.u.dark,o.dark?1:0);gl.uniform1f(D.u.shT,shim.t);gl.uniform1f(D.u.op,o.op==null?1:o.op);gl.uniform1f(D.u.dim,o.dim||0);gl.uniform1f(D.u.tube,o.tube?1:0);{const Z=this.mz||[],a=new Float32Array(16);Z.slice(0,4).forEach((z,i)=>a.set([z.x,z.y,z.r,z.s],i*4));gl.uniform4fv(D.u['mz[0]'],a);const d=MERGE[this.fk.n]||[0,0,0];gl.uniform3f(D.u.md,d[0],d[1],d[2]);gl.uniform2f(D.u.dpx,1/this.N,1/this.N);}gl.uniform1f(D.u.shA,shim.a);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,this.N,this.N);
+    gl.uniform1f(D.u.aged,o.ink2?1:0);gl.uniform1f(D.u.now,this.iters);gl.uniform1f(D.u.glw,o.glow||0);gl.uniform1f(D.u.dark,o.dark?1:0);gl.uniform1f(D.u.shT,shim.t);gl.uniform1f(D.u.op,o.op==null?1:o.op);gl.uniform1f(D.u.dim,o.dim||0);gl.uniform1f(D.u.tube,o.tube?1:0);{const Z=this.mz||[],a=new Float32Array(16);Z.slice(0,4).forEach((z,i)=>a.set([z.x,z.y,z.r,z.s],i*4));gl.uniform4fv(D.u['mz[0]'],a);const d=MERGE[this.fk.n]||[0,0,0];gl.uniform3f(D.u.md,d[0]*Math.sqrt(this.m||1),d[1],d[2]);gl.uniform2f(D.u.dpx,1/this.N,1/this.N);gl.uniform1f(D.u.bc,this.bleach||0);}gl.uniform1f(D.u.shA,shim.a);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,this.N,this.N);
     gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);},
   // blobs: age the merge zones and start a new one over a mark now and then (Spots and Net, fully grown, texture step)
   blobs(n){const on=st.blobs>0&&this.full&&st.preset==='g'&&!this.ring&&MERGE[this.fk.n];this.mz=(this.mz||[]).filter(z=>(z.age+=n)<z.life);
@@ -587,7 +785,14 @@ function draw(c,S){const k=S/1000,p=PAL[st.pal];
 // drawForm: the marks and growth rings. reuse: the marks were just rendered for this frame, so draw that image again.
 function drawForm(c,S,k,p,reuse){
   if(RD.ok&&RD.N){const ag=ageInks(p);if(!reuse)RD.render(ag[0],{ink2:st.ageCol?ag[1]:null,glow:.9*st.glow*stripeTone()**2,dark:isDark(p),tube:st.tube,op:1-.3*(1-stripeTone()),dim:.7*(1-stripeTone())});c.imageSmoothingEnabled=true;c.drawImage(RD.c,0,0,S,S);}
-  if(st.rings)layers.forEach((L,i)=>{c.strokeStyle=ringColor(p,i,layers.length);c.globalAlpha=RING_OP;c.lineWidth=Math.max(.75,st.lw*k*.35);c.beginPath();L.forEach(f=>path(c,f,k));c.stroke();c.globalAlpha=1;});}
+  if(st.rings&&layers.length)drawLayers(c,S,p);}
+// Growth rings are drawn once into an image and reused: stroking every ring each frame cost up to 300 ms a frame.
+// The image is rebuilt only when a ring is added or the size, palette or line width changes.
+const lc={cv:document.createElement('canvas'),key:''};lc.cx=lc.cv.getContext('2d');let layersVer=0;
+function drawLayers(c,S,p){const W=cv.width||S,key=[W,layersVer,st.pal,st.lw].join('|');
+  if(lc.key!==key){lc.key=key;lc.cv.width=lc.cv.height=W;const g=lc.cx,k=W/1000;g.clearRect(0,0,W,W);g.lineJoin='round';g.lineCap='round';g.lineWidth=Math.max(.75,st.lw*k*.35);
+    layers.forEach((L,i)=>{g.strokeStyle=ringColor(p,i,layers.length);g.beginPath();L.forEach(f=>path(g,f,k));g.stroke();});}
+  c.save();c.globalAlpha=RING_OP;c.drawImage(lc.cv,0,0,S,S);c.restore();}
 // The canvas is measured only when its size changes, not every frame.
 let cvPx=0;const measure=()=>{cvPx=Math.round(cv.getBoundingClientRect().width*Math.min(2,devicePixelRatio||1));};
 new ResizeObserver(measure).observe(cv);addEventListener('resize',measure);
@@ -599,14 +804,26 @@ function simTick(tn,n){if(!(RD.ok&&RD.N))return;
   const timeUp=S.dur<31&&shim.since&&tn-shim.since>S.dur*1000;
   shim.a+=((st.shimmer&&RD.full&&st.preset!=='w'&&!timeUp?want:0)-shim.a)*.03;
   // Cycle: once a stage has settled, hold it a moment, then move on: texture, Stripes, Fades, and around again
-  if(st.cycle&&st.preset==='w'){if(!cyc.fade)cyc.fade=tn;else if(tn-cyc.fade>FADE_MS){cyc.at=cyc.fade=0;setPreset('g');}}else cyc.fade=0;
+  if(st.cycle&&st.preset==='w'){if(!cyc.fade)cyc.fade=tn;else if(tn-cyc.fade>FADE_T[RD.fadeStyle||0]){cyc.at=cyc.fade=0;cycleTo('g');}}else cyc.fade=0;
   if(st.neon&&!st.cycle&&RD.full&&st.preset!=='w'){if(!cyc.neon)cyc.neon=tn;else if(tn-cyc.neon>NEON_EVERY){cyc.neon=0;RD.rings();}}else cyc.neon=0;
-  if(st.cycle&&RD.full){if(!cyc.at)cyc.at=tn;else if(tn-cyc.at>(st.preset==='w'?FADE_HOLD:CYCLE_HOLD)){cyc.at=cyc.fade=0;const nx=NEXT[st.preset];
-    // each loop after the first moves Stripes on to the next direction: Maze, Bands, Sunburst, Rings, Swirl
-    if(nx==='b'&&cyc.loops++>0)setSDir((st.sDir+1)%SDIRS.length);setPreset(nx);}}else cyc.at=0;
-  if(!RD.full||RD.lv>.01||st.live>0&&st.preset==='g'){if(RD.boost>0){RD.boost--;n*=3;}RD.run(n);if(!RD.full&&(RD.iters&1023)<n)RD.settleCheck();
-    const growing=st.preset!=='w'&&st.g>0&&!RD.full;
-    if(growing&&tn-lastSnapT>=st.ringSec*1000&&layers.length<40){lastSnapT=tn;if(RD.iters>200)layers.push(contours(RD.grid(128),128,.22));}}}
+  if(st.cycle&&RD.full){if(!cyc.at)cyc.at=tn;else if(tn-cyc.at>(st.preset==='w'?FADE_HOLD:CYCLE_HOLD)){cyc.at=cyc.fade=0;cycleTo(NEXT[st.preset]);}}else cyc.at=0;
+  RD.now=tn;
+  if(!RD.full||RD.lv>.01||st.live>0&&st.preset==='g'){
+    // the regrow burst runs three times faster for REGROW_BOOST ms, or twice as fast while frames are slow (Fine, slower machines)
+    if(tn<RD.boostUntil)n*=dt>.024?2:3;
+    // Spots spread by dividing, which is slow, and neon rings take a while to meet: both run at twice the pace
+    // (not during Fades, so every fade style takes the same time on every texture)
+    else if(!RD.full&&st.preset!=='w'&&(RD.ring||RD.fk.n==='spots'))n*=2;RD.run(n);if(!RD.full&&(RD.iters&1023)<n)RD.settleCheck();
+    if(!RD.full&&st.preset==='g'&&(RD.ageN=(RD.ageN||0)+1)%40===0)RD.ageNote();
+    // growth rings trace the first growth only (not the regrows of the cycle, which only added clutter)
+    const growing=st.preset!=='w'&&st.g>0&&!RD.full&&!RD.grownOnce;
+    if(growing&&tn-lastSnapT>=st.ringSec*1000&&layers.length<40){lastSnapT=tn;if(RD.iters>200){layers.push(contours(RD.grid(128),128,.22));layersVer++;}}}}
+// cycleTo: the cycle's next stage. Each loop after the first moves Stripes on to the next direction (Maze, Bands,
+// Sunburst, Rings, Swirl), each return from Fades moves Spots on to the next state (Even, Leopard, Cheetah, Jaguar),
+// and each Fades after the first moves on to the next style (Dissolve, Age out, Blight, Bleach).
+function cycleTo(nx){if(nx==='b'&&cyc.loops++>0)setSDir((st.sDir+1)%SDIRS.length);
+  if(nx==='g'&&st.preset==='w'&&RD.fk.n==='spots')setCoat(nextCoat());
+  if(nx==='w'&&cyc.loops>1)setFade((RD.fadeStyle+1)%FADES.length);setPreset(nx);}
 let lastStat='';
 function frame(){sizeCanvas();
   if(!rec.on){if(st.playing)simTick(performance.now(),Math.round(16*st.g));else cyc.at=cyc.fade=0;}
@@ -618,9 +835,9 @@ function frame(){sizeCanvas();
 
 /* growth control */
 // Every new design starts playing, even if the last one was paused (the video render restores its own state).
-function newGrowth(){if(!rec.on)setPlay(true);trailClear();layers=[];lastSnapT=performance.now();
+function newGrowth(){if(!rec.on)setPlay(true);trailClear();layers=[];layersVer++;lastSnapT=performance.now();
   if(st.preset==='w'||st.cycle&&st.preset!=='g')setPreset('g');cyc.at=cyc.fade=0;cyc.loops=0;
-  const L=patternLayout(st.seed);RD.reset(L);RD.da=L.da;setSDir(L.dir);setTex(L.n,true);
+  const L=patternLayout(st.seed);RD.reset(L);RD.da=L.da;setSDir(L.dir);setTex(L.n,true);setCoat(RD.coat);setFade(RD.fadeStyle);
   if(st.neon)RD.rings();
   st.patInfo=L.info;showSeedInfo();$('oLayout').textContent=L.name;presetLabels();
   updateSaved();}
@@ -640,11 +857,11 @@ function updateSaved(){const on=!!savedNow();$('gSave').setAttribute('aria-press
 function toggleSave(){const i=saved.findIndex(l=>l.seed===st.seed);
   if(i>=0){saved.splice(i,1);toast('Removed from saved seeds');}
   else{const L=patternLayout(st.seed),tex=(RD.fk&&RD.fk.n)||L.n;
-    saved.unshift({seed:st.seed,useTex:tex,useDir:st.sDir,useForm:st.form,name:L.name.split(' · ')[0]+' · '+tex+(st.form==='closed'?' · closed':'')});
+    saved.unshift({seed:st.seed,useTex:tex,useDir:st.sDir,useCoat:COAT_ALL.indexOf(RD.coat),useFade:RD.fadeStyle,useForm:st.form,name:L.name.split(' · ')[0]+' · '+tex+(st.form==='closed'?' · closed':'')});
     if(saved.length>48)saved.pop();toast('Seed '+st.seed+' saved');}
   storeSaved();updateSaved();}
 function loadSaved(l){st.seed=l.seed;$('gSeed').value=l.seed;if(l.useForm)setForm(l.useForm,true);newGrowth();
-  if(l.useTex)setTex(l.useTex);if(l.useDir!=null)setSDir(l.useDir);}
+  if(l.useTex)setTex(l.useTex);if(l.useDir!=null)setSDir(l.useDir);if(l.useCoat!=null&&l.useCoat>=0)setCoat(COAT_ALL[l.useCoat]);if(l.useFade!=null)setFade(l.useFade);}
 function rollSeed(){st.seed=1+Math.floor(Math.random()*99999);$('gSeed').value=st.seed;}
 function init(){
   if(!RD.init()){$('stat').textContent='Morphogen needs WebGL2 with float textures, which this browser lacks';toast('This browser cannot run Morphogen (WebGL2 float textures missing)');return false;}
@@ -652,14 +869,16 @@ function init(){
 // Every visit opens on this design (the studio's showcase); New pattern (R) then picks at random
 const START={seed:31774,useTex:'worms',useDir:3,useForm:'closed'};  // Spiral · worms, Closed: fills out into a full circle
 // The first preset button names the texture it grows, the second the stripe direction in use; Fades keeps its name.
-function PNAME(){const v=NEXT[st.preset];return v==='b'?document.querySelector('[data-p=b]').textContent:v==='w'?'Fades':document.querySelector('[data-p=g]').textContent;}
-function presetLabels(){const b=document.querySelector('[data-p=g]'),n=(RD.fk&&RD.fk.n)||'spots',N=n[0].toUpperCase()+n.slice(1);b.textContent=N;b.title=N+': the texture this seed grows (1)';
+function PNAME(){const v=NEXT[st.preset];if(v==='g'&&RD.fk.n==='spots'){const c=nextCoat();return c?c.s:'Spots';}return v==='b'?document.querySelector('[data-p=b]').textContent:v==='w'?FADES[((RD.fadeStyle||0)+(cyc.loops>1?1:0))%FADES.length].n:document.querySelector('[data-p=g]').textContent;}
+function presetLabels(){const b=document.querySelector('[data-p=g]'),n=(RD.fk&&RD.fk.n)||'spots',N=n[0].toUpperCase()+n.slice(1),c=n==='spots'&&RD.coat;
+  b.textContent=c?c.s:N;b.title=c?c.s+': '+c.d+' (1)':N+': the texture this seed grows (1)';$('coatRow').hidden=n!=='spots';
+  const F=FADES[RD.fadeStyle||0],wb=document.querySelector('[data-p=w]');wb.textContent=F.n;wb.title=F.n+': '+F.d+' (3)';
   // the stripe button names the stripe direction in use: Maze, Bands, Sunburst, Rings or Swirl
   const sb=document.querySelector('[data-p=b]'),D=SDIRS[st.sDir]||'Maze';sb.textContent=D;sb.title=D+': marks join into long stripes in this direction (2)';}
 function showSeedInfo(){const el=$('seedInfo');el.hidden=!st.seedInfo;if(el.hidden)return;
-  const cur=RD.fk||{},TD={spots:'dots that split and multiply',worms:'short, wiggly stripes',ripples:'long, even ridges, like fingerprints',net:'a mesh with round holes',threads:'thin, connected lines'},changed=cur.n&&st.seedTex&&cur.n!==st.seedTex;
+  const cur=RD.fk||{},TD=TEX_DESC,changed=cur.n&&st.seedTex&&cur.n!==st.seedTex;
   const rows=(st.patInfo||[]).map(([k,v])=>k==='Stripe direction'&&SDIRS[st.sDir]!==String(v).split(' at ')[0]?[k,SDIRS[st.sDir]+' (seed chose '+v+')']
-    :k==='Spreads'?[k,st.form==='closed'?'closed: spreads in round stages until it fills the plate':'open: stays near the shape; separate parts are joined by thin, wandering bridges']:k==='Texture'&&changed?[k,cur.n+' ('+TD[cur.n]+'), seed chose '+st.seedTex]:k==='Feed / kill rates'&&changed?[k,cur.f+' / '+cur.k]:[k,v]);
+    :k==='Spreads'?[k,st.form==='closed'?'closed: grows toward a '+(RD.layout&&RD.layout.closedInfo||'round plate'):'open: stays near the shape; separate parts are joined by thin, wandering bridges']:k==='Texture'&&changed?[k,cur.n+' ('+TD[cur.n]+'), seed chose '+st.seedTex]:k==='Feed / kill rates'&&changed?[k,cur.f+' / '+cur.k]:k==='Coat'?[k,(RD.coat?RD.coat.n.toLowerCase()+' in patches':'even')+(RD.layout&&RD.coat!==(RD.layout.coat||null)?' (seed chose '+v+')':'')]:[k,v]);
   el.innerHTML='';[['Seed',st.seed],...rows].forEach(([k,v])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;el.append(dt,dd);});}
 // Texture: which Gray-Scott regime the first preset grows. The seed picks one; the picker can change it any time.
 function setTex(n,fromSeed){const T=TEX_ALL.find(t=>t.n===n)||TEMPER[0];if(fromSeed)st.seedTex=T.n;
@@ -670,9 +889,15 @@ function setTex(n,fromSeed){const T=TEX_ALL.find(t=>t.n===n)||TEMPER[0];if(fromS
 function setForm(f,quiet){st.form=f;document.querySelectorAll('#formMini button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f));
   if(quiet||!RD.ok||!RD.N)return;const tex=RD.fk.n,dir=st.sDir;newGrowth();if(RD.fk.n!==tex)setTex(tex);setSDir(dir);}
 function setSDir(d){if(st.sDir!==d&&RD.ok&&RD.N){if(st.preset==='b')RD.stir();else RD.wake();}st.sDir=d;document.querySelectorAll('#sDir button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===d));presetLabels();showSeedInfo();}
-function setPreset(v){const was=st.preset;st.preset=v;
+// Spot state: Even or a coat. A change regrows the dots in place when Spots is showing.
+function setCoat(c){if(RD.coat!==c&&RD.ok&&RD.N){RD.coat=c;if(RD.fk.n==='spots'){if(st.preset==='g')RD.stir();else RD.wake();}}
+  const i=COAT_ALL.indexOf(RD.coat);document.querySelectorAll('#coat button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c===i));presetLabels();showSeedInfo();}
+// Fade style: a change while Fades is showing starts the fade over in the new style
+function setFade(i){if(RD.ok&&RD.N){RD.fadeStyle=i;if(st.preset==='w')RD.fadeStart();}
+  document.querySelectorAll('#fadeSt button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.fs===i));presetLabels();}
+function setPreset(v){const was=st.preset;if(v==='w'&&was!=='w'&&RD.ok)RD.fadeStart();st.preset=v;
   // a pattern that wilted away completely is replanted when it is asked to grow again
-  if(v!=='w'&&was==='w')RD.replant=true;
+  if(v!=='w'&&was==='w'){RD.replant=true;RD.ageMap.fill(0);}
   if(RD.ok&&RD.N&&v!==was){if(v!=='w'&&was!=='w')RD.stir();else RD.wake();}
   document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===v));}
 function setPlay(on){st.playing=on;$('play').classList.toggle('paused',!on);$('play').setAttribute('aria-label',on?'Pause (Space)':'Play (Space)');}
@@ -696,6 +921,7 @@ document.querySelectorAll('.sec').forEach(d=>d.addEventListener('toggle',savePre
 const pct=v=>v+'%',SHIM_TEX=[['sSpots','spots'],['sWorms','worms'],['sRipples','ripples'],['sNet','net'],['sThreads','threads'],['sStripes','stripes']];
 const RANGES=[
   ['gFold','oFold',v=>v<10?'Fine':v<16?'Medium':'Broad',v=>{st.R=v;showScale();},()=>st.R],
+  ['gIrr','oIrr',v=>v?v+'%':'Round',v=>{st.irr=v/100;},()=>st.irr*100],
   ['gSpeed','oSpeed',pct,v=>{st.g=v/100;},()=>st.g*100],
   ['gLive','oLive',v=>v?v+'%':'Still',v=>{st.live=v/100;},()=>st.live*100],
   ['gBlob','oBlob',v=>v?v+'%':'Off',v=>{st.blobs=v/100;},()=>st.blobs*100],
@@ -735,6 +961,8 @@ $('gSave').onclick=toggleSave;
 $('savedClear').onclick=()=>{saved=[];storeSaved();updateSaved();toast('Saved seeds cleared');};
 document.querySelectorAll('#tex button').forEach(b=>b.onclick=()=>{setTex(b.dataset.t);if(st.preset==='b')setPreset('g');});
 document.querySelectorAll('#sDir button').forEach(b=>b.onclick=()=>{setSDir(+b.dataset.d);if(st.preset!=='b')setPreset('b');});
+document.querySelectorAll('#fadeSt button').forEach(b=>b.onclick=()=>{setFade(+b.dataset.fs);if(st.preset!=='w')setPreset('w');});
+document.querySelectorAll('#coat button').forEach(b=>b.onclick=()=>{setCoat(COAT_ALL[+b.dataset.c]);if(st.preset!=='g')setPreset('g');});
 document.querySelectorAll('#formMini button').forEach(b=>b.onclick=()=>{if(st.form!==b.dataset.f){setForm(b.dataset.f);savePrefs();}});
 
 /* tabs */
@@ -753,13 +981,13 @@ const loadMux=()=>muxP||(muxP=new Promise((res,rej)=>{const e=document.createEle
   e.onload=()=>window.Mp4Muxer?res(window.Mp4Muxer):rej(new Error('video library missing'));e.onerror=()=>{muxP=null;rej(new Error('Could not load the video library. Check your connection.'))};document.head.appendChild(e)}));
 async function pickCodec(cfg){for(const codec of['avc1.640033','avc1.64002A','avc1.640028','avc1.4D0033','avc1.42003E']){try{const r=await VideoEncoder.isConfigSupported({...cfg,codec});if(r.supported)return codec}catch(e){}}return null}
 const vMsg=m=>{$('vMsg').textContent=m};
-const STAGE=()=>st.preset==='b'?document.querySelector('[data-p=b]').textContent:st.preset==='w'?'Fades':document.querySelector('[data-p=g]').textContent;
+const STAGE=()=>st.preset==='b'?document.querySelector('[data-p=b]').textContent:st.preset==='w'?document.querySelector('[data-p=w]').textContent:document.querySelector('[data-p=g]').textContent;
 async function renderVideo(){
   if(typeof VideoEncoder==='undefined'||typeof VideoFrame==='undefined'){vMsg('This browser cannot encode video. Try a current Chrome, Edge or Safari.');return}
   if(!RD.ok||!RD.N){vMsg('Morphogen is not running in this browser.');return}
   const[W,H]=$('vSize').value.split('x').map(Number),what=$('vWhat').value,fps=30,maxF=fps*(what==='grow'?60:150),n=Math.round(32*Math.max(.25,st.g));
   const cfg={width:W,height:H,bitrate:Math.round(W*H*fps*.2),framerate:fps};
-  const keep={tex:RD.fk.n,dir:st.sDir,play:st.playing,cycle:st.cycle};
+  const keep={tex:RD.fk.n,dir:st.sDir,coat:RD.coat,fade:RD.fadeStyle,play:st.playing,cycle:st.cycle};
   vBlob=null;rec.stop=false;$('vGo').hidden=$('vSave').hidden=$('vPrev').hidden=true;$('vStop').hidden=false;$('vProg').hidden=false;vMsg('Loading the video encoder…');
   let err=null;
   try{
@@ -768,7 +996,7 @@ async function renderVideo(){
     const enc=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:e=>{err=e}});enc.configure({...cfg,codec,avc:{format:'avc'}});
     const oc=document.createElement('canvas');oc.width=W;oc.height=H;const g=oc.getContext('2d'),sq=document.createElement('canvas');sq.width=sq.height=W;const sg=sq.getContext('2d');
     // start the same design over: the seed with your texture and stripe direction, cycling on
-    rec.on=true;st.cycle=true;newGrowth();if(RD.fk.n!==keep.tex)setTex(keep.tex);setSDir(keep.dir);
+    rec.on=true;st.cycle=true;newGrowth();if(RD.fk.n!==keep.tex)setTex(keep.tex);setSDir(keep.dir);setCoat(keep.coat);setFade(keep.fade);
     lastSnapT=0;trail.last=-1e9;trailClear();cyc.at=cyc.fade=0;
     let doneAt=-1,sawFade=false;const t0=performance.now();
     for(let i=0;i<maxF;i++){if(rec.stop||err)break;
