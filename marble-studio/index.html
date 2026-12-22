@@ -31,7 +31,7 @@ header{height:64px;display:grid;grid-template-columns:1fr auto 1fr;align-items:c
 #pngBtn.xb{height:36px;padding:0 16px;margin-left:8px;border-radius:999px;border:1px solid var(--ink);font-weight:500}
 main{display:grid;grid-template-columns:minmax(0,1fr) 320px;min-height:calc(100svh - 64px)}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}:root{--art:min(100%,560px)}}
-#stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:8px clamp(16px,3vw,40px) 32px}
+#stage{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:8px clamp(16px,3vw,40px) 16px}
 #art{position:relative;width:var(--art);aspect-ratio:1}
 #cv{width:100%;height:100%;display:block;touch-action:none;border-radius:2px;cursor:none;box-shadow:0 1px 2px rgba(0,0,0,.06),0 24px 60px -12px rgba(0,0,0,.28)}
 #ring{position:absolute;left:0;top:0;border-radius:50%;border:1px solid rgba(255,255,255,.92);box-shadow:0 0 0 1px rgba(20,20,22,.25),0 2px 6px rgba(20,20,22,.25);pointer-events:none;opacity:0;transition:opacity .2s;transform:translate(-50%,-50%)}
@@ -44,20 +44,24 @@ body.bare #qbar{display:none}#qShape,#qFin{min-width:96px;height:24px;padding:0 
 #qFinDot{width:16px;height:16px;border-radius:50%;flex:none;box-shadow:0 1px 2px rgba(0,0,0,.25)}
 .qsize{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mute)}.qsize #qSize{width:76px;flex:none}
 /* the two steps under the canvas share one shape: a numbered title with the main button, a row of named pickers, a row of sliders */
-.qstep{width:var(--art);display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:-6px}body.bare .qstep{display:none}
-#mbar{padding-top:16px;border-top:1px solid var(--line)}
+.qstep{width:min(100%,max(var(--art),480px));display:flex;flex-direction:column;align-items:center;gap:8px}body.bare .qstep{display:none}
+#mbar{padding-top:12px;border-top:1px solid var(--line)}
 .shead{display:flex;align-items:center;gap:10px}
-.snum{width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;display:grid;place-items:center;flex:none}
-.srow{display:flex;justify-content:center;align-items:flex-end;gap:10px 14px;flex-wrap:wrap}.srow .qpal{gap:2px}.srow #qStrip{width:78px}.srow #qShape,.srow #qFin,.srow #mbStyle{min-width:84px}
+/* step numbers are only outlined, so black stays for the two main buttons */
+.snum{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink);font-size:12px;font-weight:700;display:grid;place-items:center;flex:none}
+#mbar .srow{column-gap:28px;padding-bottom:4px}.srow{display:flex;justify-content:center;align-items:flex-end;gap:10px 14px;flex-wrap:wrap}.srow .qpal{gap:2px}.srow #qStrip{width:78px}.srow #qShape,.srow #qFin,.srow #mbStyle{min-width:84px}
 .qpick{display:flex;flex-direction:column;align-items:center;gap:4px}.qpick .pn{font-size:11px;color:var(--mute)}
 #qDrop,#mbRoll{height:32px;min-width:96px;margin-left:4px}
 .qlab{font-size:14px;font-weight:600;color:var(--ink)}
-#ubar{width:var(--art);display:flex;justify-content:center;margin-top:-4px}body.bare #ubar{display:none}
-#ubar #undo{height:38px;padding:0 22px;gap:8px;font-size:14px;font-weight:600;box-shadow:inset 0 0 0 1.5px var(--ink)}#ubar #undo svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#ubar #undo:disabled{opacity:.3;pointer-events:none}
+
+/* Undo works on both steps; it rides at the right end of the first title line, the step title stays centered */
+#qbar .shead{position:relative;width:100%;justify-content:center}
+#undo{position:absolute;right:0;top:50%;transform:translateY(-50%);height:32px;padding:0 16px;gap:7px;font-size:13px;font-weight:600;box-shadow:inset 0 0 0 1.5px var(--ink)}#undo svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#undo:disabled{opacity:.3;pointer-events:none}
+@media(max-width:520px){#undo .ut{display:none}#undo{padding:0 8px}}
 .qsize .swirl{width:84px;flex:none}
 #mbRoll{background:var(--ink);color:var(--bg);box-shadow:none}#mbRoll:disabled,#rollBtn:disabled{opacity:.35;pointer-events:none}#mbRoll:hover{opacity:.88}
 #mbStyle{min-width:96px;height:24px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:500;color:var(--ink);justify-content:center;box-shadow:inset 0 0 0 1px var(--line);background:var(--bg)}#mbStyle:hover{background:rgba(0,0,0,.05)}
-.cap{width:var(--art);margin-top:-12px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;color:var(--mute);min-height:28px}#hint{flex:1}
+.cap:has(#hint:empty){display:none}.cap{width:var(--art);margin-top:-6px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:12px;color:var(--mute);min-height:28px}#hint{flex:1}
 #fsBtn{position:absolute;top:12px;right:12px;width:36px;height:36px;justify-content:center;border-radius:8px;background:rgba(10,10,12,.4);color:#f4f4f5;z-index:2;opacity:0;transition:opacity .2s}
 #art:hover #fsBtn,#fsBtn:focus-visible,body.bare #fsBtn{opacity:1}#fsBtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}#fsBtn .fc,body.bare #fsBtn .fo{display:none}body.bare #fsBtn .fc{display:block}
 @media(hover:none){#fsBtn{opacity:1}}
@@ -200,17 +204,15 @@ progress{width:100%;height:4px;accent-color:var(--ink);margin-top:14px}
       <div id="ring" aria-hidden="true"></div>
       <button id="fsBtn" type="button" aria-label="Full screen (F)" title="Full screen (F)"><svg class="fo" viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg><svg class="fc" viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button>
     </div>
-    <div id="ubar"><button id="undo" class="qb" type="button" title="Undo the last step (⌘Z)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Undo</button></div>
     <div id="qbar" class="qstep" role="group" aria-label="Step 1: Drop Paint">
-      <div class="shead"><span class="snum" aria-hidden="true">1</span><span class="qlab">Drop Paint</span><button type="button" class="qb" id="qDrop" title="Drop again in a new arrangement, same settings">New Drop</button></div>
+      <div class="shead"><span class="snum" aria-hidden="true">1</span><span class="qlab">Drop Paint</span><button type="button" class="qb" id="qDrop" title="Drop again in a new arrangement, same settings">New Drop</button><button id="undo" class="qb" type="button" title="Undo the last step (⌘Z)" aria-label="Undo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="ut">Undo</span></button></div>
       <div class="srow"><span class="qpick"><span class="pn">Colors</span><span class="qpal"><button type="button" class="pnav" id="qPrev" aria-label="Previous palette" title="Previous palette">&lsaquo;</button><button type="button" id="qStrip" aria-label="Next palette" title="Next palette"></button><button type="button" class="pnav" id="qNext" aria-label="Next palette" title="Next palette">&rsaquo;</button></span></span><span class="qpick"><span class="pn">Shape</span><span class="qpal"><button type="button" class="pnav" id="qsPrev" aria-label="Previous shape" title="Previous shape">&lsaquo;</button><button type="button" id="qShape" class="qpill" aria-label="Next shape" title="Next shape"><svg id="qShapeIco" viewBox="-10 -10 20 20" aria-hidden="true"></svg><span id="qShapeName"></span></button><button type="button" class="pnav" id="qsNext" aria-label="Next shape" title="Next shape">&rsaquo;</button></span></span><span class="qpick"><span class="pn">Look</span><span class="qpal"><button type="button" class="pnav" id="qfPrev" aria-label="Previous finish" title="Previous finish">&lsaquo;</button><button type="button" id="qFin" aria-label="Next finish" title="Next finish"><i id="qFinDot" aria-hidden="true"></i><span id="qFinName"></span></button><button type="button" class="pnav" id="qfNext" aria-label="Next finish" title="Next finish">&rsaquo;</button></span></span></div>
       <div class="srow"><label class="qsize" title="Drop size; the spacing grows with it"><span>Size</span><input type="range" id="qSize" min="0.7" max="1.5" step="0.05" aria-label="Drop size"></label><label class="qsize" title="Swirl the paint; slide back to 0 to take it away"><span>Swirl</span><input type="range" class="swirl" id="qSwirl" min="0" max="200" step="5" value="0" aria-label="Swirl"></label></div>
       <button type="button" class="qb" id="qSurprise" hidden title="A random shape, palette and finish">Surprise Me</button>
     </div>
     <div id="mbar" class="qstep" role="group" aria-label="Step 2: Roll Marble">
       <div class="shead"><span class="snum" aria-hidden="true">2</span><span class="qlab">Roll Marble</span><button type="button" class="qb" id="mbRoll" title="Roll a Random pass of marbles on top">Roll</button></div>
-      <div class="srow"><span class="qpick"><span class="pn">Finish</span><span class="qpal"><button type="button" class="pnav" id="mbPrev" aria-label="Previous finish" title="Previous finish">&lsaquo;</button><button type="button" id="mbStyle" aria-label="Next finish" title="Next finish"></button><button type="button" class="pnav" id="mbNext" aria-label="Next finish" title="Next finish">&rsaquo;</button></span></span></div>
-      <div class="srow"><label class="qsize" title="Swirl the paint and the marble strands; slide back to 0 to take it away"><span>Swirl</span><input type="range" class="swirl" id="mSwirl" min="0" max="200" step="5" value="0" aria-label="Swirl"></label></div>
+      <div class="srow"><span class="qpick"><span class="pn">Finish</span><span class="qpal"><button type="button" class="pnav" id="mbPrev" aria-label="Previous finish" title="Previous finish">&lsaquo;</button><button type="button" id="mbStyle" aria-label="Next finish" title="Next finish"></button><button type="button" class="pnav" id="mbNext" aria-label="Next finish" title="Next finish">&rsaquo;</button></span></span><label class="qsize" title="Swirl the paint and the marble strands; slide back to 0 to take it away"><span>Swirl</span><input type="range" class="swirl" id="mSwirl" min="0" max="200" step="5" value="0" aria-label="Swirl"></label></div>
     </div>
     <div class="cap"><span id="hint"></span></div>
   </section>
@@ -249,7 +251,7 @@ progress{width:100%;height:4px;accent-color:var(--ink);margin-top:14px}
     <section class="grp">
       <details class="adv" id="finAdv">
         <summary><span>Finish</span><small id="finNow"></small></summary>
-        <div class="advb"><div class="f"><div class="seg" id="dfin" role="group" aria-label="How the drops look"><button type="button" data-df="flat">Flat</button><button type="button" data-df="water">Watercolor</button><button type="button" data-df="glass">Button</button><button type="button" data-df="beads">Glass</button><button type="button" data-df="surprise">Surprise me</button></div></div></div>
+        <div class="advb"><div class="f"><div class="seg" id="dfin" role="group" aria-label="How the drops look"><button type="button" data-df="flat">Flat</button><button type="button" data-df="water">Watercolor</button><button type="button" data-df="glass">Button</button><button type="button" data-df="beads">Stone</button><button type="button" data-df="surprise">Surprise me</button></div></div></div>
       </details>
     </section>
     <details class="adv" id="dropsAdv">
@@ -379,19 +381,28 @@ const clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
 const PAPERS=[['#1F1E1C','Black'],['#F2EDE3','Warm white'],['#FFFFFF','White'],['#E3E2DE','Pale gray']];
 const PAL={
   'Crayon box':['#E63946','#F4A261','#F6C945','#2A9D8F','#3A86FF','#8338EC'],
-  'Tempera':['#D62828','#F77F00','#FCBF49','#2E933C','#1D4E89','#6A2C70'],
-  'Pastel':['#F4A6B7','#FCCB9A','#F7DF8E','#A8DCC4','#9DBFE3','#C9B1DD'],
-  'Sorbet':['#FF6F59','#FFB38A','#F9DC5C','#7BC8A4','#5FA8D3','#E8A1C9'],
-  'Ocean':['#0B3954','#087E8B','#7FC8D6','#E9D8A6','#FF5A5F','#C81D25'],
-  'Garden':['#386641','#6A994E','#A7C957','#F2C14E','#BC4749','#F28F3B'],
   'Primary':['#E4002B','#FFD100','#0057B8','#1A1A1A','#00A651','#FF6F00'],
+  'Pastel':['#F4A6B7','#FCCB9A','#F7DF8E','#A8DCC4','#9DBFE3','#C9B1DD'],
   'Navy and gold':['#1B263B','#415A77','#C9A227','#8D99AE','#9D0208','#E9C46A'],
-  'Christmas':['#B3001B','#E63946','#1E5631','#4C9A2A','#D4AF37','#F8F4E3'],
-  'Candy cane':['#C8102E','#FFFFFF','#E8475B','#F7C6CE','#A50021','#F2F2F2'],
   'Blues':['#0D3B66','#1B5E9E','#3D85C6','#6FA8DC','#A4C8EC','#D6E6F7'],
   'Reds':['#6A040F','#9D0208','#D00000','#E85D5D','#F4A3A3','#FBD9D9'],
   'Greens':['#1B4332','#2D6A4F','#40916C','#74C69D','#B7E4C7','#E3F5EA'],
-  'Grays':['#3A3A3A','#5E5E5E','#868686','#ADADAD','#D4D4D4','#F5F5F5']};
+  'Grays':['#3A3A3A','#5E5E5E','#868686','#ADADAD','#D4D4D4','#F5F5F5'],
+  'Sunset':['#3D1A4A','#8E2C5A','#D94F5C','#F28A4B','#F9C74F','#FDE8B0'],
+  'Twilight':['#0B1026','#1F2A5A','#3E3F8F','#6C5BA8','#B08BCB','#F2C6DE'],
+  'Northern lights':['#061A2B','#0E6E6E','#2EC4B6','#7CF29B','#B388EB','#5D3FD3'],
+  'Spring':['#F7B2C4','#D9577A','#FBE38E','#A7D98B','#4F9D5F','#9CC9F0'],
+  'Summer beach':['#0077B6','#00B4D8','#90E0EF','#F4D58D','#F28482','#FDF6E3'],
+  'Autumn':['#4A2C1D','#7F2704','#B5451B','#D9822B','#E8B547','#6B7F3A'],
+  'Winter':['#0F2C4C','#3A6EA5','#8EC5E8','#D6EEF8','#FFFFFF','#B8C4D6'],
+  'Easter':['#E88FB0','#F6D365','#8FD3B6','#8DB8EA','#B79CE0','#FFF4E0'],
+  "Valentine's Day":['#7A0C2E','#C9184A','#FF4D6D','#FF8FA3','#FFCCD5','#FFF0F3'],
+  'Lunar New Year':['#8B0000','#D62828','#F4A100','#FFD166','#1B4332','#FFF3D6'],
+  'Fireworks':['#0B132B','#C1121F','#F5F5F5','#1D4ED8','#FFD60A','#7DD3FC'],
+  'Halloween':['#1A1A1A','#FF7518','#FFB347','#6A2C91','#8BC34A','#F5F0E1'],
+  'Christmas':['#B3001B','#E63946','#1E5631','#4C9A2A','#D4AF37','#F8F4E3']};
+/* pale palettes wash out on warm white, so wherever a finish would bring warm white they bring black */
+const PALE=new Set(['Pastel','Easter']),paleBest=c=>c==='#F2EDE3'&&PALE.has(S.palette)?'#1F1E1C':c;
 const PATTERNS=[['circle','Circle'],['grid','Square'],['penta','Pentagon'],['honey','Hexagon'],['star','Star'],['rings','Rings'],['swirl','Spiral'],['spiral','Sunflower']];
 /* spacing and drop size that show each pattern best */
 const PATFIT={circle:{spacing:118,size:39},penta:{spacing:118,size:39},grid:{spacing:140,size:48},honey:{spacing:118,size:39},rings:{spacing:154,size:42},spiral:{spacing:120,size:39},star:{spacing:98,size:34},swirl:{spacing:112,size:39}};
@@ -404,12 +415,12 @@ const TOOLDEF={
   sponge:{angle:0,path:'straight',size:155,pull:80,wiggle:30,wlen:260,irr:.25,back:false,tex:.7,press:'out',where:'drops',lay:'rows'},
   whisk:{angle:0,path:'straight',size:140,pull:70,wiggle:30,wlen:260,irr:.2,back:true,tex:.5,press:'out',where:'grid',lay:'rows',spin:'alt'},
   feather:{angle:90,path:'straight',size:70,pull:120,wiggle:40,wlen:300,irr:.2,back:true,tex:.5,press:'out',where:'grid',lay:'rows'},
-  marble:{angle:30,path:'straight',size:16,pull:30,wiggle:0,wlen:300,irr:.15,back:false,tex:.5,press:'out',where:'drops',lay:'rows',mpat:'random',load:220,see:.45,fade:true,finish:'flat',stripe:false,bsize:'medium',twist:1,keep:true,nw:1,glow:.2,dsee:0}};
+  marble:{angle:30,path:'straight',size:16,pull:30,wiggle:0,wlen:300,irr:.15,back:false,tex:.5,press:'out',where:'drops',lay:'rows',mpat:'random',load:220,see:.45,fade:true,finish:'beads',stripe:false,bsize:'medium',twist:1,keep:true,nw:1,glow:.2,dsee:0}};
 const SIZES={comb:[24,180,'Comb size'],brush:[10,90,'Brush size'],sponge:[70,240,'Sponge size'],whisk:[70,260,'Whisk size'],feather:[30,140,'Feather width'],marble:[6,36,'Marble size']};
 const PULLS={comb:'Strength',brush:'Strength',sponge:'Strength',whisk:'Turns',feather:'Pull',marble:'Push'};
 const PFIELDS={comb:['dir','path','size'],brush:['dir','path','size'],sponge:['press','size'],whisk:['where','size','pull'],marble:['mpat','fin','keep','bsize','stripe','twist','angle','size','load','see','pull','irr','fade']};
 const HINTS={comb:'Drag to rake the comb through the paint',brush:'Drag to smear the paint with a flat brush',sponge:'Press or drag to dab the sponge',whisk:'Press and hold to swirl · Shift swirls the other way',feather:'Drag the feather through the paint for fine streaks',marble:'Drag to roll a marble through the paint'};
-const DEF={v:3,paper:{color:'#1F1E1C',surface:.5,grain:.5},palette:'Crayon box',inks:PAL['Crayon box'].slice(),
+const DEF={v:3,v31:1,dfin:'water',paper:{color:'#F2EDE3',surface:.5,grain:.5},palette:'Crayon box',inks:PAL['Crayon box'].slice(),
   drops:{pattern:'honey',spacing:84,size:28,vary:.1,jitter:.05,layers:3,ncol:6,order:'random',colors:'cycle'},
   seed:2027,speed:1,edge:0,mode:'auto',tool:'comb',stool:'comb',smode:'auto',mmode:'auto',T:clone(TOOLDEF),hsize:80,hpress:.6,art:null};
 let S=clone(DEF);
@@ -1551,7 +1562,7 @@ const FINBEST={flat:'#F2EDE3',puffy:'#F2EDE3',beads:'#F2EDE3',lights:'#F2EDE3',r
 const ROLLDEF={random:{size:16,pull:30,load:220,irr:.15},bounce:{size:12,pull:80,load:220,irr:.15},snake:{size:22,pull:30,load:500,irr:0},burst:{size:10,pull:30,load:400,irr:0},web:{size:8,pull:30,load:300,irr:.05}};
 const FINDEF={flat:{},puffy:{bsize:'medium'},beads:{bsize:'medium'},lights:{bsize:'medium'},rod:{gcol:'clear',stripe:false,nw:1},neon:{glow:.2,nw:1.4}};
 function setFinish(fn){const M=S.T.marble,was=M.finish;M.finish=fn;S.preNeon=null;if(fn!==was&&FINDEF[fn])Object.assign(M,FINDEF[fn]);
-  const c=FINBEST[fn];if(c&&fn!==was&&S.paper.color.toUpperCase()!==c){S.paper.color=c;dirty=true;if(typeof inkUI==='function')inkUI()}
+  const c=paleBest(FINBEST[fn]);if(c&&fn!==was&&S.paper.color.toUpperCase()!==c){S.paper.color=c;dirty=true;if(typeof inkUI==='function')inkUI()}
   persist();sync()}
 $$('#pfin [data-fn]').forEach(b=>b.addEventListener('click',()=>{act('marble');setFinish(b.dataset.fn);later(restyle)}));
 $$('#pmpat [data-mp]').forEach(b=>b.addEventListener('click',()=>{const M=S.T.marble;if(M.mpat!==b.dataset.mp&&ROLLDEF[b.dataset.mp])Object.assign(M,ROLLDEF[b.dataset.mp]);M.mpat=b.dataset.mp;act('marble');persist();sync();later(reapply)}));
@@ -1643,7 +1654,9 @@ $('#cany').addEventListener('input',e=>setInk(e.target.value,false));$('#cany').
 const accent=()=>document.documentElement.style.setProperty('--acc',S.inks[0]);
 {const el=$('#pre');for(const[n,inks]of Object.entries(PAL)){const b=document.createElement('button');b.type='button';b.dataset.p=n;b.title=n;b.setAttribute('aria-label',n+' palette');
   b.style.background=`linear-gradient(90deg,${inks.map((c,i)=>`${c} ${i/inks.length*100}% ${(i+1)/inks.length*100}%`).join(',')})`;
-  b.addEventListener('click',()=>{S.palette=n;S.inks=inks.slice();recolorTop();persist();sync();updGhost()});el.appendChild(b)}}
+  b.addEventListener('click',()=>{const wasPale=PALE.has(S.palette);S.palette=n;S.inks=inks.slice();
+    {const cur=S.paper.color.toUpperCase();if(cur==='#1F1E1C'||cur==='#F2EDE3'){if(PALE.has(n))S.paper.color='#1F1E1C';else if(wasPale){const mb=FINBEST[S.T.marble.finish];S.paper.color=mb==='#1F1E1C'?mb:(FINPAPER(S.dfin)||cur)}if(typeof inkUI==='function')inkUI()}}
+    recolorTop();persist();sync();updGhost()});el.appendChild(b)}}
 /* Palettes: one strip showing the current palette; the arrows (or tapping the strip) step through them */
 const PALN=Object.keys(PAL),stripBg=inks=>`linear-gradient(90deg,${inks.map((c,i)=>`${c} ${i/inks.length*100}% ${(i+1)/inks.length*100}%`).join(',')})`;
 function palUI(){if(typeof finDot==='function')finDot();const on=PAL[S.palette];$('#palStrip').style.background=$('#qStrip').style.background=stripBg(on||S.inks);$('#qStrip').title=(on?S.palette:'Your colors')+' · next palette';$('#palName').textContent=on?S.palette:'Your colors'}
@@ -1724,9 +1737,20 @@ $('#qfPrev').addEventListener('click',()=>finStep(-1));$('#qfNext').addEventList
    it only switches while the canvas is still one of those two, so a canvas you picked yourself stays */
 const FINPAPER=f=>['water','beads','glass'].includes(f)?'#F2EDE3':f==='surprise'?null:'#1F1E1C';
 $$('#dfin [data-df]').forEach(b=>b.addEventListener('click',()=>{S.dfin=b.dataset.df;const L=S.dfin==='beads'?2:3,ch=S.drops.layers!==L;S.drops.layers=L;
-  {const fp=FINPAPER(S.dfin),cur=S.paper.color.toUpperCase();if(fp&&(cur==='#1F1E1C'||cur==='#F2EDE3'))S.paper.color=fp}persist();dfinUI();inkUI();
+  {const fp=paleBest(FINPAPER(S.dfin)),cur=S.paper.color.toUpperCase();if(fp&&(cur==='#1F1E1C'||cur==='#F2EDE3'))S.paper.color=fp}persist();dfinUI();inkUI();
   if(ch&&DROPPED&&!anim&&!job&&!HIST.length){startDrop();endDrop()}else sync();updGhost();dirty=true}));dfinUI();
 $('#dropsReset').addEventListener('click',()=>{S.dscale=1;setRange($('#qSize'),1);Object.assign(S.drops,{vary:.1,jitter:.05,layers:3});fitSize();S.edge=0;persist();sync();updGhost();dirty=true});
+/* on a wide screen the canvas takes the height the controls under it leave, so everything fits without scrolling.
+   It is measured, not guessed: the controls wrap onto more rows when the canvas narrows, so it settles in a few passes */
+{const st=$('#stage'),art=$('#art'),wide=matchMedia('(min-width:901px)'),root=document.documentElement.style;let last='';
+  const fitArt=()=>{if(!wide.matches){if(last){root.removeProperty('--art');last=''}return}
+    for(let k=0;k<4;k++){const cs=getComputedStyle(st),gap=parseFloat(cs.rowGap)||0;let other=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom);
+      for(const e of st.children){if(e===art||!e.offsetParent)continue;const m=getComputedStyle(e);other+=e.offsetHeight+gap+parseFloat(m.marginTop)+parseFloat(m.marginBottom)}
+      const v=`min(100%,${Math.max(300,Math.floor(innerHeight-(st.getBoundingClientRect().top+scrollY)-other))}px)`;if(v===last)break;root.setProperty('--art',v);last=v}};
+  addEventListener('resize',()=>setTimeout(fitArt));wide.addEventListener('change',()=>setTimeout(fitArt));
+  const ro=new ResizeObserver(()=>setTimeout(fitArt));for(const e of st.children)if(e!==art)ro.observe(e);
+  /* the hint line appears and goes as its text does, which a ResizeObserver does not always report */
+  new MutationObserver(()=>setTimeout(fitArt)).observe($('#hint'),{childList:true,characterData:true,subtree:true});fitArt()}
 sync();updGhost();showTab(S.tab||'canvas');S.adv=S.adv||{lyAdv:!!S.lyOpen};S.adv.lyAdv=false;$$('details.adv').forEach(d=>{d.open=!!S.adv[d.id];d.addEventListener('toggle',()=>{S.adv[d.id]=d.open;persist();updGhost()})});
 requestAnimationFrame(frame);
 addEventListener('resize',()=>{dirty=true;moveRing()});
