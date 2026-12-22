@@ -312,8 +312,8 @@ function patternLayout(seed){const lat={keep:1,salt:0},r=mulberry(seed|0),TAU=Ma
   // chosen from a separate stream, so every other seed keeps exactly the shape, texture and direction it had.
   // (The stream's key was picked so the showcase seed and the seeds saved so far keep their classic shapes.)
   s2=mulberry((seed|0)^0x7d2bcdef),kind0=Math.floor(r()*7),kind1=s2()<.34?7+Math.floor(s2()*8):kind0,
-  // About 3 in 10 of the classic seeds take a shape with a hole from a sixth stream (keyed so saved seeds keep theirs)
-  s6=mulberry((seed|0)^0xc2b2ae35),kind=kind1<7&&s6()<.3?15+Math.floor(s6()*LOOPS.length):kind1,T0=TEMPER[Math.floor(r()*TEMPER.length)],T=mulberry((seed|0)^0x5bd1e995)()<.2?NET:T0,L={f:T.f,k:T.k,n:T.n};let name,hit;
+  // About 3 in 10 of the classic seeds take a shape with a hole from a sixth stream (keyed so the saved seeds, here and on the live site, keep theirs)
+  s6=mulberry((seed|0)^0x78dde6c4),kind=kind1<7&&s6()<.3?15+Math.floor(s6()*LOOPS.length):kind1,T0=TEMPER[Math.floor(r()*TEMPER.length)],T=mulberry((seed|0)^0x5bd1e995)()<.2?NET:T0,L={f:T.f,k:T.k,n:T.n};let name,hit;
   // I: the seed's parameters in plain words, for the seed details field. Sizes are % of canvas width.
   const I=[],pc=v=>(v/10).toFixed(1)+'%',dg=a=>Math.round(a*180/Math.PI)+'°',at=q=>'('+Math.round(q[0]/10)+', '+Math.round(q[1]/10)+')';
   if(kind===0){name='Spots';const c=[...Array(3+Math.floor(r()*4))].map(()=>[200+r()*600,200+r()*600]);hit=(x,y)=>c.some(q=>Math.hypot(x-q[0],y-q[1])<14);I.push(['Dots',c.length],['Dot size',pc(28)+' across'],['Dot positions',c.map(at).join(' ')]);}
