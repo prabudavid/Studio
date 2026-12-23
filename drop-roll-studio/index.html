@@ -1342,10 +1342,22 @@ else if(F.t==='lights'){/* Lights: round glossy bulbs on a thread, like a string
     pass(Wr,c=>rgba(tc(c),GT?.8:.4,1),Wr*.8,.92);                       /* crisp edges, thickest where the glass is seen side-on */
     pass(Wr*.8,c=>rgba(mixW(tc(c),GT?.35:.55),1,1),Wr*.68,GT?.6:.45);           /* light bent along the inside of the wall */
     pass(Wr*.68,c=>rgba(GT?mixW(tc(c),.12):mixW(c,.25),1,1),0,GT?.62:.17);               /* the clear middle, barely tinted */
-    /* the stripe: short slanted bands across the rod, one every pitch */
-    if(F.stripe){const pitch=Wr*(1.1+F.st*6);let L=0,next=pitch*.5;
-    for(let i=1;i<n;i++){L+=Math.hypot(X[i]-X[i-1],Y[i]-Y[i-1]);if(L<next||!on(i))continue;next=L+pitch;const[tx,ty]=tan(i),nx=-ty,ny=tx,sl=F.dir*hw*.9,SI=F.si&&F.si.length?F.si:null;
-      g.beginPath();g.moveTo(X[i]+nx*hw-tx*sl,Y[i]+ny*hw-ty*sl);g.lineTo(X[i]-nx*hw+tx*sl,Y[i]-ny*hw+ty*sl);g.lineWidth=Wr*F.sw;g.lineCap='butt';g.strokeStyle=SI?SI[(F.stc+(F.k=(F.k||0)+1))%SI.length]:'rgba(255,255,255,.82)';g.globalAlpha=SI?.88:1;g.stroke();g.globalAlpha=1}F.k=0}
+    /* the stripe: a band that winds round the rod like a candy cane. Seen from above, a spiral on a tube bends toward
+       the rod's length near its edges, and through the clear glass the back half shows faintly, joining the front half at
+       the edges. Each band follows the strand's own bends, so it hugs the glass on curves too */
+    if(F.stripe){const pitch=Wr*(1.1+F.st*6),SL=new Float32Array(n);for(let i=1;i<n;i++)SL[i]=SL[i-1]+Math.hypot(X[i]-X[i-1],Y[i]-Y[i-1]);
+      const tot=SL[n-1],at=s=>{s=Math.max(0,Math.min(tot,s));let lo=1,hi=n-1;while(lo<hi){const m=(lo+hi)>>1;if(SL[m]<s)lo=m+1;else hi=m}
+        const i=lo,d=SL[i]-SL[i-1]||1,t=(s-SL[i-1])/d,[tx,ty]=tan(i);return[X[i-1]+(X[i]-X[i-1])*t,Y[i-1]+(Y[i]-Y[i-1])*t,-ty,tx]};
+      const sl=F.dir*hw*1.15,hb=Wr*F.sw*.5,SI=F.si&&F.si.length?F.si:null,K=16,
+        ribbon=(c,th0,alpha)=>{const A=[],B=[];for(let q=0;q<=K;q++){const th=th0+Math.PI*q/K,ac=hw*Math.sin(th)*.96,al=sl*th/(Math.PI/2);
+            for(const[o,arr]of[[hb,A],[-hb,B]]){const[x,y,nx,ny]=at(c+al+o);arr.push(x+nx*ac,y+ny*ac)}}
+          g.beginPath();g.moveTo(A[0],A[1]);for(let q=2;q<A.length;q+=2)g.lineTo(A[q],A[q+1]);for(let q=B.length-2;q>=0;q-=2)g.lineTo(B[q],B[q+1]);g.closePath();g.globalAlpha=alpha;g.fill()};
+      let next=pitch*.5;
+      for(let i=1;i<n;i++){if(SL[i]<next||!on(i))continue;next=SL[i]+pitch;
+        g.fillStyle=SI?SI[(F.stc+(F.k=(F.k||0)+1))%SI.length]:'rgba(255,255,255,.82)';const fa=SI?.88:1;
+        ribbon(SL[i],Math.PI/2,fa*.28);    /* the back half, seen through the glass */
+        ribbon(SL[i],-Math.PI/2,fa)}       /* the front half */
+      g.globalAlpha=1;F.k=0}
     g.lineCap='round';
     const Wf=()=>Wr;
     band(g,Wf,.2,.34,()=>'rgba(255,255,255,.2)');     /* a soft sheen */
