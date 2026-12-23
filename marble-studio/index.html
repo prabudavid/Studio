@@ -1248,13 +1248,19 @@ function drawFinish(g,T,P){const F=T.fin,[X,Y]=trailLine(T),n=X.length;if(n<2)re
       if(front&&lit>.6){g.beginPath();g.moveTo(X[i-1]+nx*hw*c0*.92,Y[i-1]+ny*hw*c0*.92);g.lineTo(X[i]+nx*hw*c1*.92,Y[i]+ny*hw*c1*.92);g.lineWidth=W*.08;g.strokeStyle=`rgba(255,255,255,${.5*shine*(lit-.6)/.4})`;g.stroke()}}}
   else if(F.t==='beads'){/* seed beads strung on a wire: each bead is a short rounded barrel lying along the wire,
       shaded round its body with a glint on the lit side; the wire shows in the small gaps between beads */
-    {const cv=T._cov,wr=f=>{let st=-1;for(let i=0;i<=n;i++){const ok=i<n&&on(i)&&!(cv&&cv[i]);if(ok&&st<0)st=i;if(!ok&&st>=0){if(i-st>1)f(st,i-1);st=-1}}};
+    {/* at a join the wire runs right in to the older strand (it slips under that strand's beads), so the two are seen to connect */
+      const cv=T.join&&T._older&&T._older.length?null:T._cov,wr=f=>{let st=-1;for(let i=0;i<=n;i++){const ok=i<n&&on(i)&&!(cv&&cv[i]);if(ok&&st<0)st=i;if(!ok&&st>=0){if(i-st>1)f(st,i-1);st=-1}}};
       wr((a,b)=>stroke(a,b,Math.max(1,W*.09),'rgba(120,120,128,.85)'));
       wr((a,b)=>stroke(a,b,Math.max(.5,W*.035),'rgba(235,235,240,.7)',-lx*W*.02,-ly*W*.02))}
+    /* where it meets an older strand, beads go right up to it and slip a little under its beads (older strands are drawn
+       on top), so the two strings join with no gap; skipping every bead within a whole bead width left about one bead missing */
+    const OLD=T.join&&T._older?T._older.map(O=>{const[OX,OY]=trailLine(O);return[OX,OY,.72*(beadW(T)+beadW(O))/2,O.b]}):null,
+      nearOld=(x,y)=>{for(const[OX,OY,dm,b]of OLD){if(b&&(x<b[0]-dm||x>b[2]+dm||y<b[1]-dm||y>b[3]+dm))continue;if(segD(OX,OY,x,y)<dm)return true}return false};
     let next=0,L=0,k=0;const PB=[];
-    for(let i=1;i<n;i++){L+=Math.hypot(X[i]-X[i-1],Y[i]-Y[i-1]);if(L<next||!on(i)||T._cov&&T._cov[i])continue;const c=seg[i];
+    for(let i=1;i<n;i++){L+=Math.hypot(X[i]-X[i-1],Y[i]-Y[i-1]);if(L<next||!on(i)||!OLD&&T._cov&&T._cov[i])continue;const c=seg[i];
       const d=W*F.bs*(k%2&&F.alt?1-F.alt:1)*(T.pk[i]>=0?1.15:1)*(.75+.25*c[3]),len=d*.8,wid=d,rr=Math.min(len,wid)*.45;
       const[tx,ty]=tan(i),x=X[i]+tx*len/2,y=Y[i]+ty*len/2,pr=-ty*lx+tx*ly,sg=pr>=0?1:-1;
+      if(OLD&&OLD.length&&nearOld(x,y))continue;
       if(PB.some((p,q)=>q<PB.length-4&&(p[0]-x)**2+(p[1]-y)**2<len*len*.72))continue;PB.push([x,y]);k++;next=L+len*1.14;
       const body=()=>{g.beginPath();g.roundRect(-len/2,-wid/2,len,wid,rr)};
       g.save();g.translate(x-lx*wid*.22*soft,y-ly*wid*.22*soft);g.rotate(Math.atan2(ty,tx));body();g.fillStyle=`rgba(0,0,0,${.22/soft})`;g.fill();g.restore();
