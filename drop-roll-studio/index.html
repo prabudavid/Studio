@@ -1578,7 +1578,7 @@ $('#t_stripe').addEventListener('change',e=>{S.T.marble.stripe=e.target.checked;
 const FINBEST={flat:'#F2EDE3',puffy:'#F2EDE3',beads:'#F2EDE3',lights:'#F2EDE3',rod:'#1F1E1C',neon:'#1F1E1C'};
 /* clean starting settings, tried side by side: each roll and each finish puts these in when picked */
 const ROLLDEF={random:{size:16,pull:30,load:220,irr:.15},bounce:{size:12,pull:80,load:220,irr:.15},snake:{size:22,pull:30,load:500,irr:0},burst:{size:10,pull:30,load:400,irr:0},web:{size:8,pull:30,load:300,irr:.05}};
-const FINDEF={flat:{},puffy:{bsize:'medium'},beads:{bsize:'medium'},lights:{bsize:'medium'},rod:{gcol:'clear',stripe:false,nw:1},neon:{glow:.2,nw:1.4}};
+const FINDEF={flat:{},puffy:{bsize:'medium'},beads:{bsize:'medium'},lights:{bsize:'medium'},rod:{gcol:'clear',stripe:false,nw:1.3},neon:{glow:.2,nw:1.4}};
 function setFinish(fn){const M=S.T.marble,was=M.finish;M.finish=fn;S.preNeon=null;if(fn!==was&&FINDEF[fn])Object.assign(M,FINDEF[fn]);
   const c=paleBest(FINBEST[fn]);if(c&&fn!==was&&S.paper.color.toUpperCase()!==c){S.paper.color=c;dirty=true;if(typeof inkUI==='function')inkUI()}
   persist();sync()}
