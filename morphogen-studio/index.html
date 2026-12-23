@@ -865,9 +865,10 @@ function loadSaved(l){st.seed=l.seed;$('gSeed').value=l.seed;if(l.useForm)setFor
 function rollSeed(){st.seed=1+Math.floor(Math.random()*99999);$('gSeed').value=st.seed;}
 function init(){
   if(!RD.init()){$('stat').textContent='Morphogen needs WebGL2 with float textures, which this browser lacks';toast('This browser cannot run Morphogen (WebGL2 float textures missing)');return false;}
-  st.R=START.R;syncUI();loadSaved(START);return true;}
-// Every visit opens on this design (the studio's showcase); New pattern (R) then picks at random
-const START={seed:39295,R:8,useForm:'open'};  // Spots · worms at Fine
+  st.R=8;syncUI();loadSaved({seed:START[Math.floor(Math.random()*START.length)],useForm:'open'});return true;}
+// Every visit opens at Fine on one of these designs, picked at random: each grows in 7 to 12 s at Fine and has a
+// shape of its own. New pattern (R) then picks any seed.
+const START=[364,166,408,606,573,837,31774,177];  // Double ring, Figure 8, Veins, Tendrils, Tendrils (pinwheel), Figure 8, Spiral, Double ring
 // The first preset button names the texture it grows, the second the stripe direction in use; Fades keeps its name.
 function PNAME(){const v=NEXT[st.preset];if(v==='g'&&RD.fk.n==='spots'){const c=nextCoat();return c?c.s:'Spots';}return v==='b'?document.querySelector('[data-p=b]').textContent:v==='w'?FADES[((RD.fadeStyle||0)+(cyc.loops>1?1:0))%FADES.length].n:document.querySelector('[data-p=g]').textContent;}
 function presetLabels(){const b=document.querySelector('[data-p=g]'),n=(RD.fk&&RD.fk.n)||'spots',N=n[0].toUpperCase()+n.slice(1),c=n==='spots'&&RD.coat;
