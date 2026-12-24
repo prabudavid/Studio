@@ -387,7 +387,9 @@ function clean(o) {
   out.backdrop = o.backdrop === 'dark' ? 'dark' : 'light';
   out.backCol = typeof o.backCol === 'string' && /^#[0-9a-f]{6}$/i.test(o.backCol) ? o.backCol.toLowerCase() : BACKDEF[out.backdrop];
   out.glass = ['clear', 'black', 'white'].includes(o.glass) ? o.glass : 'clear';
-  out.shape = ['round', 'tall', 'wide'].includes(o.shape) ? o.shape : 'round';
+  // a globe saved before shapes existed takes its scene's shape (the tree tall, the forest and village wide)
+  const pk = (o.figs || []).map(f => f.t).join(','), pm = typeof PRESETS !== 'undefined' && PRESETS.find(q => (q.v.figs || []).map(f => f.t).join(',') === pk);
+  out.shape = ['round', 'tall', 'wide'].includes(o.shape) ? o.shape : (pm && pm.v.shape) || 'round';
   if (o.hilite == null && o.refl) out.hilite = {studio:.7, subtle:.35, off:0}[o.refl] ?? .7;   // designs saved before the slider
   out.tune = ['all', 'silent', 'jingle', 'deck'].includes(o.tune) ? o.tune : 'all';
   out.vmusic = o.vmusic !== false;
@@ -405,6 +407,10 @@ const KEY = 'snow-globe-studio-v1';
 let S = null;
 try { S = clean(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) {}
 S = S || clean(GD);
+// every visit opens snowing and turning, even if Shake or Turn was switched off last time
+S.snowing = true; S.spin = true;
+// once per browser: a globe saved before the ovals takes its scene's shape (tree tall, forest and village wide)
+try { if (!localStorage.getItem('sg-shape1')) { const pk = S.figs.map(f => f.t).join(','), pm = PRESETS.find(q => (q.v.figs || []).map(f => f.t).join(',') === pk); if (pm) S.shape = pm.v.shape || 'round'; localStorage.setItem('sg-shape1', '1'); } } catch (e) {}
 const curF = () => S.figs[S.sel];
 
 // Build the control rows
@@ -2074,7 +2080,7 @@ ro.observe(view);
 
 let lastT = 0, lastSpin = 0;
 // the first shake when the studio opens; after that the snow keeps falling on its own
-setTimeout(() => shake(.8), 700);
+setTimeout(() => { shake(1); animating = true; }, 700);
 (function loop(now) {
   requestAnimationFrame(loop);
   if (busy) return;
