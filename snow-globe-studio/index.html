@@ -62,7 +62,6 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 320px;min-height:calc(100s
 body.bare header,body.bare aside,body.bare .cap,body.bare #mot{display:none}
 body.bare main{grid-template-columns:1fr;min-height:100svh}body.bare #stage{padding:16px}body.bare #art{height:calc(100svh - 32px)}
 .cap{width:100%;margin-top:-8px;display:flex;align-items:center;justify-content:space-between;flex-direction:row;gap:12px;font-size:12px;color:var(--mute);min-height:24px}
-#stat{color:var(--ink);white-space:nowrap}
 #mot{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;color:var(--mute)}
 .rb{width:40px;height:40px;justify-content:center;border-radius:50%;border:1px solid var(--faint);color:var(--ink);padding:0}
 .rb:hover{border-color:var(--ink)}
@@ -82,7 +81,7 @@ body.bare main{grid-template-columns:1fr;min-height:100svh}body.bare #stage{padd
 #capSave{height:26px;padding:0 8px;font-size:12px;gap:5px;color:var(--mute)}#capSave:hover{color:var(--ink)}
 #capSave svg{width:13px;height:13px}
 .zm{display:flex;align-items:center;gap:10px;position:relative}#helpBtn{width:28px;height:28px;color:var(--mute)}#helpBtn:hover,#helpBtn[aria-expanded=true]{color:var(--ink)}#helpBtn svg{width:17px;height:17px}
-#hint{position:absolute;right:0;bottom:calc(100% + 8px);background:var(--ink);color:var(--bg);font-size:12px;line-height:1.45;padding:8px 12px;border-radius:8px;white-space:nowrap;z-index:6;box-shadow:0 8px 24px -8px rgba(0,0,0,.35)}.zb{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}.zb button{width:30px;height:26px;border-radius:0}.zb button+button{border-left:1px solid var(--line)}.zb button:hover{background:rgba(0,0,0,.06)}.zb svg{width:14px;height:14px}
+#hint{position:absolute;right:0;bottom:calc(100% + 8px);background:var(--ink);color:var(--bg);font-size:12px;line-height:1.45;padding:8px 12px;border-radius:8px;white-space:nowrap;z-index:6;box-shadow:0 8px 24px -8px rgba(0,0,0,.35)}
 aside{padding:12px clamp(16px,2.4vw,32px) 32px 8px}
 @media(min-width:901px){aside{position:sticky;top:0;max-height:calc(100svh - 64px);overflow:auto}}
 @media(max-width:900px){aside{padding:0 20px 40px;max-width:560px;width:100%;margin:auto}}
@@ -152,10 +151,16 @@ dialog img{display:block;max-width:100%;max-height:60vh;margin:12px auto;border-
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,8px);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-weight:500;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:20;max-width:calc(100vw - 32px);text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:760px){.mark span{display:none}header{grid-template-columns:auto 1fr auto}.mid{justify-content:center}#mot{gap:10px}#mot .qpick{margin-left:4px}#scName{min-width:120px}.cap #hint{font-size:11px;white-space:normal;width:230px}}
+/* phones: a near-square view so the globe fills it and the page can still be scrolled around it; room between title and tools */
+@media(max-width:900px){main{align-content:start}}
+@media(max-width:760px){#art{height:min(56svh,calc(100vw + 24px));min-height:280px}}
+@media(max-width:420px){.mark{font-size:16px;gap:8px}.mid{gap:0;margin-left:8px}}
+/* touch screens: slider knobs big enough for a finger */
+@media(pointer:coarse){input[type=range]{height:32px}input[type=range]::-webkit-slider-thumb{width:22px;height:22px;margin-top:-11px}input[type=range]::-moz-range-thumb{width:20px;height:20px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 [hidden]{display:none!important}
 
-@keyframes mpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}#musicBtn[data-live='1'] svg{animation:mpulse .9s ease-in-out infinite}
+#spinBtn svg{fill:currentColor;stroke:none}#spinBtn .tPause,#spinBtn[aria-pressed=true] .tPlay{display:none}#spinBtn[aria-pressed=true] .tPause{display:block}#musicBtn .spk{fill:currentColor}#musicBtn .mOn,#musicBtn[aria-pressed=true] .mOff{display:none}#musicBtn[aria-pressed=true] .mOn{display:block}
 .addfig{display:flex;flex-wrap:wrap;gap:6px}
 .addfig button{font-size:12px;padding:4px 10px;border-radius:999px;border:1px dashed var(--faint)}
 .addfig button:hover{border-color:var(--ink)}
@@ -197,11 +202,11 @@ dialog video{display:block;max-width:100%;max-height:60vh;margin:12px auto;borde
       <div id="load">Loading the 3D engine…</div>
       <button id="fsBtn" type="button" aria-label="Full screen (F)" title="Full screen (F)" aria-pressed="false"><svg class="fo" viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg><svg class="fc" viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button>
     </div>
-    <div class="cap"><div><span id="stat" hidden></span><button id="capSave" type="button" class="tb" title="Save this globe to My designs"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Save</button></div><div class="zm"><button id="helpBtn" type="button" class="tb ic" aria-label="How to turn and zoom" aria-expanded="false" aria-controls="hint" title="How to turn and zoom"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><path d="M12 16.8v.2"/></svg></button><span id="hint" role="tooltip" hidden></span><span class="zb" role="group" aria-label="Zoom" hidden><button id="zOut" type="button" class="tb ic" aria-label="Smaller" title="Make the globe smaller (−, or scroll)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="zIn" type="button" class="tb ic" aria-label="Bigger" title="Make the globe bigger (+, or scroll)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></span></div></div>
+    <div class="cap"><div><button id="capSave" type="button" class="tb" title="Save this globe to My designs"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Save</button></div><div class="zm"><button id="helpBtn" type="button" class="tb ic" aria-label="How to turn and zoom" aria-expanded="false" aria-controls="hint" title="How to turn and zoom"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><path d="M12 16.8v.2"/></svg></button><span id="hint" role="tooltip" hidden></span></div></div>
     <div id="mot" role="group" aria-label="Play">
       <button id="shakeBtn" class="rb" type="button" aria-label="Shake" title="Shake, and keep it snowing while the music plays (S shakes once)" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/><path d="m9 4 3 2 3-2M9 20l3-2 3 2M4.2 10.4l2.6-1.6-.2-3.2M17.4 18.4l-.2-3.2 2.6-1.6M4.2 13.6l2.6 1.6-.2 3.2M17.4 5.6l-.2 3.2 2.6 1.6"/></svg></button>
-      <button id="spinBtn" class="rb" type="button" aria-label="Turn" title="Turn the view slowly (T)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><polyline points="21 3 21 9 15 9"/></svg></button>
-      <button id="musicBtn" class="rb" type="button" aria-label="Music" title="Play a music box tune (M)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
+      <button id="spinBtn" class="rb" type="button" aria-label="Turn" title="Turn the globe slowly (T)" aria-pressed="false"><svg class="tPlay" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="tPause" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5.5" width="3.6" height="13" rx=".8"/><rect x="13.9" y="5.5" width="3.6" height="13" rx=".8"/></svg></button>
+      <button id="musicBtn" class="rb" type="button" aria-label="Music" title="Play the music box tune (M)" aria-pressed="false"><svg class="mOff" viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg><svg class="mOn" viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.5a7.8 7.8 0 0 1 0 11"/></svg></button>
       <span class="qpick"><span class="pn">Scene</span><span class="qpal"><button type="button" class="pnav" id="scPrev" aria-label="Previous scene" title="Previous scene">&lsaquo;</button><button type="button" id="scName" title="Start this scene again"></button><button type="button" class="pnav" id="scNext" aria-label="Next scene" title="Next scene">&rsaquo;</button></span></span>
     </div>
   </section>
@@ -314,8 +319,9 @@ const C = [
   {k:'spot', s:'sLight', l:'Spotlight', min:0, max:1, st:.01, d:.45, f:pct},
   {k:'glow', s:'sLight', l:'Glow of lit windows and lamps', min:0, max:1, st:.01, d:.55, f:pct},
   {k:'hilite', s:'sLight', l:'Glass highlights', min:0, max:1, st:.01, d:.7, f:pct},
-  {k:'spin', s:'sLight', t:'check', l:'Turntable (the view turns slowly)', d:true},
-  {k:'mvol', s:'sMusic', l:'Music volume', min:0, max:1, st:.01, d:.35, f:pct},
+  {k:'spin', s:'sLight', t:'check', l:'Turntable (the globe turns slowly)', d:true},
+  {k:'walk', s:'sLight', t:'check', l:'Walk around the globe instead (the light swings across it)', d:false},
+  {k:'mvol', s:'sMusic', l:'Music volume', min:0, max:1, st:.01, d:.3, f:pct},
   {k:'mwind', s:'sMusic', t:'check', l:'Wind down and stop, like a real music box', d:true},
   {k:'shakeBells', s:'sMusic', t:'check', l:'Sleigh bells when you shake the globe', d:false},
   {k:'fs', s:'sFig', fig:1, l:'Size', min:.4, max:1.6, st:.01, d:1, f:x2},
@@ -409,8 +415,8 @@ try { S = clean(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) {}
 S = S || clean(GD);
 // every visit opens snowing and turning, even if Shake or Turn was switched off last time
 S.snowing = true; S.spin = true;
-// once per browser: a globe saved before the ovals takes its scene's shape (tree tall, forest and village wide)
-try { if (!localStorage.getItem('sg-shape1')) { const pk = S.figs.map(f => f.t).join(','), pm = PRESETS.find(q => (q.v.figs || []).map(f => f.t).join(',') === pk); if (pm) S.shape = pm.v.shape || 'round'; localStorage.setItem('sg-shape1', '1'); } } catch (e) {}
+// once per browser: music moves to the new 30% starting volume
+try { if (!localStorage.getItem('sg-vol30')) { S.mvol = .3; localStorage.setItem('sg-vol30', '1'); } } catch (e) {}
 const curF = () => S.figs[S.sel];
 
 // Build the control rows
@@ -423,7 +429,7 @@ for (const box of ['sGlobe', 'sBase', 'sSnow', 'sLight', 'sMusic', 'sFig']) $(bo
 $('sMusic').appendChild($('vmusic').closest('label'));   // the video option goes last, under the music settings
 $('bsw').innerHTML = BACKSW.map(([c, n]) => `<button type="button" data-c="${c}" style="background:${c}" title="${n}" aria-label="Backdrop ${n}"></button>`).join('');
 // Scene picker under the globe: arrows step through the scenes; the name starts the current one again
-// start on the scene whose figures match the globe as it opens (a saved globe may have been changed since)
+// the Scene picker shows the scene the globe opened on
 const figKey = v => (v.figs || []).map(f => f.t).join(',');
 // every visit opens on one of the scenes at random, never the one shown last time
 { const last = PRESETS.findIndex(p => figKey(p.v) === figKey(S));
@@ -462,9 +468,8 @@ function showFigs() {
   if (f) document.querySelector('label[for=fc] span').textContent = 'Color of the ' + FIGS[f.t].what;
 }
 function showStat() {
-  $('spinBtn').setAttribute('aria-pressed', String(!!S.spin));
+  $('spinBtn').setAttribute('aria-pressed', String(!!S.spin)); $('spinBtn').title = (S.spin ? 'Stop turning' : 'Turn the globe slowly') + ' (T)';
   $('shakeBtn').setAttribute('aria-pressed', String(!!S.snowing));
-  $('stat').textContent = `${S.figs.length} figure${S.figs.length === 1 ? '' : 's'} · ${Math.round(S.count).toLocaleString()} flakes`;
   $('dot').style.background = S.flakeCol === '#ffffff' ? '#8fc3e8' : S.flakeCol;
 }
 function sync() {
@@ -495,7 +500,10 @@ function btns() { $('undo').disabled = hi <= 0; $('redo').disabled = hi >= hist.
 let rebuild = () => {}, frame = () => {}, shake = () => {}, music = null, lastShake = 0;
 function go(d) {
   const n = hi + d; if (n < 0 || n >= hist.length) return;
-  hi = n; S = JSON.parse(hist[hi]); sync(); btns(); save(); rebuild('all');
+  const was = S; hi = n; S = JSON.parse(hist[hi]); sync(); btns(); save(); rebuild('all');
+  if (was.shape !== S.shape || was.gsize !== S.gsize || was.base !== S.base) frame();
+  if (was.spin && !S.spin) goHome();
+  curP = Math.max(0, PRESETS.findIndex(p => figKey(p.v) === figKey(S))); showScene();
 }
 function apply(o, msg) {
   const d = clean(o);
@@ -733,8 +741,8 @@ inner.environment = envTex;
 const iHemi = new THREE.HemisphereLight(0xffffff, 0x9a948a, .45);
 const iKey = new THREE.DirectionalLight(0xffffff, 1.0);
 const iLamps = [new THREE.PointLight(0xffb060, 0, 10, 2), new THREE.PointLight(0xffb060, 0, 10, 2)];
-inner.add(iHemi, iKey, ...iLamps);
-const innerG = new THREE.Group(); inner.add(innerG);
+inner.add(iHemi, iKey);
+const innerG = new THREE.Group(); inner.add(innerG); innerG.add(...iLamps);   // lanterns turn with the globe; the studio lamps stay put
 let rtIn = null;
 // The inside is drawn into a hidden picture of its own, already bent by the water: every point of every figure,
 // the mound and each flake is moved to where the water makes it appear (see LENS_GLSL). The dome then lays that
@@ -1590,6 +1598,8 @@ const MAXF = 5000;
 const P = new Float32Array(MAXF * 3), V = new Float32Array(MAXF * 3), ST = new Uint8Array(MAXF);
 const FS = new Float32Array(MAXF), FG = new Float32Array(MAXF), FV = new Float32Array(MAXF), FU = new Float32Array(MAXF), FK = new Float32Array(MAXF);
 const FX = new Float32Array(MAXF), FZ = new Float32Array(MAXF), RT = new Float32Array(MAXF);
+// a flake's drawn size: glitter a little bigger, and all a little bigger on a light backdrop so they still show
+const flakeSize = (i, g) => S.flake * .1 * FS[i] * (g ? 1.15 : 1) * (S.backdrop !== 'dark' ? 1.15 : 1);
 const aSize = new Float32Array(MAXF), aGlit = new Float32Array(MAXF), aPh = new Float32Array(MAXF);
 const snowGeo = new THREE.BufferGeometry();
 snowGeo.setAttribute('position', new THREE.BufferAttribute(P, 3).setUsage(THREE.DynamicDrawUsage));
@@ -1641,7 +1651,7 @@ function seedSnow() {
   snowGeo.attributes.position.needsUpdate = true; snowGeo.attributes.aPh.needsUpdate = true;
 }
 function snowLook() {
-  for (let i = 0; i < MAXF; i++) { const g = FG[i] < S.glitter; aGlit[i] = g ? 1 : 0; aSize[i] = S.flake * .1 * FS[i] * (g ? 1.15 : 1) * (S.backdrop !== 'dark' ? 1.15 : 1); }
+  for (let i = 0; i < MAXF; i++) { const g = FG[i] < S.glitter; aGlit[i] = g ? 1 : 0; aSize[i] = flakeSize(i, g); }
   snowGeo.attributes.aGlit.needsUpdate = true; snowGeo.attributes.aSize.needsUpdate = true;
   snowGeo.setDrawRange(0, Math.round(S.count));
   const lt = S.backdrop !== 'dark'; SU.uEdge.value = lt ? .62 : 0;
@@ -1704,12 +1714,12 @@ function loopSnow(t, len) {
   for (let i = 0; i < n; i++) {
     const k = 3 * i;
     let x = FX[i] * G.rg * .92, z = FZ[i] * G.rg * .92;
-    if (FU[i] < .3) { P[k] = x; P[k + 1] = G.mY(x, z) + .006 * R; P[k + 2] = z; aSize[i] = S.flake * .1 * FS[i]; continue; }
+    if (FU[i] < .3) { P[k] = x; P[k + 1] = G.mY(x, z) + .006 * R; P[k + 2] = z; aSize[i] = flakeSize(i, aGlit[i]); continue; }
     const r = Math.hypot(x, z) / G.sx, top = cy + Math.sqrt(Math.max(0, Rin * Rin - r * r)) * .9 * G.sy, bot = G.mY(x, z) + .01 * R;
     const f = ((FU[i] * 7.31 + FK[i] * ph) % 1 + 1) % 1, a = .06 * R;
     x += a * Math.sin(TAU * ph + aPh[i]); z += a * Math.cos(TAU * ph + aPh[i]);
     P[k] = x; P[k + 1] = top - f * (top - bot); P[k + 2] = z;
-    aSize[i] = S.flake * .1 * FS[i] * (aGlit[i] ? 1.15 : 1) * smooth(0, .06, f) * (1 - smooth(.94, 1, f));
+    aSize[i] = flakeSize(i, aGlit[i]) * smooth(0, .06, f) * (1 - smooth(.94, 1, f));
   }
   snowGeo.attributes.position.needsUpdate = true; snowGeo.attributes.aSize.needsUpdate = true;
 }
@@ -1731,8 +1741,21 @@ shake = (str = 1) => {
 function wobble(dt) {
   wob.t += dt;
   const e = wob.a * Math.exp(-wob.t * 2.4), z = e * Math.sin(wob.t * 11), x = e * .6 * Math.sin(wob.t * 11 + 1.3);
-  globeG.rotation.set(x, 0, z); innerG.rotation.set(x, 0, z);
+  wob.x = x; wob.z = z; pose();
   return e > .0005;
+}
+// Turn spins the globe on its own axis under the fixed studio lamp, so the shadow and the glints on the glass stay
+// where they are while the figures go round. Dragging still walks the eye around the globe.
+let gA = 0, castT = 0;
+function baseCastsTurn() {
+  for (const m of baseMeshes) m.cast.rotation.y = m.mesh.rotation.y + gA;
+  const now = performance.now(); if (now - castT > 120) { castT = now; caustics(); }
+}
+function pose() {
+  globeG.rotation.set(wob.x || 0, gA, wob.z || 0); innerG.rotation.set(wob.x || 0, gA, wob.z || 0);
+  globeG.updateMatrixWorld(true); innerG.updateMatrixWorld(true);
+  if (S.base === 'plinth') baseCastsTurn();
+  dirty = true;
 }
 
 // ---------- Putting it together ----------
@@ -1832,7 +1855,8 @@ function draw() {
 // Orbit: drag toward you (down) to look in from above; drag away (up) to look from lower down; sideways to turn.
 const orb = {target:new THREE.Vector3(), r:60, phi:1.2, theta:.4}, HOME_TH = .35;
 let spinBack = null;
-function goHome() { const d = ((HOME_TH - orb.theta) % TAU + TAU * 1.5) % TAU - Math.PI; spinBack = {t0:performance.now(), from:orb.theta, d, ms:600 + 900 * Math.abs(d) / Math.PI}; }
+// glide back to the start by the shorter way: the globe to its first angle, or (walking) the eye to the first view
+function goHome(walk = S.walk) { const h = walk ? HOME_TH : 0, from = walk ? orb.theta : gA, d = ((h - from) % TAU + TAU * 1.5) % TAU - Math.PI; spinBack = {t0:performance.now(), from, d, h, walk, ms:600 + 900 * Math.abs(d) / Math.PI}; }
 const PHI_MIN = .25, PHI_MAX = 1.72;
 function place() {
   orb.phi = clamp(orb.phi, PHI_MIN, PHI_MAX);
@@ -1857,15 +1881,18 @@ const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 function aim(e) { const b = canvas.getBoundingClientRect(); ndc.set((e.clientX - b.left) / b.width * 2 - 1, -(e.clientY - b.top) / b.height * 2 + 1); ray.setFromCamera(ndc, camera); }
 function waterRay(e) {
   aim(e);
-  const o = ray.ray.origin, d = ray.ray.direction, C = new THREE.Vector3(0, G.cy, 0), K = new THREE.Vector3(G.sx, G.sy, G.sx);
-  const os = o.clone().sub(C).divide(K), ds = d.clone().divide(K);
-  const A = ds.lengthSq(), b = os.dot(ds), c = os.lengthSq() - G.R * G.R, disc = b * b - A * c;
+  // bent the same way the drawing bends the inside (see lensPt): in the sphere the oval is stretched from, then back
+  const C = new THREE.Vector3(0, G.cy, 0), K = DU.uK.value, Rl = lensU.uLR.value;
+  const os = ray.ray.origin.clone().sub(C).divide(K), ds = ray.ray.direction.clone().divide(K).normalize();
+  const b = os.dot(ds), c = os.lengthSq() - Rl * Rl, disc = b * b - c;
   if (disc < 0) return null;
-  const P = o.clone().addScaledVector(d, (-b - Math.sqrt(disc)) / A), n = P.clone().sub(C).divide(K).divide(K).normalize();
-  const eta = 1 / 1.33, ci = -n.dot(d), k = 1 - eta * eta * (1 - ci * ci);
-  return {P, d:d.clone().multiplyScalar(eta).addScaledVector(n, eta * ci - Math.sqrt(Math.max(k, 0))).normalize()};
+  const Ps = os.addScaledVector(ds, -b - Math.sqrt(disc)), n = Ps.clone().divideScalar(Rl);
+  const eta = 1 / 1.33, ci = -n.dot(ds), k = 1 - eta * eta * (1 - ci * ci);
+  const rs = ds.multiplyScalar(eta).addScaledVector(n, eta * ci - Math.sqrt(Math.max(k, 0)));
+  return {P:Ps.multiply(K).add(C), d:rs.multiply(K).normalize()};
 }
-const onPlane = (w, y) => w.d.y < -1e-4 ? (() => { const t = (y - w.P.y) / w.d.y; return [w.P.x + w.d.x * t, w.P.z + w.d.z * t]; })() : null;
+// where the pointer's bent ray meets the snow at height y, in the globe's own frame (it may be turned)
+const onPlane = (w, y) => w.d.y < -1e-4 ? (() => { const t = (y - w.P.y) / w.d.y, x = w.P.x + w.d.x * t, z = w.P.z + w.d.z * t, c = Math.cos(gA), s = Math.sin(gA); return [x * c - z * s, x * s + z * c]; })() : null;
 // ---------- Handles ----------
 // The handles are drawn over the view, not inside the water, so they stay crisp at any zoom and never reach an
 // export. Where they point at something inside the globe, the point is bent by the same water lens the renderer
@@ -1911,7 +1938,7 @@ function pickAt(cx, cy, pad) {
   S.figs.forEach((f, i) => {
     const r = figRect(i); if (!r) return;
     if (cx < r.x0 - pad || cx > r.x1 + pad || cy < r.y0 - pad || cy > r.y1 + pad) return;
-    const d = figObjs[i].position.distanceTo(camera.position);
+    const d = _c.setFromMatrixPosition(figObjs[i].matrixWorld).distanceTo(camera.position);
     if (d < bd) { bd = d; best = i; }
   });
   return best;
@@ -1937,7 +1964,7 @@ function updHud() {
   hChip.hidden = !r;
   if (!r) return;
   const f = S.figs[sel], [x, y, z] = figPos(f), rr = ringR(sel), a = f.ft * DEG;
-  const [tx, ty] = toScreen(V3(x + Math.sin(a) * rr, y + .02 * G.R, z + Math.cos(a) * rr));
+  const [tx, ty] = toScreen(V3(x + Math.sin(a) * rr, y + .02 * G.R, z + Math.cos(a) * rr).applyMatrix4(innerG.matrixWorld));
   hTurn.setAttribute('transform', `translate(${tx} ${ty})`);
   const cx = (r.x0 + r.x1) / 2, ky = Math.max(r.y0 - 26, 52);
   hSize.setAttribute('transform', `translate(${cx} ${ky})`);
@@ -1959,7 +1986,7 @@ function selectFig(i) { S.sel = i; selOn = true; sync(); placeRing(); dirty = tr
 function removeFig() { if (!S.figs.length) return; S.figs.splice(S.sel, 1); S.sel = Math.max(0, S.sel - 1); hoverI = -1; sync(); commit(); rebuild(); }
 function dupFig() {
   const f = curF(); if (!f || S.figs.length >= MAXFIG) return;
-  const th = orb.theta; let fx = f.fx + Math.cos(th) * .2, fz = f.fz - Math.sin(th) * .2;
+  const th = orb.theta - gA; let fx = f.fx + Math.cos(th) * .2, fz = f.fz - Math.sin(th) * .2;
   const m = Math.hypot(fx, fz); if (m > 1) { fx /= m; fz /= m; }
   S.figs.push({...f, fx:Math.round(fx * 100) / 100, fz:Math.round(fz * 100) / 100});
   S.sel = S.figs.length - 1; selOn = true; sync(); commit(); rebuild();
@@ -1989,11 +2016,12 @@ addEventListener('pointermove', e => {
 const kup = e => { if (!kdrag || e.pointerId !== kdrag.id) return; kdrag = null; hud.classList.remove('grabbing'); settle(); };
 addEventListener('pointerup', kup); addEventListener('pointercancel', kup);
 
-// Pointer on the view: a figure (or the ring of the selected one) drags across the snow; anywhere else turns the view.
+// Pointer on the view: a figure (or the ring of the selected one) drags across the snow; anywhere else walks the eye around the globe.
 const ptrs = new Map(); let pinch = 0, drag = null, flick = [], downAt = null;
 const local = e => { const b = canvas.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
 canvas.tabIndex = 0;
 canvas.addEventListener('pointerdown', e => {
+  if (spinBack && spinBack.walk) spinBack = null;   // looking around overrides the glide back
   if (busy) return;
   canvas.focus({preventScroll:true});
   canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY, dx:0}); pinch = 0;
@@ -2089,15 +2117,15 @@ setTimeout(() => { shake(1); animating = true; }, 700);
   requestAnimationFrame(loop);
   if (busy) return;
   const dt = lastT ? Math.min((now - lastT) / 1000, .05) : 0; lastT = now;
-  if (S.spin && !ptrs.size) { if (lastSpin) { orb.theta += Math.min(now - lastSpin, 100) / 1000 * .25; place(); } lastSpin = now; spinBack = null; }
+  if (S.spin && !ptrs.size && !(spinBack && spinBack.walk !== !!S.walk)) { if (lastSpin) { const da = Math.min(now - lastSpin, 100) / 1000 * .25; if (S.walk) { orb.theta += da; place(); } else { gA = (gA - da) % TAU; pose(); } } lastSpin = now; if (spinBack && spinBack.walk === !!S.walk) spinBack = null; }
   else {
     lastSpin = 0;
-    // when Turn is switched off, glide back to the starting view by the shorter way, easing in and out
-    if (spinBack && !ptrs.size) {
-      const u = Math.min(1, (now - spinBack.t0) / spinBack.ms), e = u * u * (3 - 2 * u);
-      orb.theta = spinBack.from + spinBack.d * e; place();
-      if (u >= 1) { orb.theta = HOME_TH; spinBack = null; }
-    } else if (ptrs.size) spinBack = null;
+    // when Turn is switched off, the globe turns back to where it started by the shorter way, easing in and out
+    if (spinBack && !(spinBack.walk && ptrs.size)) {
+      const u = Math.min(1, (now - spinBack.t0) / spinBack.ms), e = u * u * (3 - 2 * u), v = u >= 1 ? spinBack.h : spinBack.from + spinBack.d * e;
+      if (spinBack.walk) { orb.theta = v; place(); } else { gA = v; pose(); }
+      if (u >= 1) spinBack = null;
+    }
   }
   if (animating && dt) {
     stepSnow(dt);
@@ -2122,6 +2150,7 @@ function onInput(e) {
     if (!c.t) { $(c.k + '-o').textContent = c.f(+t.value); fill(t); }
     showStat();
     if (c.k === 'spin' && !S.spin) goHome();
+    if (c.k === 'walk') goHome(!S.walk);   // the old way of turning glides back to its start
     if (c.k === 'snowing') { if (S.snowing) animating = true; return; }
     if (c.s === 'sMusic') { if (music) music.vol(); return; }
     if (c.fig) { showFigs(); clearTimeout(figTimer); figTimer = setTimeout(() => rebuild(), 30); } else rebuild();
@@ -2176,14 +2205,6 @@ $('scPrev').onclick = () => pickScene(curP - 1);
 $('scNext').onclick = () => pickScene(curP + 1);
 $('scName').onclick = () => pickScene(curP);
 $('capSave').onclick = () => { $('dsave').click(); };
-// zoom buttons: glide the camera in or out a step
-let zAnim = 0;
-function zoomStep(f) {
-  const r0 = orb.r, r1 = r0 * f, t0 = performance.now(); cancelAnimationFrame(zAnim); spinBack = null;
-  (function st(now) { const u = Math.min(1, (now - t0) / 260), e = u * (2 - u); orb.r = r0 + (r1 - r0) * e; place(); if (u < 1) zAnim = requestAnimationFrame(st); })(t0);
-}
-$('zIn').onclick = () => zoomStep(1 / 1.2);
-$('zOut').onclick = () => zoomStep(1.2);
 $('undo').onclick = () => go(-1);
 $('redo').onclick = () => go(1);
 $('frame').onclick = () => frame();
@@ -2210,7 +2231,7 @@ addEventListener('keydown', e => {
   if (typing || e.metaKey || e.ctrlKey || e.altKey || $('dlg').open) return;
   const ae = document.activeElement, free = !ae || ae === document.body || ae === canvas, f = placing && selOn && curF();
   if (f && free && !busy) {
-    const th = orb.theta, st = e.shiftKey ? .01 : .04;
+    const th = orb.theta - gA, st = e.shiftKey ? .01 : .04;
     const mv = {ArrowLeft:[-Math.cos(th), Math.sin(th)], ArrowRight:[Math.cos(th), -Math.sin(th)], ArrowUp:[-Math.sin(th), -Math.cos(th)], ArrowDown:[Math.sin(th), Math.cos(th)]}[e.key];
     let keys = null;
     if (mv) { let fx = f.fx + mv[0] * st, fz = f.fz + mv[1] * st; const m = Math.hypot(fx, fz); if (m > 1) { fx /= m; fz /= m; } f.fx = Math.round(fx * 100) / 100; f.fz = Math.round(fz * 100) / 100; keys = ['fx', 'fz']; }
@@ -2317,7 +2338,7 @@ music = (() => {
   const SEMI = {C:0, D:2, E:4, F:5, G:7, A:9, B:11};
   const midi = p => { const m = p.match(/^([A-G])(#?)(\d)$/); return 12 * (+m[3] + 1) + SEMI[m[1]] + (m[2] ? 1 : 0); };
   const PARTS = [[1, 1, 1.2], [1.0023, .4, 1.0], [2, .16, .5]];   // ratio, level, decay (s)
-  let ac = null, master, rev, tone, bus = null, on = false, timer = 0, dest = null, meter = null, Q = [];
+  let ac = null, master, rev, tone, bus = null, on = false, timer = 0, dest = null, Q = [];
   function pump() {
     if (!ac || !Q.length) return;
     const lim = ac.currentTime + 1.2, keep = [];
@@ -2333,9 +2354,6 @@ music = (() => {
     tone = ac.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 5200; tone.Q.value = .3;
     const lim = ac.createDynamicsCompressor(); lim.threshold.value = -10; lim.knee.value = 6; lim.ratio.value = 8; lim.attack.value = .003; lim.release.value = .25;
     master.connect(lim); lim.connect(ac.destination); vol();
-    meter = ac.createAnalyser(); meter.fftSize = 1024; lim.connect(meter);
-    const mb = new Float32Array(1024);
-    setInterval(() => { let p = 0; if (on && ac.state === 'running') { meter.getFloatTimeDomainData(mb); for (const v of mb) p = Math.max(p, Math.abs(v)); } btn.dataset.live = p > .002 ? '1' : ''; }, 150);
     // a little room around the box: a short, soft reverb from decaying noise
     rev = ac.createConvolver(); const len = ac.sampleRate * 1.2 | 0, ir = ac.createBuffer(2, len, ac.sampleRate);
     for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
@@ -2456,7 +2474,7 @@ music = (() => {
     if (ac.state !== 'running') ac.resume().catch(() => {});
     setTimeout(() => { if (on && ac.state !== 'running') toast('Your browser is holding back sound for this page. Click Music again, or allow sound for the site.'); }, 800); shuffleStart(); newBus(); announce = true; loop(ac.currentTime + .1); pump(); }
   function set(v) {
-    on = v; btn.setAttribute('aria-pressed', String(on)); if (on) animating = true;
+    on = v; btn.setAttribute('aria-pressed', String(on)); btn.title = (on ? 'Stop' : 'Play') + ' the music box tune (M)'; if (on) animating = true;
     if (on) play();
     else { clearTimeout(timer); Q = []; if (bus) { fadeOut(bus, FADE_OUT); bus = null; } }
   }
@@ -2484,33 +2502,215 @@ music = (() => {
     shuffleStart(); while (t < t0 + len) t = tune(bus, t, false, nextKey()) + 1.6;
     bus.gain.setValueAtTime(1, t0 + len - .9); bus.gain.linearRampToValueAtTime(0, t0 + len); pump();
   }
-  function after(wasOn) { if (bus) { const b = bus; bus = null; b.gain.cancelScheduledValues(ac.currentTime); b.gain.setTargetAtTime(0, ac.currentTime, .05); setTimeout(() => b.disconnect(), 500); } on = false; if (wasOn) set(true); }
-  return {get on() { return on; }, toggle:() => set(!on), play, vol, jingle, track, forVideo, after};
+  function after(wasOn) { if (!wasOn) Q = []; if (bus) { const b = bus; bus = null; b.gain.cancelScheduledValues(ac.currentTime); b.gain.setTargetAtTime(0, ac.currentTime, .05); setTimeout(() => b.disconnect(), 500); } on = false; if (wasOn) set(true); }
+  // For video made frame by frame: the same tunes, played into a buffer instead of the speakers, as fast as the
+  // computer can. The live engine is set aside for the moment and put back before rendering starts.
+  function offline(len, sr = 48000) {
+    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!OAC) return null;
+    const keep = {ac, master, rev, tone, bus, Q, noiseBuf};
+    const oc = ac = new OAC(2, Math.ceil(len * sr), sr); noiseBuf = null; Q = [];
+    master = ac.createGain(); master.gain.value = S.mvol * S.mvol * 1.1;
+    tone = ac.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 5200; tone.Q.value = .3;
+    const lim = ac.createDynamicsCompressor(); lim.threshold.value = -10; lim.knee.value = 6; lim.ratio.value = 8; lim.attack.value = .003; lim.release.value = .25;
+    master.connect(lim); lim.connect(ac.destination);
+    rev = ac.createConvolver(); const n = ac.sampleRate * 1.2 | 0, ir = ac.createBuffer(2, n, ac.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); }
+    rev.buffer = ir; const wet = ac.createGain(), dk = ac.createBiquadFilter(); dk.type = 'lowpass'; dk.frequency.value = 3500; wet.gain.value = .14; rev.connect(dk); dk.connect(wet); wet.connect(master);
+    tone.connect(master); tone.connect(rev);
+    bus = ac.createGain(); bus.connect(tone);
+    // swell in, and fade out over the last moment so the loop joins without a click
+    bus.gain.setValueAtTime(0, 0); bus.gain.linearRampToValueAtTime(1, .6); bus.gain.setValueAtTime(1, len - .9); bus.gain.linearRampToValueAtTime(0, len);
+    let t = .02; shuffleStart(); while (t < len) t = tune(bus, t, false, nextKey()) + 1.6;
+    for (const e of Q) if (e[0] < len) e[1]();
+    ({ac, master, rev, tone, bus, Q, noiseBuf} = keep);
+    return oc.startRendering();
+  }
+  return {get on() { return on; }, toggle:() => set(!on), play, vol, jingle, track, forVideo, after, offline};
 })();
 
-// Looping video: recorded in real time from the view, with the snow on its repeating paths.
+// ---------- MP4 file writer ----------
+// Wraps H.264 video (and AAC sound) from the browser's own encoders into an .mp4 file: the media, then the index
+// of where each frame sits. Small on purpose: one video track, one optional audio track, nothing streamed.
+function mp4File(v, a) {
+  const te = new TextEncoder();
+  const u32 = n => [n >>> 24 & 255, n >>> 16 & 255, n >>> 8 & 255, n & 255], u16 = n => [n >> 8 & 255, n & 255];
+  const cat = parts => { let n = 0; for (const p of parts) n += p.length; const o = new Uint8Array(n); let k = 0; for (const p of parts) { o.set(p, k); k += p.length; } return o; };
+  const box = (type, ...parts) => { const body = cat(parts.map(p => { if (typeof p === 'number') throw new Error('mp4 part'); return p instanceof Uint8Array ? p : new Uint8Array(p); })); return cat([new Uint8Array(u32(body.length + 8)), te.encode(type), body]); };
+  const full = (type, ver, flags, ...parts) => box(type, [ver, flags >> 16 & 255, flags >> 8 & 255, flags & 255], ...parts);
+  const MATRIX = [...u32(0x10000), ...u32(0), ...u32(0), ...u32(0), ...u32(0x10000), ...u32(0), ...u32(0), ...u32(0), ...u32(0x40000000)];
+  const MS = 1000;
+  // the media: all video frames, then all sound, each run one chunk
+  const vData = cat(v.chunks.map(c => c.data)), aData = a ? cat(a.chunks.map(c => c.data)) : new Uint8Array(0);
+  const ftyp = box('ftyp', te.encode('isom'), u32(512), te.encode('isomiso2avc1mp41'));
+  const mdatHead = 8, vOff = ftyp.length + mdatHead, aOff = vOff + vData.length;
+  const mdat = cat([new Uint8Array(u32(mdatHead + vData.length + aData.length)), te.encode('mdat'), vData, aData]);
+  const dur = (n, ts) => Math.round(n / ts * MS);
+  function stbl(sampleEntry, tr, off) {
+    const n = tr.chunks.length, parts = [full('stsd', 0, 0, u32(1), sampleEntry)];
+    parts.push(full('stts', 0, 0, u32(1), u32(n), u32(tr.delta)));
+    if (tr.ctts) parts.push(full('ctts', 0, 0, u32(n), tr.ctts.flatMap(o => [...u32(1), ...u32(o)])));
+    if (tr.sync) { const ks = tr.chunks.map((c, i) => c.key ? i + 1 : 0).filter(Boolean); parts.push(full('stss', 0, 0, u32(ks.length), ks.flatMap(k => u32(k)))); }
+    parts.push(full('stsc', 0, 0, u32(1), u32(1), u32(n), u32(1)));
+    parts.push(full('stsz', 0, 0, u32(0), u32(n), tr.chunks.flatMap(c => u32(c.data.length))));
+    parts.push(full('stco', 0, 0, u32(1), u32(off)));
+    return box('stbl', ...parts);
+  }
+  const dinf = box('dinf', full('dref', 0, 0, u32(1), full('url ', 0, 1)));
+  function trak(id, kind, tr, entry, off, cap) {
+    // cap: the sound is cut to the picture's length, so the file loops exactly
+    const mediaDur = tr.chunks.length * tr.delta, movieDur = cap ? Math.min(cap, dur(mediaDur - (tr.skip || 0), tr.ts)) : dur(mediaDur, tr.ts);
+    const isV = kind === 'vide';
+    const tkhd = full('tkhd', 0, 3, u32(0), u32(0), u32(id), u32(0), u32(movieDur), u32(0), u32(0), u16(0), u16(isV ? 0 : 1), u16(isV ? 0 : 0x100), u16(0), MATRIX,
+      u32(isV ? tr.w << 16 : 0), u32(isV ? tr.h << 16 : 0));
+    // an edit list trims the encoder's start-up delay, so picture and sound start together at zero
+    const edts = tr.skip || cap ? box('edts', full('elst', 0, 0, u32(1), u32(movieDur), u32(tr.skip), u32(0x10000))) : new Uint8Array(0);
+    const mdhd = full('mdhd', 0, 0, u32(0), u32(0), u32(tr.ts), u32(mediaDur), u16(0x55c4), u16(0));
+    const hdlr = full('hdlr', 0, 0, u32(0), te.encode(kind), u32(0), u32(0), u32(0), te.encode(isV ? 'VideoHandler\0' : 'SoundHandler\0'));
+    const mhd = isV ? full('vmhd', 0, 1, u16(0), u16(0), u16(0), u16(0)) : full('smhd', 0, 0, u16(0), u16(0));
+    return { box:box('trak', tkhd, edts, box('mdia', mdhd, hdlr, box('minf', mhd, dinf, stbl(entry, tr, off)))), movieDur };
+  }
+  const avc1 = box('avc1', new Array(6).fill(0), u16(1), u16(0), u16(0), new Array(12).fill(0), u16(v.w), u16(v.h), u32(0x480000), u32(0x480000), u32(0), u16(1),
+    new Array(32).fill(0), u16(0x18), u16(0xffff), box('avcC', v.desc));
+  const tv = trak(1, 'vide', v, avc1, vOff), traks = [tv.box];
+  let movieDur = tv.movieDur;
+  if (a) {
+    const asc = a.desc, desc = (tag, body) => [tag, body.length, ...body];
+    const dcd = desc(4, [0x40, 0x15, 0, 0, 0, ...u32(a.bitrate), ...u32(a.bitrate), ...desc(5, [...asc])]);
+    const esd = desc(3, [0, 0, 0, ...dcd, ...desc(6, [2])]);
+    const mp4a = box('mp4a', new Array(6).fill(0), u16(1), new Array(8).fill(0), u16(a.ch), u16(16), u16(0), u16(0), u32(a.ts << 16), full('esds', 0, 0, esd));
+    const ta = trak(2, 'soun', a, mp4a, aOff, tv.movieDur); traks.push(ta.box);
+  }
+  const mvhd = full('mvhd', 0, 0, u32(0), u32(0), u32(MS), u32(movieDur), u32(0x10000), u16(0x100), new Array(10).fill(0), MATRIX, new Array(24).fill(0), u32(a ? 3 : 2));
+  return new Blob([ftyp, mdat, box('moov', mvhd, ...traks)], {type:'video/mp4'});
+}
+
+// ---------- Looping video, made frame by frame ----------
+// Each frame is drawn and handed to the browser's video encoder one at a time, so every frame is there and smooth
+// on any computer, it usually takes less time than the clip lasts, and switching tabs can't spoil it. The music is
+// played into a buffer the same way and encoded alongside. Browsers without these encoders record in real time.
+// a pause that lets the page update without timers, which browsers slow to once a second in a hidden tab
+const yieldNow = () => new Promise(r => { const ch = new MessageChannel(); ch.port1.onmessage = () => r(); ch.port2.postMessage(0); });
+const AVC = ['avc1.640028', 'avc1.4d0028', 'avc1.42e028', 'avc1.42001f'];
+async function videoPlan(W, Hh, fps) {
+  if (!window.VideoEncoder || !window.VideoFrame) return null;
+  const bitrate = Hh >= 1080 ? 16e6 : 8e6;
+  for (const codec of AVC) {
+    const cfg = {codec, width:W, height:Hh, bitrate, framerate:fps, avc:{format:'avc'}, latencyMode:'quality'};
+    try { if ((await VideoEncoder.isConfigSupported(cfg)).supported) return cfg; } catch (e) {}
+  }
+  return null;
+}
+async function audioPlan() {
+  if (!window.AudioEncoder || !window.AudioData) return null;
+  const cfg = {codec:'mp4a.40.2', sampleRate:48000, numberOfChannels:2, bitrate:192000};
+  try { if ((await AudioEncoder.isConfigSupported(cfg)).supported) return cfg; } catch (e) {}
+  return null;
+}
+// AAC needs a two-byte note of its kind, rate and channels; the encoder usually gives it, else it is made here
+const ascFor = (sr, ch) => { const i = [96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000].indexOf(sr); return new Uint8Array([(2 << 3) | (i >> 1), ((i & 1) << 7) | (ch << 3)]); };
+async function encodeAudio(buf, cfg) {
+  const chunks = []; let desc = null, err = null;
+  const enc = new AudioEncoder({output:(c, m) => { const d = new Uint8Array(c.byteLength); c.copyTo(d); chunks.push({data:d, ts:c.timestamp}); if (m && m.decoderConfig && m.decoderConfig.description) desc = new Uint8Array(m.decoderConfig.description); }, error:e => err = e});
+  enc.configure(cfg);
+  const L = buf.getChannelData(0), R = buf.getChannelData(1), F = 1024;
+  // a video carries the music at a full, steady level whatever the playback volume (peaks at about -2 dB)
+  let pk = 0; for (let i = 0; i < L.length; i++) pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i]));
+  const gain = pk > 1e-4 ? Math.min(12, .8 / pk) : 1;
+  if (gain !== 1) for (let i = 0; i < L.length; i++) { L[i] *= gain; R[i] *= gain; }
+  for (let i = 0; i < L.length; i += F) {
+    const n = Math.min(F, L.length - i), d = new Float32Array(n * 2); d.set(L.subarray(i, i + n)); d.set(R.subarray(i, i + n), n);
+    const ad = new AudioData({format:'f32-planar', sampleRate:cfg.sampleRate, numberOfFrames:n, numberOfChannels:2, timestamp:Math.round(i / cfg.sampleRate * 1e6), data:d});
+    enc.encode(ad); ad.close();
+  }
+  await enc.flush(); enc.close();
+  if (err || !chunks.length) return null;
+  // AAC starts with about 1024 samples of encoder warm-up; skip them so the sound lines up with the picture
+  return {chunks, desc:desc || ascFor(cfg.sampleRate, 2), ts:cfg.sampleRate, delta:1024, ch:2, bitrate:cfg.bitrate, skip:1024};
+}
+async function exportVideoFrames(vcfg, acfg) {
+  const len = +S.vlen, Hh = +S.vsize, W = Math.round(Hh * 16 / 9), fps = 30, N = Math.round(len * fps);
+  const w = view.clientWidth, h = view.clientHeight, pr = renderer.getPixelRatio(), aspect = camera.aspect;
+  const keep = {P:P.slice(), orb:{...orb, target:orb.target.clone()}, gA, wx:wob.x, wz:wob.z};
+  busy = true; let cancelled = false; stopVideo = () => { cancelled = true; };
+  const rv = ring.visible; ring.visible = false; hudOff(); DU.uReflK.value = reflBase;
+  wob.x = wob.z = 0; pose();
+  renderer.setPixelRatio(1); renderer.setSize(W, Hh, false);
+  camera.aspect = W / Hh; camera.updateProjectionMatrix();
+  const a0 = gA, th0 = orb.theta, gk = Math.max(1, Math.round(len * .35));
+  const at = t => {
+    loopSnow(t, len);
+    if (S.walk) { orb.theta = th0 + (S.vturn ? TAU * t / len : 0); place(); } else { gA = a0 - (S.vturn ? TAU * t / len : 0); pose(); }
+    SU.uSpin.value = TAU * gk * t / len;
+    draw();
+  };
+  // the music renders while the frames are drawn
+  const sound = acfg && S.vmusic ? music.offline(len) : null;
+  const chunks = []; let desc = null, err = null;
+  const enc = new VideoEncoder({output:(c, m) => { const d = new Uint8Array(c.byteLength); c.copyTo(d); chunks.push({data:d, key:c.type === 'key', ts:c.timestamp}); if (m && m.decoderConfig && m.decoderConfig.description) desc = new Uint8Array(m.decoderConfig.description); }, error:e => err = e});
+  enc.configure(vcfg);
+  let shown = -1;
+  for (let i = 0; i < N && !cancelled && !err; i++) {
+    at(i / fps);
+    const f = new VideoFrame(canvas, {timestamp:Math.round(i * 1e6 / fps), duration:Math.round(1e6 / fps), alpha:'discard'});
+    enc.encode(f, {keyFrame:i % (fps * 2) === 0}); f.close();
+    // keep only a few frames waiting at the encoder, and let the page breathe so the progress shows
+    while (enc.encodeQueueSize > 4) await (('ondequeue' in enc) ? new Promise(r => enc.addEventListener('dequeue', r, {once:true})) : yieldNow());
+    const pc = Math.floor(i / N * 100); if (pc !== shown && i % 6 === 0) { shown = pc; toast(`Making the video… ${pc}%. Press Export to stop.`, true); await yieldNow(); }
+  }
+  if (!cancelled && !err) await enc.flush().catch(e => err = e);
+  try { enc.close(); } catch (e) {}
+  let audio = null;
+  if (sound && !cancelled && !err) { toast('Adding the music…', true); try { audio = await encodeAudio(await sound, acfg); } catch (e) { audio = null; } }
+  stopVideo = null;
+  P.set(keep.P); snowGeo.attributes.position.needsUpdate = true; snowLook();
+  Object.assign(orb, keep.orb); gA = keep.gA; wob.x = keep.wx; wob.z = keep.wz; place(); pose();
+  renderer.setPixelRatio(pr); renderer.setSize(w, h, false);
+  camera.aspect = aspect; camera.updateProjectionMatrix(); place();
+  ring.visible = rv;
+  busy = false; $('xBtn').disabled = false; dirty = true;
+  toastEl.classList.remove('show');
+  if (cancelled) { toast('Stopped the video'); return true; }
+  if (err || !desc || chunks.length !== N) return false;   // let the real-time recorder try instead
+  // frames that come out of order (B-frames) get their display times written down
+  const D = 1000, order = chunks.map(c => Math.round(c.ts / (1e6 / fps)));
+  let ctts = null, skip = 0;
+  if (order.some((o, i) => o !== i)) { const delay = Math.max(0, ...order.map((o, i) => i - o)); ctts = order.map((o, i) => (o - i + delay) * D); skip = delay * D; }
+  const blob = mp4File({chunks, desc, w:W, h:Hh, ts:fps * D, delta:D, sync:true, ctts, skip}, audio);
+  const name = baseName() + '-loop-' + len + 's.mp4';
+  if (await offer(name, blob)) return true;
+  showDialog('video', URL.createObjectURL(blob));
+  return true;
+}
+
+// Looping video, recorded in real time from the view: for browsers without the encoders above.
 // MP4 (H.264) first, as in the other studios; WebM only where a browser can't record MP4
 const VTYPES = ['video/mp4;codecs=avc1.640028', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
 const vType = window.MediaRecorder ? VTYPES.find(t => MediaRecorder.isTypeSupported(t)) : null;
 const vExt = vType && vType.startsWith('video/mp4') ? 'mp4' : 'webm';
-$('vidExt').textContent = vType ? vExt.toUpperCase() : 'Not here';
+$('vidExt').textContent = window.VideoEncoder || vType ? (window.VideoEncoder ? 'MP4' : vExt.toUpperCase()) : 'Not here';
 let stopVideo = null;
 async function exportVideo() {
   if (busy) { if (stopVideo) stopVideo(); return; }
   menu(false);
+  const Hh = +S.vsize, vcfg = await videoPlan(Math.round(Hh * 16 / 9), Hh, 30), acfg = S.vmusic && vcfg ? await audioPlan() : null;
+  // frame by frame when the browser has the encoders (and, for music, an AAC sound encoder)
+  if (vcfg && (acfg || !S.vmusic)) { try { if (await exportVideoFrames(vcfg, acfg)) return; } catch (e) { busy = false; stopVideo = null; } }
+  return exportVideoLive();
+}
+async function exportVideoLive() {
   if (!vType || !canvas.captureStream) { toast("This browser can't record video. Try Chrome, Edge or Firefox."); return; }
   const len = +S.vlen, Hh = +S.vsize, W = Math.round(Hh * 16 / 9);
   const w = view.clientWidth, h = view.clientHeight, pr = renderer.getPixelRatio(), aspect = camera.aspect;
-  const keep = {P:P.slice(), orb:{...orb, target:orb.target.clone()}, rot:globeG.rotation.clone()};
+  const keep = {P:P.slice(), orb:{...orb, target:orb.target.clone()}, gA, wx:wob.x, wz:wob.z};
   busy = true;
   const rv = ring.visible; ring.visible = false; hudOff(); DU.uReflK.value = reflBase;
-  globeG.rotation.set(0, 0, 0); innerG.rotation.set(0, 0, 0);
+  wob.x = wob.z = 0; pose();
   renderer.setPixelRatio(1); renderer.setSize(W, Hh, false);
   camera.aspect = W / Hh; camera.updateProjectionMatrix();
-  const th0 = orb.theta, gk = Math.max(1, Math.round(len * .35));
+  const a0 = gA, th0 = orb.theta, gk = Math.max(1, Math.round(len * .35));
   const at = t => {
     loopSnow(t, len);
-    orb.theta = th0 + (S.vturn ? TAU * t / len : 0); place();
+    if (S.walk) { orb.theta = th0 + (S.vturn ? TAU * t / len : 0); place(); } else { gA = a0 - (S.vturn ? TAU * t / len : 0); pose(); }
     SU.uSpin.value = TAU * gk * t / len;
     draw();
   };
@@ -2541,7 +2741,7 @@ async function exportVideo() {
   await done;
   stopVideo = null;
   P.set(keep.P); snowGeo.attributes.position.needsUpdate = true; snowLook();
-  Object.assign(orb, keep.orb); globeG.rotation.copy(keep.rot); innerG.rotation.copy(keep.rot);
+  Object.assign(orb, keep.orb); gA = keep.gA; wob.x = keep.wx; wob.z = keep.wz; place(); pose();
   renderer.setPixelRatio(pr); renderer.setSize(w, h, false);
   camera.aspect = aspect; camera.updateProjectionMatrix(); place();
   ring.visible = rv;
