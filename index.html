@@ -76,7 +76,7 @@
       </div>
     </a>
     <a class="card" href="snow-globe-studio/index.html">
-      <img class="pv" src="snow-globe-studio/preview.jpg" alt="" width="1600" height="1000" loading="lazy">
+      <video class="pv" src="snow-globe-studio/preview.mp4" poster="snow-globe-studio/preview.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
       <div class="body">
         <h2>Snow Globe <span>Studio</span></h2>
         <p>A glass snow globe with Christmas scenes inside. Shake it to swirl the snow, turn it around, play music-box carols, and export pictures or looping videos.</p>
@@ -117,7 +117,7 @@
   size(); window.addEventListener('resize', size);
   if (still) { for (let i = 0; i < 160; i++) step(); } else loop();
 })();
-// Paper Cut and Morphogen previews are looping clips; hold them on their first frame for people who prefer less motion.
+// The Paper Cut, Morphogen and Snow Globe previews are looping clips; hold them on their first frame for people who prefer less motion.
 (function () {
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   document.querySelectorAll('video.pv').forEach(v => { v.removeAttribute('autoplay'); v.pause(); });
