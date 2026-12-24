@@ -1,0 +1,2551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snow Globe Studio</title>
+<meta name="claude:search" content="Snow Globe Studio: build a glass snow globe in 3D in the browser. Pick a wooden, lacquer, brass or ceramic base, place glazed ceramic Christmas figures (a decorated Christmas tree, Santa, a reindeer, a sleigh, a gingerbread house, a nutcracker, presents, candy canes, a snowman) on a snowy mound, fill the water with snow and glitter, then shake it and watch the snow drift down under a spotlight. Export a PNG, a clear-background PNG, or a seamless looping video.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
+<style>
+
+:root{color-scheme:light;--bg:#e4e3e0;--panel:#f2f1ee;--field:#d8d7d3;--line:#cfcdc8;--ink:#1c1c1e;--mute:#5f5f64;--faint:#a3a19c;--track:#c4c2bd;--pop:#fff;--acc:#b5c934}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#161618;--panel:#1c1c1f;--field:#26262a;--line:#2c2c30;--ink:#ecebe7;--mute:#9d9b96;--faint:#55545a;--track:#3a3a3e;--pop:#222225}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#161618;--panel:#1c1c1f;--field:#26262a;--line:#2c2c30;--ink:#ecebe7;--mute:#9d9b96;--faint:#55545a;--track:#3a3a3e;--pop:#222225}
+#theme .sun{display:none}:root[data-theme=dark] #theme .sun{display:block}:root[data-theme=dark] #theme .moon{display:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) #theme .sun{display:block}:root:not([data-theme=light]) #theme .moon{display:none}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.5 Inter,system-ui,sans-serif;font-feature-settings:'tnum' 1,'cv11' 1;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,.file{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;display:inline-flex;align-items:center;gap:8px;border-radius:8px}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:1.5px solid var(--ink);outline-offset:3px}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{height:64px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 clamp(16px,2.4vw,32px)}
+.mark{font:700 17px/1 Manrope,Inter,sans-serif;letter-spacing:-.02em;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.mark i{width:8px;height:8px;border-radius:50%;background:var(--acc);transition:background .4s}
+.mark span{font-weight:500;color:var(--mute)}
+.mid{display:flex;align-items:center;gap:4px}
+.tb{height:36px;padding:0 12px}.tb.ic{width:36px;padding:0;justify-content:center}
+.tb:hover:not(:disabled){background:var(--field)}
+.right{display:flex;justify-content:flex-end;align-items:center;gap:4px;position:relative}
+#xBtn{height:36px;padding:0 16px;margin-left:8px;border-radius:999px;border:1px solid var(--ink);font-weight:500}
+#xBtn[aria-expanded=true]{background:var(--ink);color:var(--bg)}
+#xMenu{position:absolute;top:44px;right:0;width:300px;padding:8px;border-radius:12px;background:var(--pop);box-shadow:0 0 0 1px var(--line),0 24px 48px -12px rgba(0,0,0,.28);display:flex;flex-direction:column;z-index:10}
+#xMenu[hidden]{display:none}
+#xMenu button{min-height:40px;padding:6px 12px;justify-content:space-between;width:100%;text-align:left}
+#xMenu button:hover,#xMenu button:focus-visible{background:var(--field);outline:0}
+#xMenu small{color:var(--mute);font-size:13px}
+#xMenu hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;min-height:calc(100svh - 64px)}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+#stage{display:flex;flex-direction:column;align-items:center;gap:20px;padding:8px clamp(16px,3vw,40px) 28px}
+#art{position:relative;width:100%;height:max(360px,calc(100svh - 64px - 150px))}
+#c:focus{outline:none}
+#hud{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#hud .knob{pointer-events:auto;cursor:grab;touch-action:none}#hud.grabbing .knob,#hud.grabbing~*{cursor:grabbing}
+#hud .knob circle{fill:#fff;stroke:#2f6fe0;stroke-width:2;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+#hud .knob circle.hit{fill:transparent;stroke:none;filter:none}
+#hud .knob path{fill:none;stroke:#2f6fe0;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#hud .sz{cursor:ns-resize}
+#hHover{fill:rgba(255,255,255,.08);stroke:#fff;stroke-width:1.5;stroke-dasharray:5 4;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.4))}
+#hSizeL{stroke:#2f6fe0;stroke-width:1.5;stroke-dasharray:3 3}
+#hudTag{position:absolute;pointer-events:none;background:rgba(42,40,38,.84);color:#fff;border-radius:6px;padding:4px 8px;font-size:12px;white-space:nowrap;transform:translateX(-50%)}
+#hudChip{position:absolute;display:flex;align-items:center;gap:2px;background:rgba(255,255,255,.96);color:#2a2826;border-radius:999px;padding:3px 4px 3px 12px;box-shadow:0 2px 10px rgba(0,0,0,.18);font-size:12.5px;white-space:nowrap;transform:translate(-50%,-100%)}
+#hudChip[hidden]{display:none}
+#hudChip b{font-weight:600;margin-right:6px}#hudChip button{font:inherit;padding:4px 9px;border-radius:999px;color:#4b4742;background:none;border:0;cursor:pointer}#hudChip button:hover,#hudChip button:focus-visible{background:#f0ede8;outline:0}
+@media(max-width:900px){#art{height:min(62svh,560px);min-height:300px}}
+#c{width:100%;height:100%;display:block;touch-action:none;border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 24px 60px -12px rgba(0,0,0,.28);background:#cfcac2}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#4e4c47}
+#fsBtn{position:absolute;top:12px;right:12px;width:36px;height:36px;justify-content:center;border-radius:8px;background:rgba(10,10,12,.4);color:#f4f4f5;z-index:2;opacity:0;transition:opacity .2s}
+#art:hover #fsBtn,#fsBtn:focus-visible,body.bare #fsBtn{opacity:1}#fsBtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}#fsBtn .fc,body.bare #fsBtn .fo{display:none}body.bare #fsBtn .fc{display:block}
+@media(hover:none){#fsBtn{opacity:1}}
+body.bare header,body.bare aside,body.bare .cap,body.bare #mot{display:none}
+body.bare main{grid-template-columns:1fr;min-height:100svh}body.bare #stage{padding:16px}body.bare #art{height:calc(100svh - 32px)}
+.cap{width:100%;margin-top:-8px;display:flex;align-items:center;justify-content:space-between;flex-direction:row;gap:12px;font-size:12px;color:var(--mute);min-height:24px}
+#stat{color:var(--ink);white-space:nowrap}
+#mot{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;color:var(--mute)}
+.rb{width:40px;height:40px;justify-content:center;border-radius:50%;border:1px solid var(--faint);color:var(--ink);padding:0}
+.rb:hover{border-color:var(--ink)}
+.rb svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.rb[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rb[aria-pressed=true]:hover{opacity:.85}
+#mot .qpick{margin-left:16px}
+.qpick{display:flex;flex-direction:column;align-items:center;gap:2px}
+.qpick .pn{font-size:11px;color:var(--mute)}
+.qpal{display:flex;align-items:center;gap:2px}
+.pnav{width:28px;height:28px;border-radius:6px;font-size:22px;line-height:1;color:var(--mute);display:grid;place-items:center;padding:0 0 3px}
+.pnav:hover{color:var(--ink);background:rgba(0,0,0,.06)}
+#scName{min-width:150px;height:26px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:500;color:var(--ink);justify-content:center;gap:7px;box-shadow:inset 0 0 0 1px var(--line);background:var(--bg)}
+#scName::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--c,#999);box-shadow:0 0 0 1px var(--faint)}
+#scName:hover{background:rgba(0,0,0,.05)}
+.cap>div{display:flex;align-items:center;gap:12px}
+#capSave{height:26px;padding:0 8px;font-size:12px;gap:5px;color:var(--mute)}#capSave:hover{color:var(--ink)}
+#capSave svg{width:13px;height:13px}
+.zm{display:flex;align-items:center;gap:10px}.zb{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}.zb button{width:30px;height:26px;border-radius:0}.zb button+button{border-left:1px solid var(--line)}.zb button:hover{background:rgba(0,0,0,.06)}.zb svg{width:14px;height:14px}
+aside{padding:12px clamp(16px,2.4vw,32px) 32px 8px}
+@media(min-width:901px){aside{position:sticky;top:0;max-height:calc(100svh - 64px);overflow:auto}}
+@media(max-width:900px){aside{padding:0 20px 40px;max-width:560px;width:100%;margin:auto}}
+[role=tablist]{display:flex;gap:22px;border-bottom:1px solid var(--line);margin-bottom:8px}
+[role=tab]{padding:10px 0;color:var(--mute);border-radius:0}
+[role=tab][aria-selected=true]{color:var(--ink);font-weight:500;box-shadow:inset 0 -1px 0 var(--ink)}
+[role=tabpanel]{display:flex;flex-direction:column;gap:20px;padding-top:16px}
+[role=tabpanel][hidden]{display:none}
+[role=tabpanel].secs{gap:0;padding-top:4px}
+.sec{border-bottom:1px solid var(--line)}
+.sec>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:44px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.sec>summary::-webkit-details-marker{display:none}
+.sec>summary:hover{color:var(--ink)}
+.sec>summary::after{content:'+';font-size:15px;line-height:1;color:var(--mute)}
+.sec[open]>summary::after{content:'\2013'}
+.secb{display:flex;flex-direction:column;gap:18px;padding:4px 0 20px}
+.f{display:flex;flex-direction:column;gap:6px}
+.row{display:flex;justify-content:space-between;gap:8px;color:var(--mute);margin:0}
+.row output{color:var(--ink)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:20px;margin:0;background:transparent;--p:50%;cursor:pointer}
+input[type=range]:disabled{opacity:.35;cursor:default}
+input[type=range]::-webkit-slider-runnable-track{height:1px;background:linear-gradient(to right,var(--ink) var(--p),var(--track) var(--p))}
+input[type=range]::-moz-range-track{height:1px;background:var(--track)}
+input[type=range]::-moz-range-progress{height:1px;background:var(--ink)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--pop);border:1px solid var(--ink)}
+input[type=range]::-moz-range-thumb{width:10px;height:10px;border-radius:50%;background:var(--pop);border:1px solid var(--ink)}
+input[type=number],input[type=text],textarea{width:100%;font:inherit;min-height:36px;padding:0 10px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px}
+textarea{padding:8px 10px;resize:vertical;font-size:12px;font-family:ui-monospace,Menlo,monospace}
+input[type=color]{width:100%;height:32px;padding:2px;border:1px solid var(--line);border-radius:8px;background:transparent;cursor:pointer}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:0;border-radius:5px}
+input[type=color]:disabled{opacity:.35}
+.chk{display:flex;align-items:center;gap:10px;min-height:28px;cursor:pointer;color:var(--ink)}
+.chk input{width:15px;height:15px;accent-color:var(--ink);margin:0}
+.note{font-size:12px;color:var(--mute);margin:0}
+.pill{display:inline-flex;flex-wrap:wrap;border:1px solid var(--faint);border-radius:999px;overflow:hidden;align-self:flex-start}
+.pill button{height:28px;padding:0 12px;border-radius:0;font-size:12px;color:var(--mute)}
+.pill button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:500}
+.file{position:relative;height:32px;padding:0 12px;border:1px solid var(--line)}
+.file:hover:not(:disabled){border-color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font-size:12px;padding:4px 10px 4px 6px;border-radius:999px;border:1px solid var(--line);gap:6px}
+.chips button:hover{border-color:var(--ink)}
+.chips button[aria-current=true]{border-color:var(--ink);font-weight:500}
+.chips.pk button{padding:4px 10px}.chips button[aria-pressed=true]{border-color:var(--ink);font-weight:500;box-shadow:inset 0 0 0 .5px var(--ink)}
+.kindrow{display:flex;flex-direction:column;gap:8px;padding:12px 0 14px;border-bottom:1px solid var(--line)}
+.sw{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.linkbtn{font:inherit;font-size:12px;color:var(--mute)}.linkbtn:hover:not(:disabled){color:var(--ink)}
+.seedrow{display:flex;gap:8px;align-items:center}.seedrow input{flex:1}
+.dl{display:flex;flex-direction:column}
+.dl>div{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:6px 0}
+.dl>div:last-child{border-bottom:1px solid var(--line)}
+.dl .op{flex:1;justify-content:flex-start;min-height:36px;text-align:left}
+.dl .op:hover .nm{text-decoration:underline}
+.dl .nm{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px}
+.dl small{display:block;color:var(--mute);font-size:12px}
+.sws{display:flex;flex:none}.sws .sw{margin-left:-5px;box-shadow:0 0 0 2px var(--bg)}.sws .sw:first-child{margin-left:0}
+dialog{background:var(--pop);color:var(--ink);border:0;box-shadow:0 0 0 1px var(--line),0 32px 64px -16px rgba(0,0,0,.35);border-radius:14px;padding:24px;max-width:min(92vw,720px)}
+#bsw{display:flex;gap:8px;margin-top:8px}#bsw button{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.18);padding:0;cursor:pointer}#bsw button:hover{outline:2px solid var(--ink);outline-offset:1px}
+dialog::backdrop{background:rgba(12,12,14,.45);backdrop-filter:blur(2px)}
+dialog img{display:block;max-width:100%;max-height:60vh;margin:12px auto;border-radius:6px;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/16px 16px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.btns button{height:36px;padding:0 16px;border-radius:999px;border:1px solid var(--line)}
+.btns button:hover{border-color:var(--ink)}
+.btns button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:500}
+.dt{margin:0 0 6px;font-weight:500;font-size:15px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,8px);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-weight:500;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:20;max-width:calc(100vw - 32px);text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:760px){.mark span{display:none}header{grid-template-columns:auto 1fr auto}.mid{justify-content:center}#mot{gap:10px}#mot .qpick{margin-left:4px}#scName{min-width:120px}.cap #hint{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+[hidden]{display:none!important}
+
+@keyframes mpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}#musicBtn[data-live='1'] svg{animation:mpulse .9s ease-in-out infinite}
+.addfig{display:flex;flex-wrap:wrap;gap:6px}
+.addfig button{font-size:12px;padding:4px 10px;border-radius:999px;border:1px dashed var(--faint)}
+.addfig button:hover{border-color:var(--ink)}
+dialog video{display:block;max-width:100%;max-height:60vh;margin:12px auto;border-radius:6px;background:#000}
+</style>
+</head>
+<body>
+<header>
+  <div class="mark"><i aria-hidden="true" id="dot"></i><div>Snow Globe <span>Studio</span></div></div>
+  <div class="mid">
+    <button id="undo" class="tb ic" type="button" aria-label="Undo" title="Undo (⌘Z)" disabled><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+    <button id="redo" class="tb ic" type="button" aria-label="Redo" title="Redo (⇧⌘Z)" disabled><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+    <button id="frame" class="tb ic" type="button" aria-label="Reset view" title="Reset view (V)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 3v6h6"/></svg></button>
+  </div>
+  <div class="right">
+    <button id="theme" class="tb ic" type="button" aria-label="Switch light or dark" title="Light or dark (D)"><svg class="i moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="i sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    <button id="xBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="xMenu">Export<svg class="i" viewBox="0 0 24 24" aria-hidden="true" style="width:12px;height:12px;stroke-width:2"><path d="m6 9 6 6 6-6"/></svg></button>
+    <div id="xMenu" role="menu" hidden>
+      <button id="pngBtn" type="button" role="menuitem"><span>Image</span><small>PNG</small></button>
+      <button id="clrBtn" type="button" role="menuitem"><span>Globe on a clear background</span><small>PNG</small></button>
+      <button id="vidBtn" type="button" role="menuitem"><span>Looping video</span><small id="vidExt">WebM</small></button>
+      <hr>
+      <button id="jsonBtn" type="button" role="menuitem"><span>Recipe</span><small>JSON</small></button>
+    </div>
+  </div>
+</header>
+<main>
+  <section id="stage" aria-label="Snow globe">
+    <div id="art">
+      <canvas id="c" aria-label="3D view of the snow globe"></canvas>
+      <svg id="hud" aria-hidden="true">
+        <rect id="hHover" rx="14" display="none"/>
+        <line id="hSizeL" display="none"/>
+        <g id="hTurn" class="knob" display="none"><circle class="hit" r="22"/><circle r="11"/><path d="M-5 -1 a5 5 0 1 1 5 6"/><path d="M-2 3 l2 2 2-2"/></g>
+        <g id="hSize" class="knob sz" display="none"><circle class="hit" r="22"/><circle r="11"/><path d="M0 -6 v12 m-3 -9 l3 -3 3 3 m-6 6 l3 3 3 -3"/></g>
+      </svg>
+      <div id="hudTag" hidden></div>
+      <div id="hudChip" hidden><b></b><button type="button" data-a="dup">Duplicate</button><button type="button" data-a="del">Remove</button></div>
+      <div id="load">Loading the 3D engine…</div>
+      <button id="fsBtn" type="button" aria-label="Full screen (F)" title="Full screen (F)" aria-pressed="false"><svg class="fo" viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg><svg class="fc" viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button>
+    </div>
+    <div class="cap"><div><span id="stat" hidden></span><button id="capSave" type="button" class="tb" title="Save this globe to My designs"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Save</button></div><div class="zm"><span id="hint"></span><span class="zb" role="group" aria-label="Zoom" hidden><button id="zOut" type="button" class="tb ic" aria-label="Smaller" title="Make the globe smaller (−, or scroll)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="zIn" type="button" class="tb ic" aria-label="Bigger" title="Make the globe bigger (+, or scroll)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></span></div></div>
+    <div id="mot" role="group" aria-label="Play">
+      <button id="shakeBtn" class="rb" type="button" aria-label="Shake" title="Shake, and keep it snowing while the music plays (S shakes once)" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/><path d="m9 4 3 2 3-2M9 20l3-2 3 2M4.2 10.4l2.6-1.6-.2-3.2M17.4 18.4l-.2-3.2 2.6-1.6M4.2 13.6l2.6 1.6-.2 3.2M17.4 5.6l-.2 3.2 2.6 1.6"/></svg></button>
+      <button id="spinBtn" class="rb" type="button" aria-label="Turn" title="Turn the view slowly (T)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><polyline points="21 3 21 9 15 9"/></svg></button>
+      <button id="musicBtn" class="rb" type="button" aria-label="Music" title="Play a music box tune (M)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
+      <span class="qpick"><span class="pn">Scene</span><span class="qpal"><button type="button" class="pnav" id="scPrev" aria-label="Previous scene" title="Previous scene">&lsaquo;</button><button type="button" id="scName" title="Start this scene again"></button><button type="button" class="pnav" id="scNext" aria-label="Next scene" title="Next scene">&rsaquo;</button></span></span>
+    </div>
+  </section>
+  <aside aria-label="Controls">
+    <div role="tablist">
+      <button role="tab" type="button" aria-selected="false" aria-controls="tGlobe" id="tabGlobe">Globe</button>
+      <button role="tab" type="button" aria-selected="false" aria-controls="tScene" id="tabScene">Scene</button>
+      <button role="tab" type="button" aria-selected="false" aria-controls="tSnow" id="tabSnow">Snow</button>
+      <button role="tab" type="button" aria-selected="false" aria-controls="tLight" id="tabLight">Light</button>
+      <button role="tab" type="button" aria-selected="false" aria-controls="tMusic" id="tabMusic">Music</button>
+      <button role="tab" type="button" aria-selected="false" aria-controls="tSaved" id="tabSaved">Saved</button>
+    </div>
+    <div role="tabpanel" id="tGlobe" class="secs" aria-labelledby="tabGlobe" hidden>
+      <details class="sec" open><summary>Glass and water</summary><div class="secb" id="sGlobe">
+        <div class="f"><span class="row">Glass</span><span class="pill" role="group" aria-label="Glass" data-k="glass"><button type="button" data-v="clear">Clear</button><button type="button" data-v="black">Black</button><button type="button" data-v="white">White</button></span></div>
+      </div></details>
+      <details class="sec" open><summary>Base</summary><div class="secb" id="sBase">
+        <div class="f"><span class="row">Style</span><span class="pill" role="group" aria-label="Base style" data-k="base"><button type="button" data-v="wood">Wood</button><button type="button" data-v="lacquer">Lacquer</button><button type="button" data-v="brass">Brass</button><button type="button" data-v="ceramic">Ceramic</button><button type="button" data-v="plinth">Plinth</button></span></div>
+      </div></details>
+      <details class="sec"><summary>Seed</summary><div class="secb">
+        <div class="f"><label class="row" for="seed"><span>Seed number</span></label>
+          <div class="seedrow"><input type="number" id="seed" min="1" max="99999" step="1" inputmode="numeric"><button type="button" id="shuffle" class="file" title="New seed (R)">New seed</button></div></div>
+        <p class="note">The seed sets the bumps of the snowy mound and where each flake starts.</p>
+      </div></details>
+    </div>
+    <div role="tabpanel" id="tScene" aria-labelledby="tabScene" hidden>
+      <p class="note">While this tab is open, drag a figure in the view to move it across the snow.</p>
+      <div class="f"><span class="row">Add a figure</span><div class="addfig" id="fadd"></div></div>
+      <div class="f"><span class="row">In the globe<button type="button" id="fdel" class="linkbtn">Remove figure</button></span><div class="chips" id="flist" role="group" aria-label="Figures"></div></div>
+      <div class="secb" id="sFig" style="padding:0"></div>
+      <div class="acts"><button type="button" id="fcenter" class="file">Center</button></div>
+    </div>
+    <div role="tabpanel" id="tSnow" aria-labelledby="tabSnow" hidden>
+      <div class="acts"><button type="button" id="shake2" class="file">Shake the globe</button></div>
+      <div class="secb" id="sSnow" style="padding:0"></div>
+    </div>
+    <div role="tabpanel" id="tLight" class="secs" aria-labelledby="tabLight" hidden>
+      <details class="sec" open><summary>Light</summary><div class="secb" id="sLight">
+        <div class="f"><span class="row">Backdrop</span><span class="pill" role="group" aria-label="Backdrop" data-k="backdrop"><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button></span></div>
+        <div class="f"><label class="row" for="backCol"><span>Backdrop color</span></label><input type="color" id="backCol"><span class="bsw" id="bsw"></span></div>
+      </div></details>
+      <details class="sec" open><summary>Export</summary><div class="secb">
+        <div class="f"><span class="row">Image size</span><span class="pill" role="group" aria-label="Image size" data-k="size"><button type="button" data-v="1">Screen</button><button type="button" data-v="2">Double</button><button type="button" data-v="4k">4K wide</button></span></div>
+        <label class="chk"><input type="checkbox" id="hq"><span>High-quality images (slower to save)</span></label>
+        <div class="f"><span class="row">Video length</span><span class="pill" role="group" aria-label="Video length" data-k="vlen"><button type="button" data-v="6">6 s</button><button type="button" data-v="10">10 s</button><button type="button" data-v="15">15 s</button></span></div>
+        <div class="f"><span class="row">Video size</span><span class="pill" role="group" aria-label="Video size" data-k="vsize"><button type="button" data-v="720">720p</button><button type="button" data-v="1080">1080p</button></span></div>
+        <label class="chk"><input type="checkbox" id="vturn"><span>Turn all the way around during the video</span></label>
+        <p class="note">The video shows snow falling steadily and loops with no jump: its last frame flows into the first. It records in real time, so keep this tab in front while it saves.</p>
+      </div></details>
+    </div>
+    <div role="tabpanel" id="tMusic" class="secs" aria-labelledby="tabMusic" hidden>
+      <details class="sec" open><summary>Music</summary><div class="secb" id="sMusic">
+        <div class="f"><span class="row">Tune</span><span class="pill" role="group" aria-label="Tune" data-k="tune"><button type="button" data-v="all">All three</button><button type="button" data-v="silent">Silent Night</button><button type="button" data-v="jingle">Jingle Bells</button><button type="button" data-v="deck">Deck the Halls</button></span></div>
+        <label class="chk"><input type="checkbox" id="vmusic"><span>Music box in the video</span></label>
+      </div></details>
+    </div>
+    <div role="tabpanel" id="tSaved" class="secs" aria-labelledby="tabSaved" hidden>
+      <details class="sec" open><summary>My designs</summary><div class="secb">
+        <div class="f"><label class="row" for="dname"><span>Design name</span></label><div class="seedrow"><input id="dname" type="text" maxlength="40" placeholder="Untitled globe"><button type="button" id="dsave" class="file">Save</button></div></div>
+        <p class="note" id="dwhere"></p>
+        <div class="dl" id="dlist"></div>
+      </div></details>
+      <details class="sec"><summary>Share code</summary><div class="secb">
+        <p class="note">A code holds every setting of the globe. Send it to someone; they paste it here and press Open code.</p>
+        <div class="acts"><button type="button" id="scopy" class="file">Copy share code</button></div>
+        <textarea id="scode" rows="3" placeholder="Paste a share code here" aria-label="Share code"></textarea>
+        <div class="acts"><button type="button" id="sopen" class="file">Open code</button></div>
+      </div></details>
+      <details class="sec"><summary>Recipe file</summary><div class="secb">
+        <p class="note">A recipe file holds the same settings as a share code, to keep with your images.</p>
+        <div class="acts"><button type="button" id="rsave" class="file">Download recipe</button><button type="button" id="ropen" class="file">Open recipe file</button></div>
+        <input type="file" id="rfile" accept=".json,application/json" hidden>
+      </div></details>
+    </div>
+  </aside>
+</main>
+<dialog id="dlg"><p class="dt" id="dtitle">Your image</p><p class="note" id="dnote">Saving files isn't available here. Right-click or long-press the image to save it.</p><img id="dimg" alt="Rendered snow globe"><video id="dvid" controls loop muted playsinline hidden></video><div class="btns"><button type="button" id="dclose" class="pri">Close</button></div></dialog>
+<div id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const pct = v => Math.round(v * 100) + '%';
+const x2 = v => '×' + v.toFixed(2);
+const deg = v => v + '°';
+const DEG = Math.PI / 180;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+// Controls: key, panel box, type, label, range, default, readout. fig = belongs to the chosen figure.
+const C = [
+  {k:'gsize', s:'sGlobe', l:'Globe size', min:6, max:16, st:.5, d:10, f:v => v + ' cm'},
+  {k:'gtint', s:'sGlobe', l:'Glass tint strength', min:.05, max:1, st:.01, d:.5, f:pct},
+  {k:'water', s:'sGlobe', t:'color', l:'Water color', d:'#dceefc'},
+  {k:'tint', s:'sGlobe', l:'Water color strength', min:0, max:1, st:.01, d:.12, f:pct},
+  {k:'haze', s:'sGlobe', l:'Haze in the water', min:0, max:1, st:.01, d:.15, f:pct},
+  {k:'mound', s:'sGlobe', l:'Snow mound height', min:0, max:1, st:.01, d:.45, f:pct},
+  {k:'baseCol', s:'sBase', t:'color', l:'Base color', d:'#c8925f'},
+  {k:'count', s:'sSnow', l:'Amount of snow', min:300, max:5000, st:50, d:1600, f:v => Math.round(v).toLocaleString() + ' flakes'},
+  {k:'flake', s:'sSnow', l:'Flake size', min:.4, max:3, st:.05, d:.8, f:v => v.toFixed(1) + ' mm'},
+  {k:'flakeCol', s:'sSnow', t:'color', l:'Flake color', d:'#ffffff'},
+  {k:'glitter', s:'sSnow', l:'Glitter share', min:0, max:1, st:.01, d:.12, f:pct},
+  {k:'glitCol', s:'sSnow', t:'color', l:'Glitter color', d:'#e8c35a'},
+  {k:'drift', s:'sSnow', l:'Drift speed', min:.1, max:1, st:.01, d:.45, f:pct},
+  {k:'snowing', s:'sSnow', t:'check', l:'Keep it snowing while the music plays', d:true},
+  {k:'light', s:'sLight', l:'Light angle', min:0, max:360, st:1, d:40, f:deg},
+  {k:'lightH', s:'sLight', l:'Light height', min:15, max:80, st:1, d:50, f:deg},
+  {k:'spot', s:'sLight', l:'Spotlight', min:0, max:1, st:.01, d:.45, f:pct},
+  {k:'glow', s:'sLight', l:'Glow of lit windows and lamps', min:0, max:1, st:.01, d:.55, f:pct},
+  {k:'hilite', s:'sLight', l:'Glass highlights', min:0, max:1, st:.01, d:.7, f:pct},
+  {k:'spin', s:'sLight', t:'check', l:'Turntable (the view turns slowly)', d:true},
+  {k:'mvol', s:'sMusic', l:'Music volume', min:0, max:1, st:.01, d:.35, f:pct},
+  {k:'mwind', s:'sMusic', t:'check', l:'Wind down and stop, like a real music box', d:true},
+  {k:'shakeBells', s:'sMusic', t:'check', l:'Sleigh bells when you shake the globe', d:false},
+  {k:'fs', s:'sFig', fig:1, l:'Size', min:.4, max:1.6, st:.01, d:1, f:x2},
+  {k:'ft', s:'sFig', fig:1, l:'Turn', min:0, max:360, st:1, d:0, f:deg},
+  {k:'fx', s:'sFig', fig:1, l:'Left to right', min:-1, max:1, st:.01, d:0, f:v => Math.round(v * 100)},
+  {k:'fz', s:'sFig', fig:1, l:'Back to front', min:-1, max:1, st:.01, d:0, f:v => Math.round(v * 100)},
+  {k:'fc', s:'sFig', fig:1, t:'color', l:'Color', d:'#2f6b3a'},
+];
+// Figures, in glazed ceramic. c = the color its Color control sets; lp = where its glow sits, for lit ones.
+const FIGS = {
+  xtree:{n:'Christmas tree', c:'#1f6b3f', sz:1.1, what:'branches', lit:1, lp:[0, .45, .42]},
+  santa:{n:'Santa', c:'#c8102e', sz:0.6, what:'coat'},
+  reindeer:{n:'Reindeer', c:'#8b5a3c', sz:0.75, what:'coat'},
+  sleigh:{n:'Sleigh', c:'#b3121f', sz:0.8, what:'sleigh'},
+  gingerbread:{n:'Gingerbread house', c:'#b06a32', sz:1.05, what:'gingerbread', lit:1, lp:[0, .22, .42]},
+  nutcracker:{n:'Nutcracker', c:'#c8102e', sz:0.65, what:'jacket'},
+  gifts:{n:'Presents', c:'#c8102e', sz:0.5, what:'wrapping'},
+  canes:{n:'Candy canes', c:'#2f7d46', sz:0.4, what:'ribbon'},
+  snowman:{n:'Snowman', c:'#c8281e', sz:0.7, what:'scarf'},
+  wtree:{n:'Wooden tree', c:'#c62a2a', sz:1, what:'painted baubles', wood:1}, wstar:{n:'Wooden star', c:'#c62a2a', sz:0.45, what:'painted center', wood:1},
+  whouse:{n:'Wooden house', c:'#c62a2a', sz:0.8, what:'painted door', wood:1}, wdeer:{n:'Wooden reindeer', c:'#c62a2a', sz:0.6, what:'nose and scarf', wood:1},
+  wsnowman:{n:'Wooden snowman', c:'#c62a2a', sz:0.62, what:'scarf', wood:1}, wmoon:{n:'Wooden moon', c:'#d9a93a', sz:0.5, what:'painted stars', wood:1},
+  pine:{n:'Pine', c:'#2f6b3a', sz:1.3, what:'needles'}, forest:{n:'Forest', c:'#2b5e3b', sz:1.25, what:'needles'},
+  cabin:{n:'Cabin', c:'#8a4b2f', sz:1, what:'walls', lit:1}, house:{n:'House with lights', c:'#9a3d2e', sz:0.9, what:'walls', lit:1},
+  lamp:{n:'Street lamp', c:'#1f2328', sz:0.75, what:'post', lit:1, lp:[0, .9, 0]},
+  skyline:{n:'City skyline', c:'#5b6b82', sz:1, what:'buildings', lit:1},
+};
+const BASES = ['wood', 'lacquer', 'brass', 'ceramic', 'plinth'];
+const fig = (t, fx, fz, fs = 1, ft = 0, fc) => ({t, fx, fz, fs, ft, fc:fc || FIGS[t].c});
+const BACKDEF = {light:'#c9d6e2', dark:'#3b4452'};   // light backdrop is frost blue: the glass reads as glass against it
+const BACKSW = [['#c9d6e2', 'Frost blue'], ['#ddd9d1', 'Warm gray'], ['#f1ece2', 'Cream'], ['#3b4452', 'Slate'], ['#1e1e20', 'Charcoal'], ['#18233a', 'Night blue'], ['#1f3a2c', 'Forest green'], ['#5e1a1f', 'Deep red']];
+const NIGHT = {backdrop:'light', flakeCol:'#ffffff', water:'#e6f0fa', tint:.1, haze:.12};
+const PRESETS = [
+  {n:'Christmas tree', c:'#1f6b3f', v:{...NIGHT, base:'lacquer', baseCol:'#7a1020', spot:.75, glow:.7, count:1300, flake:.7, glitter:.3, glitCol:'#e8c35a', drift:.35, mound:.4,
+    figs:[fig('xtree', 0, -.12, 1.25), fig('gifts', .5, .42, .5, 330), fig('gifts', -.52, .38, .42, 50, '#1d5fa8')]}},
+  {n:"Santa's sleigh", c:'#b3121f', v:{...NIGHT, backdrop:'dark', base:'brass', baseCol:'#b08d3c', spot:.7, glow:.5, count:1600, flake:.7, glitter:.2, glitCol:'#e8c35a', drift:.4, mound:.35,
+    figs:[fig('sleigh', -.25, .28, .8, 0), fig('reindeer', .56, .2, .78, 90), fig('santa', -.5, -.3, .58, 20), fig('xtree', .2, -.5, 1.05)]}},
+  {n:'Gingerbread house', c:'#b06a32', v:{base:'ceramic', baseCol:'#f0ebe1', backdrop:'light', spot:.4, glow:.6, count:1100, flake:.8, flakeCol:'#ffffff', glitter:.15, glitCol:'#f2c230', drift:.35, water:'#fdf1e6', tint:.08, haze:.1, mound:.4,
+    figs:[fig('gingerbread', -.08, .05, 1, 10), fig('canes', -.6, .38, .4, 20), fig('xtree', .48, -.4, .95)]}},
+  {n:'Nutcracker', c:'#c8102e', v:{...NIGHT, base:'lacquer', baseCol:'#141416', spot:.75, glow:.5, count:1300, flake:.7, glitter:.35, glitCol:'#e8c35a', drift:.35, mound:.35,
+    figs:[fig('nutcracker', 0, 0, 1.15), fig('gifts', .55, .3, .45, 20), fig('gifts', -.55, .3, .4, 300, '#2f7d46')]}},
+  {n:'Reindeer', c:'#8b5a3c', v:{base:'wood', baseCol:'#c8925f', backdrop:'dark', spot:.8, glow:.6, count:1800, flake:.7, flakeCol:'#eaf3ff', glitter:.25, glitCol:'#cfe3ff', drift:.35, water:'#cfe0f5', tint:.18, haze:.2, mound:.5,
+    figs:[fig('reindeer', .15, .35, .78, 330), fig('forest', -.08, -.32, 1.3), fig('lamp', -.58, .32, .8)]}},
+  {n:'Wooden village', c:'#c49a68', v:{base:'wood', baseCol:'#c8925f', backdrop:'light', spot:.45, glow:.5, count:1000, flake:.9, flakeCol:'#ffffff', glitter:.1, glitCol:'#e8c35a', drift:.3, water:'#eef4f8', tint:.06, haze:.08, mound:.35,
+    figs:[fig('whouse', .05, -.3, .8, 15), fig('wtree', -.5, -.38, .98, 20), fig('wtree', .55, -.5, .88, 5), fig('wdeer', -.38, .4, .5, 30), fig('wsnowman', .58, .3, .55, 350)]}},
+  {n:'Snowman', c:'#c8281e', v:{base:'ceramic', baseCol:'#e9e3d6', backdrop:'light', spot:.35, glow:.5, count:900, flake:1.2, flakeCol:'#ffffff', glitter:.08, glitCol:'#e8c35a', drift:.25, water:'#e4f1fb', tint:.08, haze:.1, mound:.5,
+    figs:[fig('snowman', .28, .22, .8, 340), fig('xtree', -.35, -.4, 1.0), fig('gifts', -.38, .4, .55, 30)]}},
+];
+const MAXFIG = 16;
+const GD = Object.fromEntries(C.filter(c => !c.fig).map(c => [c.k, c.d]));
+Object.assign(GD, {glass:'clear', tune:'all', vmusic:true, size:'1', hq:false, vlen:'10', vsize:'1080', vturn:true, seed:4821, sel:0}, PRESETS[0].v);
+
+// Check and repair any design from storage, a share code or a file: only known keys, values in range.
+function clean(o) {
+  if (!o || typeof o !== 'object') return null;
+  const fix = (c, v) => c.t === 'color' ? (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : c.d)
+    : c.t === 'check' ? !!v
+    : (Number.isFinite(+v) && v !== null && v !== '' ? clamp(+v, c.min, c.max) : c.d);
+  const num = (v, a, b, d) => Number.isFinite(+v) && v !== null && v !== '' ? clamp(+v, a, b) : d;
+  const out = {};
+  for (const c of C) if (!c.fig) out[c.k] = fix(c, o[c.k]);
+  const fl = Array.isArray(o.figs) ? o.figs : GD.figs;
+  out.figs = fl.filter(f => f && Object.hasOwn(FIGS, f.t)).slice(0, MAXFIG).map(f => {
+    const q = {t:f.t};
+    for (const c of C) if (c.fig) q[c.k] = c.k === 'fc' ? fix({...c, d:FIGS[f.t].c}, f.fc) : fix(c, f[c.k]);
+    return q;
+  });
+  out.base = BASES.includes(o.base) ? o.base : 'wood';
+  out.backdrop = o.backdrop === 'dark' ? 'dark' : 'light';
+  out.backCol = typeof o.backCol === 'string' && /^#[0-9a-f]{6}$/i.test(o.backCol) ? o.backCol.toLowerCase() : BACKDEF[out.backdrop];
+  out.glass = ['clear', 'black', 'white'].includes(o.glass) ? o.glass : 'clear';
+  if (o.hilite == null && o.refl) out.hilite = {studio:.7, subtle:.35, off:0}[o.refl] ?? .7;   // designs saved before the slider
+  out.tune = ['all', 'silent', 'jingle', 'deck'].includes(o.tune) ? o.tune : 'all';
+  out.vmusic = o.vmusic !== false;
+  out.size = ['1', '2', '4k'].includes(o.size) ? o.size : '1';
+  out.hq = !!o.hq;
+  out.vlen = ['6', '10', '15'].includes(String(o.vlen)) ? String(o.vlen) : '10';
+  out.vsize = o.vsize === '720' ? '720' : '1080';
+  out.vturn = o.vturn !== false;
+  out.seed = Math.round(num(o.seed, 1, 99999, 4821));
+  out.sel = Math.round(num(o.sel, 0, Math.max(0, out.figs.length - 1), 0));
+  return out;
+}
+
+const KEY = 'snow-globe-studio-v1';
+let S = null;
+try { S = clean(JSON.parse(localStorage.getItem(KEY) || 'null')); } catch (e) {}
+S = S || clean(GD);
+const curF = () => S.figs[S.sel];
+
+// Build the control rows
+const rowHtml = c => c.t === 'color'
+  ? `<div class="f"><label class="row" for="${c.k}"><span>${c.l}</span></label><input type="color" id="${c.k}"></div>`
+  : c.t === 'check'
+  ? `<label class="chk"><input type="checkbox" id="${c.k}"><span>${c.l}</span></label>`
+  : `<div class="f"><label class="row" for="${c.k}"><span>${c.l}</span><output id="${c.k}-o" for="${c.k}"></output></label><input type="range" id="${c.k}" min="${c.min}" max="${c.max}" step="${c.st}"></div>`;
+for (const box of ['sGlobe', 'sBase', 'sSnow', 'sLight', 'sMusic', 'sFig']) $(box).insertAdjacentHTML(box === 'sLight' ? 'afterbegin' : 'beforeend', C.filter(c => c.s === box).map(rowHtml).join(''));
+$('sMusic').appendChild($('vmusic').closest('label'));   // the video option goes last, under the music settings
+$('bsw').innerHTML = BACKSW.map(([c, n]) => `<button type="button" data-c="${c}" style="background:${c}" title="${n}" aria-label="Backdrop ${n}"></button>`).join('');
+// Scene picker under the globe: arrows step through the scenes; the name starts the current one again
+// start on the scene whose figures match the globe as it opens (a saved globe may have been changed since)
+const figKey = v => (v.figs || []).map(f => f.t).join(',');
+let curP = Math.max(0, PRESETS.findIndex(p => figKey(p.v) === figKey(S)));
+function showScene() { const p = PRESETS[curP]; $('scName').textContent = p.n; $('scName').style.setProperty('--c', p.c); $('scName').setAttribute('aria-label', 'Scene: ' + p.n + '. Start it again'); }
+showScene();
+$('fadd').innerHTML = Object.entries(FIGS).map(([k, f]) => `<button type="button" data-t="${k}">+ ${f.n}</button>`).join('');
+const fill = e => e.style.setProperty('--p', ((e.value - e.min) / (e.max - e.min) * 100) + '%');
+
+// Tabs. The Scene tab turns on placing: dragging a figure in the view moves it.
+let setPlace = () => {};
+const tabs = [...document.querySelectorAll('[role=tab]')];
+// All tabs start closed; clicking a tab opens its controls, clicking it again closes them
+function pickTab(t) {
+  for (const b of tabs) { const on = b === t; b.setAttribute('aria-selected', on); b.setAttribute('aria-expanded', on); b.tabIndex = on || (!t && b === tabs[0]) ? 0 : -1; $(b.getAttribute('aria-controls')).hidden = !on; }
+  setPlace(!!t && t.id === 'tabScene');
+}
+tabs.forEach((b, i) => {
+  b.onclick = () => pickTab(b.getAttribute('aria-selected') === 'true' ? null : b);
+  b.onkeydown = e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; const n = tabs[(i + d + tabs.length) % tabs.length]; pickTab(n); n.focus(); };
+});
+pickTab(null);
+
+function showPills() {
+  $('gtint').closest('.f').hidden = S.glass === 'clear';
+  document.querySelectorAll('.pill[data-k]').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(S[g.dataset.k]) === b.dataset.v)));
+}
+function showFigs() {
+  $('flist').innerHTML = S.figs.map((f, i) => `<button type="button" data-i="${i}" aria-current="${i === S.sel}"><span class="sw" style="background:${f.fc}"></span>${FIGS[f.t].n}</button>`).join('');
+  $('fdel').disabled = !S.figs.length;
+  $('sFig').hidden = $('fcenter').hidden = !S.figs.length;
+  document.querySelectorAll('#fadd button').forEach(b => b.disabled = S.figs.length >= MAXFIG);
+  const f = curF();
+  if (f) document.querySelector('label[for=fc] span').textContent = 'Color of the ' + FIGS[f.t].what;
+}
+function showStat() {
+  $('spinBtn').setAttribute('aria-pressed', String(!!S.spin));
+  $('shakeBtn').setAttribute('aria-pressed', String(!!S.snowing));
+  $('stat').textContent = `${S.figs.length} figure${S.figs.length === 1 ? '' : 's'} · ${Math.round(S.count).toLocaleString()} flakes`;
+  $('dot').style.background = S.flakeCol === '#ffffff' ? '#8fc3e8' : S.flakeCol;
+}
+function sync() {
+  if (S.sel >= S.figs.length) S.sel = Math.max(0, S.figs.length - 1);
+  const f = curF();
+  for (const c of C) {
+    const src = c.fig ? f : S; if (!src) continue;
+    const e = $(c.k), v = src[c.k];
+    if (c.t === 'check') e.checked = !!v; else e.value = v;
+    if (!c.t) { $(c.k + '-o').textContent = c.f(+v); fill(e); }
+  }
+  $('seed').value = S.seed; $('hq').checked = !!S.hq; $('vturn').checked = !!S.vturn; $('backCol').value = S.backCol; $('vmusic').checked = !!S.vmusic;
+  showPills(); showFigs(); showStat();
+}
+sync();
+
+// History
+let hist = [JSON.stringify(S)], hi = 0;
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function commit() {
+  const j = JSON.stringify(S);
+  if (j === hist[hi]) return;
+  hist = hist.slice(0, hi + 1); hist.push(j); hi++;
+  if (hist.length > 200) { hist.shift(); hi--; }
+  btns(); save();
+}
+function btns() { $('undo').disabled = hi <= 0; $('redo').disabled = hi >= hist.length - 1; }
+let rebuild = () => {}, frame = () => {}, shake = () => {}, music = null, lastShake = 0;
+function go(d) {
+  const n = hi + d; if (n < 0 || n >= hist.length) return;
+  hi = n; S = JSON.parse(hist[hi]); sync(); btns(); save(); rebuild('all');
+}
+function apply(o, msg) {
+  const d = clean(o);
+  if (!d) { toast("That isn't a snow globe design"); return false; }
+  d.size = S.size;
+  S = d; sync(); commit(); rebuild('all'); frame();
+  if (msg) toast(msg);
+  return true;
+}
+const toastEl = $('toast'); let tt;
+function toast(m, keep) { toastEl.textContent = m; toastEl.classList.add('show'); clearTimeout(tt); if (!keep) tt = setTimeout(() => toastEl.classList.remove('show'), 2600); }
+
+let dl = null;
+window.claude?.use?.('downloads').then(x => dl = x).catch(() => {});
+async function offer(name, blob) {
+  if (dl) {
+    try { await dl.save({filename:name, data:blob}); toast('Saved ' + name); return true; }
+    catch (err) { if (err && (err.code === 'declined' || err.code === 'rate_limited')) return true; }
+  }
+  return false;
+}
+
+// ---------- Save and share ----------
+const recipe = () => ({app:'snow-globe-studio', v:1, ...JSON.parse(JSON.stringify(S))});
+const b64u = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = t => { const s = atob(t.replace(/-/g, '+').replace(/_/g, '/')); const b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; };
+async function encode(o) {
+  const bytes = new TextEncoder().encode(JSON.stringify(o));
+  if (window.CompressionStream) {
+    const z = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+    return 'GLOBE1.' + b64u(z);
+  }
+  return 'GLOBE0.' + b64u(bytes);
+}
+async function decode(code) {
+  const m = /^GLOBE([01])\.([A-Za-z0-9_-]+)$/.exec(code.replace(/\s+/g, ''));
+  if (!m || m[2].length > 60000) throw new Error('bad');
+  let bytes = unb64u(m[2]);
+  if (m[1] === '1') bytes = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+$('scopy').onclick = async () => {
+  const code = await encode(recipe());
+  const box = $('scode'); box.value = code;
+  try { await navigator.clipboard.writeText(code); toast('Share code copied'); }
+  catch (e) { box.focus(); box.select(); toast('Copy the code from the box below'); }
+};
+$('sopen').onclick = async () => {
+  const t = $('scode').value.trim();
+  if (!t) { toast('Paste a share code first'); return; }
+  try { apply(await decode(t), 'Opened the shared globe'); }
+  catch (e) { toast("That code didn't work. Check it was copied whole."); }
+};
+const fileName = () => ($('dname').value.trim() || 'snow-globe').replace(/[^\w\- ]+/g, '').replace(/\s+/g, '-').toLowerCase() || 'snow-globe';
+$('rsave').onclick = async () => {
+  const blob = new Blob([JSON.stringify(recipe(), null, 1)], {type:'application/json'});
+  if (await offer(fileName() + '.json', blob)) return;
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = fileName() + '.json'; a.click();
+};
+$('ropen').onclick = () => $('rfile').click();
+$('rfile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  if (f.size > 300000) { toast('That file is too large to be a recipe'); return; }
+  try { apply(JSON.parse(await f.text()), 'Opened ' + f.name); } catch (err) { toast("That file isn't a snow globe recipe"); }
+};
+// My designs: saved to the person's own account when available, otherwise in this browser.
+const DKEY = 'snow-globe-designs';
+const localStore = {
+  kind:'local',
+  async list() { try { return JSON.parse(localStorage.getItem(DKEY) || '[]'); } catch (e) { return []; } },
+  async put(d) { const l = (await this.list()).filter(x => x.id !== d.id); l.push(d); localStorage.setItem(DKEY, JSON.stringify(l)); },
+  async del(id) { localStorage.setItem(DKEY, JSON.stringify((await this.list()).filter(x => x.id !== id))); },
+};
+let store = localStore, designs = [];
+function whereNote(t) { $('dwhere').textContent = t || (store.kind === 'db' ? 'Saved to your account, so they follow you to other devices.' : 'Saved in this browser only.'); }
+whereNote();
+function showDesigns() {
+  const box = $('dlist'); box.textContent = '';
+  for (const d of designs) {
+    const r = clean(d.recipe); if (!r) continue;
+    const name = typeof d.name === 'string' && d.name ? d.name.slice(0, 40) : 'Untitled globe';
+    const row = document.createElement('div');
+    const op = document.createElement('button'); op.type = 'button'; op.className = 'op'; op.title = 'Open ' + name;
+    const sws = document.createElement('span'); sws.className = 'sws';
+    for (const c of [r.baseCol, r.figs[0]?.fc || r.water, r.flakeCol]) { const s = document.createElement('span'); s.className = 'sw'; s.style.background = c; sws.append(s); }
+    const txt = document.createElement('span');
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = name;
+    const sm = document.createElement('small');
+    sm.textContent = `${r.figs.length} figure${r.figs.length === 1 ? '' : 's'}` + (d.at ? ' · ' + new Date(d.at).toLocaleDateString() : '');
+    txt.append(nm, sm); op.append(sws, txt);
+    op.onclick = () => { apply(r, 'Opened ' + name); $('dname').value = name; };
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'linkbtn'; del.textContent = 'Delete';
+    del.onclick = async () => {
+      if (!del.dataset.armed) { del.dataset.armed = 1; del.textContent = 'Really delete?'; setTimeout(() => { delete del.dataset.armed; del.textContent = 'Delete'; }, 3000); return; }
+      try { await store.del(d.id); designs = designs.filter(x => x.id !== d.id); showDesigns(); toast('Deleted'); } catch (e) { toast("Couldn't delete it. Try again."); }
+    };
+    row.append(op, del); box.append(row);
+  }
+  if (!box.children.length) { const p = document.createElement('p'); p.className = 'note'; p.textContent = 'No saved globes yet.'; box.append(p); }
+}
+async function loadDesigns() {
+  const timer = setTimeout(() => whereNote('Your designs are taking a while to load.'), 10000);
+  try { designs = (await store.list()).filter(d => d && d.id).sort((a, b) => (b.at || 0) - (a.at || 0)); whereNote(); }
+  catch (e) { designs = []; whereNote("Couldn't load your designs."); }
+  clearTimeout(timer); showDesigns();
+}
+loadDesigns();
+(async () => {
+  try {
+    const use = window.claude?.use; if (!use) return;
+    const [db, user] = await Promise.all([use('db'), use('user')]);
+    const id = db && user && await user.id();
+    if (!id) return;
+    const col = 'data/users/' + id;
+    store = {
+      kind:'db',
+      async list() { const q = await db.collection(col).get(); return q.docs.map(d => ({...d.data(), id:d.id})); },
+      put: d => db.doc(col + '/' + d.id).set(d),
+      del: did => db.doc(col + '/' + did).delete(),
+    };
+    loadDesigns();
+  } catch (e) {}
+})();
+$('dsave').onclick = async () => {
+  const name = $('dname').value.trim().slice(0, 40) || 'Untitled globe';
+  const old = designs.find(d => d.name === name);
+  const d = {id:old ? old.id : Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name, at:Date.now(), recipe:recipe()};
+  $('dsave').disabled = true;
+  try { await store.put(d); designs = [d, ...designs.filter(x => x.id !== d.id)]; showDesigns(); toast((old ? 'Updated ' : 'Saved ') + name); }
+  catch (e) { toast("Couldn't save. Try again."); }
+  $('dsave').disabled = false;
+};
+
+if (!window.THREE || !THREE.RoomEnvironment) {
+  $('load').textContent = "The 3D engine didn't load. Check your connection and reload.";
+} else {
+$('load').remove();
+const canvas = $('c'), view = $('art');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true, preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = .95;
+const TAU = Math.PI * 2;
+const lin = h => new THREE.Color(h).convertSRGBToLinear();
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const smooth = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envTex = pmrem.fromScene(new THREE.RoomEnvironment(), 0.04).texture;
+scene.environment = envTex;
+const camera = new THREE.PerspectiveCamera(32, 1, 1, 6000);
+
+// The room: backdrop sweep, floor, studio light
+const skyMat = new THREE.MeshBasicMaterial({side:THREE.BackSide, fog:false});
+const sky = new THREE.Mesh(new THREE.SphereGeometry(2000, 32, 16), skyMat);
+const floorMat = new THREE.MeshStandardMaterial({roughness:.95, envMapIntensity:.4, fog:false});
+const floor = new THREE.Mesh(new THREE.CircleGeometry(2000, 72), floorMat);
+floor.rotation.x = -Math.PI / 2;
+scene.add(sky, floor);
+scene.fog = new THREE.Fog(0, 250, 1500);
+const hemi = new THREE.HemisphereLight(0xffffff, 0x8a857c, .25);
+const key = new THREE.DirectionalLight(0xffffff, 1.0);
+scene.add(hemi, key);
+
+// Floor light: the globe's shadow, with the bright spot the water ball focuses, flattened onto the floor along the light.
+const CR = 512, rtOpt = {type:THREE.HalfFloatType, depthBuffer:false};
+const rtA = new THREE.WebGLRenderTarget(CR, CR, rtOpt), rtB = new THREE.WebGLRenderTarget(CR, CR, rtOpt);
+const uL = {value:new THREE.Vector3(0, 1, 0)}, uBox = {value:new THREE.Vector3(0, 0, 50)};
+const cScene = new THREE.Scene();
+const mcVert = `precision highp float; attribute vec3 position; attribute vec3 normal;
+uniform mat4 modelMatrix; uniform vec3 uL; uniform vec3 uBox; varying float vNL;
+void main() {
+  vec4 w = modelMatrix * vec4(position, 1.0); vec3 p = w.xyz - uL * (max(w.y, 0.0) / uL.y);
+  vNL = abs(dot(normalize(mat3(modelMatrix) * normal), uL));
+  gl_Position = vec4((p.x - uBox.x) / uBox.z, (p.z - uBox.y) / uBox.z, 0.0, 1.0);
+}`;
+const mcFrag = `precision highp float; uniform vec3 uTc; uniform float uOp; varying float vNL;
+void main() {
+  float f = pow(vNL, 30.0) * 4.0 + pow(vNL, 4.0) * 0.5;
+  vec3 T = uTc * mix(0.2 + f, 0.08, uOp);
+  gl_FragColor = vec4(sqrt(max(T, vec3(0.0))), 1.0);
+}`;
+const casterMat = (tc, op) => new THREE.RawShaderMaterial({uniforms:{uL, uBox, uTc:{value:tc}, uOp:{value:op}}, vertexShader:mcVert, fragmentShader:mcFrag, side:THREE.DoubleSide, depthTest:false, depthWrite:false,
+  blending:THREE.CustomBlending, blendEquation:THREE.AddEquation, blendSrc:THREE.DstColorFactor, blendDst:THREE.ZeroFactor});
+const domeCastMat = casterMat(new THREE.Color(1, 1, 1), 0), baseCastMat = casterMat(new THREE.Color(1, 1, 1), 1);
+const bU = {tMap:{value:null}, uDir:{value:new THREE.Vector2()}};
+const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.RawShaderMaterial({uniforms:bU, depthTest:false, depthWrite:false,
+  vertexShader:`precision highp float; attribute vec3 position; varying vec2 vUv; void main() { vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+  fragmentShader:`precision highp float; uniform sampler2D tMap; uniform vec2 uDir; varying vec2 vUv;
+void main() {
+  vec3 s = texture2D(tMap, vUv).rgb * 0.2270;
+  s += (texture2D(tMap, vUv + uDir * 1.3846).rgb + texture2D(tMap, vUv - uDir * 1.3846).rgb) * 0.3162;
+  s += (texture2D(tMap, vUv + uDir * 3.2308).rgb + texture2D(tMap, vUv - uDir * 3.2308).rgb) * 0.0703;
+  gl_FragColor = vec4(s, 1.0);
+}`}));
+quad.frustumCulled = false;
+const qScene = new THREE.Scene(); qScene.add(quad);
+const qCam = new THREE.Camera();
+const tCau = {value:rtA.texture};
+// Spotlight: a pool of light around the globe; the floor and backdrop fall off into shade outside it.
+const SPOT = {value:new THREE.Vector3(0, 0, 20)}, SPOTON = {value:0};
+const SPOT_GLSL = `float spotF(vec2 xz) { return mix(1.0, 0.06 + 0.94 * smoothstep(uSpot.z * 1.7, uSpot.z * 0.45, length(xz - uSpot.xy)), uSpotOn); }`;
+const floorU = {tCau, uBox, uStr:{value:.8}, uGlow:{value:0}, uSpot:SPOT, uSpotOn:SPOTON, uSky:{value:new THREE.Color()}, uFade:{value:new THREE.Vector2(100, 400)}, uAO:{value:10}};
+floorMat.onBeforeCompile = sh => {
+  Object.assign(sh.uniforms, floorU);
+  sh.vertexShader = sh.vertexShader
+    .replace('#include <common>', '#include <common>\nvarying vec2 vXZ;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvXZ = (modelMatrix * vec4(transformed, 1.0)).xz;');
+  sh.fragmentShader = sh.fragmentShader
+    .replace('#include <common>', '#include <common>\nuniform sampler2D tCau; uniform vec3 uBox; uniform float uStr; uniform float uGlow; uniform float uAO; varying vec2 vXZ;\nuniform vec3 uSpot; uniform float uSpotOn; uniform vec3 uSky; uniform vec2 uFade;\n' + SPOT_GLSL)
+    .replace('#include <tonemapping_fragment>', 'gl_FragColor.rgb = mix(gl_FragColor.rgb, uSky, smoothstep(uFade.x, uFade.y, length(vXZ)));\n#include <tonemapping_fragment>')
+    .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+    {
+      vec2 q = (vXZ - uBox.xy) / uBox.z * 0.5 + 0.5;
+      vec3 c = (q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0) ? texture2D(tCau, q).rgb : vec3(1.0);
+      c = mix(vec3(1.0), c, uStr);
+      reflectedLight.directDiffuse *= c;
+      reflectedLight.indirectDiffuse *= mix(vec3(1.0), c, 0.9);
+      reflectedLight.indirectDiffuse += uGlow * max(c - 1.0, vec3(0.0));
+      float sp = spotF(vXZ);
+      // contact shadow: the floor darkens right around the foot of the base from every side, so the globe sits on the
+      // floor whichever way it's seen, even where the cast shadow falls behind it
+      float d = length(vXZ), ao = 1.0 - 0.62 * (1.0 - smoothstep(uAO * 0.99, uAO * 1.07, d)) - 0.25 * (1.0 - smoothstep(uAO, uAO * 1.3, d)) - 0.12 * (1.0 - smoothstep(uAO, uAO * 1.9, d));
+      sp *= ao;
+      reflectedLight.directDiffuse *= sp; reflectedLight.indirectDiffuse *= sp;
+    }`);
+};
+
+// ---------- The inside: a scene of its own, drawn first into a hidden picture ----------
+const inner = new THREE.Scene();
+inner.environment = envTex;
+const iHemi = new THREE.HemisphereLight(0xffffff, 0x9a948a, .45);
+const iKey = new THREE.DirectionalLight(0xffffff, 1.0);
+const iLamps = [new THREE.PointLight(0xffb060, 0, 10, 2), new THREE.PointLight(0xffb060, 0, 10, 2)];
+inner.add(iHemi, iKey, ...iLamps);
+const innerG = new THREE.Group(); inner.add(innerG);
+let rtIn = null;
+// The inside is drawn into a hidden picture of its own, already bent by the water: every point of every figure,
+// the mound and each flake is moved to where the water makes it appear (see LENS_GLSL). The dome then lays that
+// picture behind its glass. Edges are smoothed with 4 samples per pixel.
+function innerTarget(w, h) {
+  if (rtIn && rtIn.width === w && rtIn.height === h) return;
+  if (rtIn) rtIn.dispose();
+  rtIn = new THREE.WebGLRenderTarget(w, h, {type:THREE.HalfFloatType, samples:renderer.capabilities.isWebGL2 ? 4 : 0});
+  DU.tIn.value = rtIn.texture; DU.uRes.value.set(w, h);
+}
+
+
+// The dome: follows each view ray into the water (glass is thin, so the water does most of the bending),
+// finds what it meets in the hidden picture of the inside, and adds the studio's reflections and the key-light glint.
+// A ray that meets nothing leaves through the far side and sees the room, upside down, as in a real globe.
+function envDefs() {
+  const h = envTex.image.height, mx = Math.log2(h) - 2;
+  return {ENVMAP_TYPE_CUBE_UV:'', CUBEUV_TEXEL_WIDTH:1 / (3 * Math.max(Math.pow(2, mx), 112)), CUBEUV_TEXEL_HEIGHT:1 / h, CUBEUV_MAX_MIP:mx + '.0'};
+}
+const uClr = {value:0};
+const DU = {envMap:{value:envTex}, uEnvI:{value:.85}, uGlassEnv:{value:2}, uReflK:{value:1}, uBackLt:{value:1}, uBackC:{value:new THREE.Vector3(1, 1, 1)}, uTintK:{value:0}, uTintM:{value:new THREE.Color()}, tIn:{value:null}, uRes:{value:new THREE.Vector2(1, 1)},
+  uC:{value:new THREE.Vector3()}, uR:{value:5}, uLw:{value:new THREE.Vector3(0, 1, 0)},
+  uWaterAbs:{value:new THREE.Vector3()}, uHazeC:{value:new THREE.Color()}, uHaze:{value:.1}, 
+  uSkyC:{value:new THREE.Color()}, uFloorA:{value:new THREE.Color()}, uFloorK:{value:.7}, tCau, uBox, uCau:{value:.8},
+  uSpot:SPOT, uSpotOn:SPOTON, uClr};
+// Where a point inside the water appears. Light from P leaves the glass at some point S on the front of the sphere
+// and travels straight to the eye. In the plane through the eye, the center and P, slide S around the circle until
+// the ray from the eye, bent at S, passes through P (bisection on the angle). P is then drawn along the eye's ray
+// through S, at the length of the whole path, so nearer things still cover farther ones.
+const LENS_GLSL = `
+uniform vec3 uLC, uLCam; uniform float uLR;
+varying float vPath;
+float lensMiss(float th, float D, float R, vec2 p) {
+  vec2 S = R * vec2(cos(th), sin(th)), n = S / R, i = normalize(S - vec2(D, 0.0));
+  float eta = 1.0 / 1.33, ci = -dot(i, n), k = 1.0 - eta * eta * (1.0 - ci * ci);
+  vec2 r = eta * i + (eta * ci - sqrt(max(k, 0.0))) * n;
+  return r.x * (p.y - S.y) - r.y * (p.x - S.x);
+}
+vec3 lensVirtual(vec3 P, out float eyeDist) {
+  vec3 C = uLCam, O = uLC, e = C - O; float D = length(e), R = uLR; e /= D;
+  vec3 p = P - O; float px = dot(p, e); vec3 pu = p - px * e; float py = length(pu);
+  vec3 u = py > 1e-5 ? pu / py : normalize(cross(e, abs(e.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0)));
+  float lo = 0.0, hi = acos(clamp(R / D, 0.0, 1.0)) * 0.9995;
+  for (int k = 0; k < 22; k++) { float m = 0.5 * (lo + hi); if (lensMiss(m, D, R, vec2(px, py)) > 0.0) hi = m; else lo = m; }
+  float th = 0.5 * (lo + hi);
+  vec3 S = O + R * (cos(th) * e + sin(th) * u);
+  float a = length(S - C); vPath = length(P - S); eyeDist = a + vPath / 1.33;
+  return C + (S - C) / a * (a + vPath);
+}`;
+const LENS_FRAG = `
+uniform vec3 uWaterAbs, uHazeC; uniform float uHaze, uR;
+varying float vPath;
+vec3 inWater(vec3 c) { return mix(c * exp(-uWaterAbs * vPath / uR), uHazeC, 1.0 - exp(-uHaze * vPath / uR * 0.6)); }`;
+// the eye's position is passed in its own uniform: three only sets cameraPosition for lit materials
+const lensU = {uLC:DU.uC, uLCam:{value:camera.position}, uLR:{value:5}, uWaterAbs:DU.uWaterAbs, uHazeC:DU.uHazeC, uHaze:DU.uHaze, uR:DU.uR};
+// For the stock materials of the figures and the mound: bend the position, and tint by the water crossed.
+function lensHook(sh) {
+  Object.assign(sh.uniforms, lensU);
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + LENS_GLSL)
+    .replace('#include <project_vertex>', '#include <project_vertex>\n{ float ed; vec3 vv = lensVirtual((modelMatrix * vec4(transformed, 1.0)).xyz, ed); gl_Position = projectionMatrix * viewMatrix * vec4(vv, 1.0); }');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + LENS_FRAG)
+    .replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.rgb = inWater(gl_FragColor.rgb);');
+}
+const lensify = o => o.traverse(m => { if (m.material && !m.material.userData.lensed && m.material.onBeforeCompile !== lensHook) { m.material.onBeforeCompile = lensHook; m.material.needsUpdate = true; } });
+
+const domeFrag = `#include <common>
+#include <packing>
+uniform sampler2D envMap; uniform float uEnvI, uGlassEnv, uReflK, uBackLt, uTintK; uniform vec3 uTintM, uBackC;
+#include <cube_uv_reflection_fragment>
+uniform sampler2D tIn; uniform vec2 uRes;
+uniform vec3 uC, uLw; uniform float uR;
+uniform vec3 uWaterAbs, uHazeC; uniform float uHaze, uClr;
+uniform vec3 uSkyC, uFloorA; uniform float uFloorK, uCau;
+uniform sampler2D tCau; uniform vec3 uBox;
+uniform vec3 uSpot; uniform float uSpotOn;
+varying vec3 vW;
+${SPOT_GLSL}
+vec3 behind(vec3 P, vec3 d) {
+  if (d.y < -0.001) {
+    float t = -P.y / d.y; vec3 h = P + d * t;
+    vec2 q = (h.xz - uBox.xy) / uBox.z * 0.5 + 0.5;
+    vec3 c = (q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0) ? texture2D(tCau, q).rgb : vec3(1.0);
+    c = mix(vec3(1.0), c, uCau);
+    vec3 fl = uFloorA * (uFloorK * c + 0.5 * mix(vec3(1.0), c, 0.9)) * spotF(h.xz);
+    return mix(fl, uSkyC, smoothstep(250.0, 1500.0, t));
+  }
+  return uSkyC;
+}
+
+void main() {
+  vec3 rd = normalize(vW - cameraPosition), n = normalize(vW - uC);
+  float cosi = clamp(-dot(rd, n), 0.0, 1.0);
+  vec3 rt = refract(rd, n, 1.0 / 1.33);
+  float L = max(-2.0 * dot(vW - uC, rt), 0.0);
+  // what lies inside, already bent into place (premultiplied: alpha is how much of this pixel it covers)
+  vec4 fig = texture2D(tIn, gl_FragCoord.xy / uRes);
+  // where nothing covers it, the ray crosses the water and leaves through the far side to the room, upside down
+  vec3 pe = vW + rt * L, no = normalize(pe - uC);
+  vec3 ro = refract(rt, -no, 1.33); if (dot(ro, ro) < 0.01) ro = reflect(rt, -no);
+  vec3 T = exp(-uWaterAbs * L / uR);
+  float hz = 1.0 - exp(-uHaze * L / uR * 0.6);
+  vec3 water = mix(behind(pe, ro) * T, uHazeC, hz);
+  vec3 inside = fig.rgb + (1.0 - fig.a) * water;
+  vec3 rw = reflect(rd, n);
+  float F = 0.04 + 0.96 * pow(1.0 - cosi, 5.0);
+  float ks = max(dot(rw, uLw), 0.0);
+  vec3 rf; float edgeDark = 0.0;
+  if (uGlassEnv > 1.5) {
+    // Studio glass, drawn the way a product photographer lights it. The shapes are placed on the sphere as seen
+    // from the eye, so they stay where they're meant to be from any view: a crisp softbox high on the left, a
+    // curved strip down each side and a fine rim of light along the right edge (the softbox patch on top was
+    // taken out at the user's request). On a light backdrop, dark cards beside the globe give it dark edges, as glass has in a photo.
+    vec3 nv = normalize((viewMatrix * vec4(n, 0.0)).xyz);
+    vec2 q = nv.xy; float rho = length(q), ang = atan(q.y, q.x), aa = fwidth(rho) * 1.5 + 1e-4;
+    float band = 0.0;
+    // left strip: a crescent following the edge, with rounded ends
+    float lda = abs(mod(ang - 2.95 + PI, 2.0 * PI) - PI);   // angle from just above the far left
+    float lAng = 1.0 - smoothstep(0.18, 0.56, lda);
+    float lRad = smoothstep(0.72 - aa, 0.72 + aa, rho) * (1.0 - smoothstep(0.84 - aa, 0.84 + aa, rho));
+    float leftS = lAng * lRad;
+    // right strip: thinner and dimmer
+    float rAng = 1.0 - smoothstep(0.1, 0.4, abs(ang - 0.08));
+    float rRad = smoothstep(0.80 - aa, 0.80 + aa, rho) * (1.0 - smoothstep(0.86 - aa, 0.86 + aa, rho));
+    float rightS = rAng * rRad;
+    // softbox high on the left: a rounded rectangle tilted to follow the sphere
+    vec2 kc = vec2(-0.34, 0.6), kp = q - kc; float kr = -0.5;
+    kp = mat2(cos(kr), -sin(kr), sin(kr), cos(kr)) * kp;
+    vec2 kd = abs(kp) - vec2(0.17, 0.075) + 0.05; float kdist = length(max(kd, 0.0)) + min(max(kd.x, kd.y), 0.0) - 0.05;
+    float faa = fwidth(kdist) * 1.2 + 1e-4, key = (1.0 - smoothstep(-faa, faa, kdist)) * (0.35 + 0.65 * smoothstep(0.17, -0.15, kp.x)) * (0.75 + 0.25 * smoothstep(-0.075, 0.075, kp.y)) * (1.0 - 0.25 * smoothstep(-0.04, 0.0, kdist));
+    // a fine rim of light along the right edge, where the glass turns away
+    float rim = smoothstep(0.965, 0.992, rho) * smoothstep(-1.2, -0.2, ang) * (1.0 - smoothstep(0.9, 1.6, ang));
+    // the sparkle, a crisp point inside the softbox
+    float sp = 1.0 - smoothstep(0.016 - aa, 0.016 + aa, length(q - vec2(-0.47, 0.67)));
+    // dark cards just inside the edge on both sides (light backdrop only)
+    float flag = uBackLt * smoothstep(0.86, 0.9, rho) * (1.0 - smoothstep(0.955, 0.98, rho)) * (1.0 - smoothstep(0.45, 0.85, abs(q.y)));
+    edgeDark = 0.5 * flag * min(uReflK, 1.3);
+    vec3 rv = (viewMatrix * vec4(rw, 0.0)).xyz;
+    float hor = smoothstep(-0.04, 0.05, rv.y);
+    vec3 room = mix(mix(vec3(0.05, 0.045, 0.04), vec3(0.62, 0.6, 0.57), uBackLt), mix(vec3(0.012), vec3(0.3), uBackLt), hor) * uBackC * (1.0 - flag);
+    float fr = mix(0.55, 1.0, smoothstep(0.45, 0.95, rho));
+    vec3 shapes = (vec3(0.42) * leftS + vec3(0.26) * rightS + vec3(0.55) * rim) * fr;
+    rf = (room * F + shapes) * uEnvI * uReflK;
+    rf = rf / (1.0 + rf / 0.85);
+  } else if (uGlassEnv > 0.5) {
+    // Photographer's lights, fixed to the camera: a softbox overhead and a tall strip on each side, nothing behind
+    // the camera. Their reflections land on the globe's shoulders and edges, so the middle, where the figures
+    // stand, stays clear. The glow is capped, so a highlight can wash a figure but never hide it.
+    vec3 rv = (viewMatrix * vec4(rw, 0.0)).xyz;
+    float top = smoothstep(0.84, 0.93, rv.y) * (1.0 - smoothstep(0.3, 0.42, abs(rv.x + 0.22)));
+    float side = smoothstep(0.92, 0.97, abs(rv.x)) * (1.0 - smoothstep(0.38, 0.5, abs(rv.y)));
+    vec3 room = mix(vec3(0.05), vec3(0.16, 0.165, 0.17), smoothstep(-0.4, 0.8, rv.y));
+    vec3 env = (room + vec3(5.0) * side) * uEnvI * uReflK;
+    rf = env * F; rf = rf / (1.0 + rf / 0.6);
+    rf += vec3(pow(ks, 1500.0) * 60.0) * F * uReflK;
+  } else {
+    vec3 env = textureCubeUV(envMap, rw, 0.02).rgb * uEnvI;
+    rf = (env + vec3(pow(ks, 1500.0) * 60.0 + pow(ks, 50.0) * 0.5)) * mix(1.0, spotF(uC.xz), 0.5) * F;
+  }
+  vec3 refl = rf / max(F, 1e-3);
+  // Tinted glass: what lies inside is seen through the glass once, and through more of it toward the edge, where
+  // the wall is crossed at a slant. Smoky glass takes light away; milky glass scatters its own pale light in.
+  float tg = uTintK > 0.0 ? 1.0 - exp(-uTintK * mix(1.0, 1.0 / max(cosi, 0.3), 0.6)) : 0.0;
+  vec3 tM = uTintM * (0.72 + 0.28 * n.y);
+  vec3 c = rf + (1.0 - F) * mix(inside, tM, tg) * (1.0 - edgeDark);
+  float alpha = 1.0;
+  if (uClr > 0.5) {
+    vec3 c0 = refl * F + (1.0 - F) * mix(fig.rgb + (1.0 - fig.a) * uHazeC * hz, tM, tg);
+    alpha = clamp(1.0 - (1.0 - F) * (1.0 - fig.a) * dot(T, vec3(1.0 / 3.0)) * (1.0 - hz) * (1.0 - tg), 0.0, 1.0);
+    alpha = max(alpha, clamp(max(c0.r, max(c0.g, c0.b)), 0.0, 1.0));
+    c = alpha > 0.002 ? c0 / alpha : vec3(0.0);
+  }
+  gl_FragColor = vec4(c, alpha);
+  #include <tonemapping_fragment>
+  #include <encodings_fragment>
+  gl_FragColor.rgb *= gl_FragColor.a;
+}`;
+const SPHERE = new THREE.SphereGeometry(1, 128, 96);
+const domeMat = new THREE.ShaderMaterial({uniforms:DU, defines:envDefs(), fog:false,
+  vertexShader:`varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+  fragmentShader:domeFrag});
+const dome = new THREE.Mesh(SPHERE, domeMat);
+
+const globeG = new THREE.Group(); scene.add(globeG);
+globeG.add(dome);
+const domeCast = new THREE.Mesh(SPHERE, domeCastMat); domeCast.frustumCulled = false; cScene.add(domeCast);
+
+// ---------- Geometry of the globe ----------
+// R = outer radius; the base's top is at hb; the sphere's center sits 0.6 R above it; the snowy ground sits just above hb.
+const BASEH = {wood:.42, lacquer:.36, brass:.32, ceramic:.4, plinth:1.0};
+const BASECOL = {wood:'#c8925f', lacquer:'#141416', brass:'#b08d3c', ceramic:'#e9e3d6', plinth:'#ebe8e2'};
+let G = {};
+function geo() {
+  const R = S.gsize / 2, hb = BASEH[S.base] * R, cy = hb + .6 * R, gy = hb + .02 * R, Rin = R * .97;
+  const rg = Math.sqrt(Rin * Rin - (cy - gy) * (cy - gy));
+  const rnd = mulberry(S.seed * 31 + 7), b1 = rnd() * TAU, b2 = rnd() * TAU, b3 = rnd() * TAU;
+  const mh = S.mound * .28 * R;
+  const mY = (x, z) => {
+    const q = 1 - (x * x + z * z) / (rg * rg); if (q <= 0) return gy;
+    return gy + mh * Math.pow(q, 1.3) + mh * .14 * q * (Math.sin(x / R * 5 + b1) * Math.sin(z / R * 4 + b2) + .6 * Math.sin((x + z) / R * 9 + b3));
+  };
+  G = {R, hb, cy, gy, Rin, rg, mY, ru:rg * .7};
+}
+
+// Base: a turned profile (radius, height in units of R), or a square plinth with a turned collar
+let baseMeshes = [], woodTex = null;
+function woodTexture() {
+  if (woodTex) return woodTex;
+  const c = document.createElement('canvas'); c.width = 512; c.height = 64;
+  const x = c.getContext('2d'), rnd = mulberry(99);
+  x.fillStyle = '#c9a27a'; x.fillRect(0, 0, 512, 64);
+  for (let i = 0; i < 140; i++) { x.fillStyle = `rgba(80,45,20,${.08 + rnd() * .18})`; x.fillRect(rnd() * 512, 0, 1 + rnd() * 3, 64); }
+  woodTex = new THREE.CanvasTexture(c); woodTex.wrapS = THREE.RepeatWrapping; woodTex.encoding = THREE.sRGBEncoding;
+  return woodTex;
+}
+// radius of the base where it meets the floor, for the contact shadow
+function footR() {
+  let r = 0; const v = new THREE.Vector3();
+  for (const {mesh:m} of baseMeshes) { m.updateMatrixWorld(); const p = m.geometry && m.geometry.attributes.position; if (!p) continue;
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld); if (v.y < G.hb * .25) r = Math.max(r, Math.hypot(v.x, v.z)); } }
+  floorU.uAO.value = r || G.R * 1.1; dirty = true;
+}
+function buildBase() {
+  for (const m of baseMeshes) { globeG.remove(m.mesh); cScene.remove(m.cast); m.mesh.geometry.dispose(); m.mesh.material.dispose(); }
+  baseMeshes = [];
+  const {R, hb} = G, h = hb / R, st = S.base, col = S.baseCol;
+  const lathe = pts => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r * R, y * R)), 128);
+  const add = (geom, mat) => { const mesh = new THREE.Mesh(geom, mat); globeG.add(mesh); const cast = new THREE.Mesh(geom, baseCastMat); cast.frustumCulled = false; cScene.add(cast); baseMeshes.push({mesh, cast}); return mesh; };
+  const collar = [[.78, h], [.86, h], [.9, h - .03]];
+  if (st === 'plinth') {
+    const g = new THREE.BoxGeometry(1.9 * R, (h - .06) * R, 1.9 * R); g.translate(0, (h - .06) * R / 2, 0);
+    add(g, new THREE.MeshPhysicalMaterial({color:lin(col), roughness:.7, envMapIntensity:.5}));
+    add(lathe([[.001, h - .06], [.96, h - .06], [.96, h - .04], [.9, h - .02], [.86, h], [.78, h]]), new THREE.MeshPhysicalMaterial({color:lin(col), roughness:.55, envMapIntensity:.6}));
+    return;
+  }
+  const prof = st === 'wood' ? [[.001, 0], [.95, 0], [.99, .03], [.99, .1], [.92, .16], [.88, h - .12], [.94, h - .07], ...collar]
+    : st === 'lacquer' ? [[.001, 0], [.98, 0], [.98, .05], [.9, .09], [.86, h - .08], [.92, h - .05], ...collar]
+    : st === 'brass' ? [[.001, 0], [.9, 0], [.93, .02], [.93, .06], [.84, .12], [.82, h - .07], [.9, h - .04], ...collar]
+    : [[.001, 0], [.86, 0], [.97, .06], [1.0, .16], [.95, h - .1], [.9, h - .04], ...collar];
+  const mat = st === 'wood' ? new THREE.MeshPhysicalMaterial({color:lin(col), map:woodTexture(), roughness:.45, clearcoat:.5, clearcoatRoughness:.15, envMapIntensity:.7})
+    : st === 'lacquer' ? new THREE.MeshPhysicalMaterial({color:lin(col), roughness:.18, clearcoat:1, clearcoatRoughness:.03, envMapIntensity:1})
+    : st === 'brass' ? new THREE.MeshPhysicalMaterial({color:lin(col), metalness:1, roughness:.22, envMapIntensity:1.2})
+    : new THREE.MeshPhysicalMaterial({color:lin(col), roughness:.55, clearcoat:.3, envMapIntensity:.6});
+  add(lathe(prof), mat);
+  if (st === 'lacquer') { const g = new THREE.TorusGeometry(.875 * R, .012 * R, 12, 128); g.rotateX(Math.PI / 2); g.translate(0, (h * .55) * R, 0); add(g, new THREE.MeshPhysicalMaterial({color:lin('#c9a13f'), metalness:1, roughness:.25})); }
+}
+
+// ---------- Figures, glazed ceramic, about 1 unit tall before scaling ----------
+// Shapes are turned (lathe), tubes along curves, and boxes with softened edges, so they read crisply
+// through the water. Materials are glossy glaze with a clear coat; snow is matte.
+const SNOWC = '#f3f6f9';
+let figMats = [], figObjs = [], matCache = new Map();
+function keep(k, make) { let m = matCache.get(k); if (!m) { m = make(); matCache.set(k, m); figMats.push(m); } return m; }
+const glaze = (c, o = {}) => keep('g' + c + JSON.stringify(o), () => new THREE.MeshPhysicalMaterial({color:lin(c), roughness:.3, clearcoat:.75, clearcoatRoughness:.06, envMapIntensity:.42, ...o}));
+const snowM = () => keep('snow', () => new THREE.MeshPhysicalMaterial({color:lin(SNOWC), roughness:.75, clearcoat:.15, envMapIntensity:.35}));
+const ceramic = c => c === SNOWC ? snowM() : glaze(c);
+const gold = () => keep('gold', () => new THREE.MeshPhysicalMaterial({color:lin('#d9ad4a'), metalness:1, roughness:.2, envMapIntensity:1.2}));
+const lamp = () => keep('lamp', () => new THREE.MeshBasicMaterial({color:lin('#ffc36b').multiplyScalar(.15 + 3.2 * S.glow)}));
+const lampGlass = () => keep('lampGlass', () => new THREE.MeshBasicMaterial({color:lin('#ffa94a').multiplyScalar(.15 + 2.4 * S.glow), side:THREE.DoubleSide}));
+const lampCore = () => keep('lampCore', () => new THREE.MeshBasicMaterial({color:lin('#fff1d6').multiplyScalar(.2 + 4 * S.glow)}));
+// A soft glow round a light: a card that always faces the eye, added on top of what lies behind it. It goes
+// through the same water lens as everything else, so it stays centered on its light from any angle.
+let haloTex = null;
+function halo(size, x, y, z = 0, col = '#ffb04a', k = 2.2) {
+  if (!haloTex) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+    const x = cv.getContext('2d'), gr = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    [[0, 1], [.12, .7], [.3, .28], [.55, .08], [.8, .02], [1, 0]].forEach(([t, a]) => gr.addColorStop(t, `rgba(255,255,255,${a})`));
+    x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+    haloTex = new THREE.CanvasTexture(cv);
+  }
+  const m = keep('halo' + col + k, () => new THREE.MeshBasicMaterial({map:haloTex, color:lin(col).multiplyScalar(k * S.glow), transparent:true, depthWrite:false,
+    blending:THREE.CustomBlending, blendSrc:THREE.SrcAlphaFactor, blendDst:THREE.OneFactor, blendSrcAlpha:THREE.ZeroFactor, blendDstAlpha:THREE.OneFactor}));
+  const h = new THREE.Mesh(new THREE.PlaneGeometry(size, size), m);
+  h.position.set(x, y, z); h.renderOrder = 2; h.visible = S.glow > .01;
+  const q = new THREE.Quaternion();
+  h.onBeforeRender = (r, sc, cam) => { h.parent.getWorldQuaternion(q).invert(); h.quaternion.copy(q).multiply(cam.quaternion); h.updateMatrixWorld(); };
+  return h;
+}
+const bulb = c => keep('b' + c, () => new THREE.MeshBasicMaterial({color:lin(c).multiplyScalar(.3 + 1.5 * S.glow)}));
+const XMAS = ['#ff1a1a', '#14d24a', '#ffa000', '#1f5bff', '#ff1a1a', '#ffd000', '#14d24a', '#1f5bff'];
+let caneTex = null;
+const caneMat = () => keep('cane', () => {
+  if (!caneTex) {
+    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 64;
+    const x = cv.getContext('2d'); x.fillStyle = '#f7f4ee'; x.fillRect(0, 0, 512, 64); x.fillStyle = '#c8102e';
+    for (let i = -2; i < 10; i++) { x.beginPath(); x.moveTo(i * 64, 0); x.lineTo(i * 64 + 26, 0); x.lineTo(i * 64 + 26 + 64, 64); x.lineTo(i * 64 + 64, 64); x.fill(); }
+    caneTex = new THREE.CanvasTexture(cv); caneTex.encoding = THREE.sRGBEncoding; caneTex.wrapS = caneTex.wrapT = THREE.RepeatWrapping; caneTex.anisotropy = 8;
+  }
+  return new THREE.MeshPhysicalMaterial({map:caneTex, roughness:.25, clearcoat:1, clearcoatRoughness:.05, envMapIntensity:.55});
+});
+const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); return o; };
+const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+const ball = (r, w = 32, h = 20) => new THREE.SphereGeometry(r, w, h);
+// turned shape from [radius, height] points, listed from the bottom of the axis to the top
+const lat = (pts, seg = 64) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
+const tube = (pts, r, seg = 40, rs = 14) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => V3(...p))), seg, r, rs, false);
+// radius of a turned profile at height y
+function bulbAt(g, x, y, z, col, r = .014, hs = 7) {
+  g.add(mesh(ball(r, 12, 8), bulb(col), x, y, z));
+  g.add(halo(r * hs, x, y, z, col, 2.4));
+}
+const profAt = pts => y => { for (let i = 1; i < pts.length; i++) { const [r0, y0] = pts[i - 1], [r1, y1] = pts[i]; if (y >= y0 && y <= y1 && y1 > y0) return r0 + (r1 - r0) * (y - y0) / (y1 - y0); } return 0; };
+// box with softened edges, sitting on y = 0
+function rbox(w, h, d, b = .012) {
+  const s = new THREE.Shape(), x = w / 2 - b, z = d / 2 - b;
+  s.moveTo(-x, -z); s.lineTo(x, -z); s.lineTo(x, z); s.lineTo(-x, z); s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, {depth:Math.max(h - 2 * b, .001), bevelEnabled:true, bevelThickness:b, bevelSize:b, bevelSegments:3, curveSegments:1});
+  g.rotateX(-Math.PI / 2); g.translate(0, b, 0); return g;
+}
+function prism(w, h, d) { const s = new THREE.Shape(); s.moveTo(-w / 2, 0); s.lineTo(w / 2, 0); s.lineTo(0, h); s.closePath(); const g = new THREE.ExtrudeGeometry(s, {depth:d, bevelEnabled:false}); g.translate(0, 0, -d / 2); return g; }
+function starGeo(R, r, d) {
+  const s = new THREE.Shape();
+  for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; i ? s.lineTo(Math.cos(a) * q, Math.sin(a) * q) : s.moveTo(Math.cos(a) * q, Math.sin(a) * q); }
+  s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, {depth:d, bevelEnabled:true, bevelThickness:d * .7, bevelSize:d * .45, bevelSegments:3});
+  g.translate(0, 0, -d / 2); return g;
+}
+function caneInto(g, h, r, x, z, ry, tilt) {
+  const p = [], rc = h * .13;
+  for (let i = 0; i <= 6; i++) p.push(V3(0, h * .75 * i / 6, 0));
+  for (let i = 1; i <= 12; i++) { const a = Math.PI - i / 12 * Math.PI; p.push(V3(rc + Math.cos(a) * rc, h * .75 + Math.sin(a) * rc, 0)); }
+  p.push(V3(2 * rc, h * .64, 0));
+  const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p), 96, r, 18, false);
+  const m = caneMat(), c = new THREE.Group();
+  c.add(new THREE.Mesh(geo, m), mesh(ball(r * .98, 18, 12), glaze('#f7f4ee'), 2 * rc, h * .64, 0));
+  c.position.set(x, 0, z); c.rotation.set(0, ry, tilt); g.add(c);
+  caneTex.repeat.set(1.5, 1);
+}
+function giftInto(g, x, y, z, w, h, d, col, rib, ry = 0) {
+  const b = new THREE.Group(); b.position.set(x, y, z); b.rotation.y = ry;
+  const rm = glaze(rib, {roughness:.22}), m = Math.min(w, d);
+  b.add(mesh(rbox(w, h, d, .008), glaze(col)));
+  b.add(mesh(rbox(w + .006, h + .004, d * .16, .003), rm, 0, -.002, 0));
+  b.add(mesh(rbox(w * .16, h + .004, d + .006, .003), rm, 0, -.002, 0));
+  const lg = new THREE.TorusGeometry(m * .15, m * .045, 12, 32);
+  for (const s of [-1, 1]) { const l = mesh(lg, rm, s * m * .13, h + m * .1, 0); l.rotation.z = s * .55; l.scale.set(1, .8, 1); b.add(l); }
+  b.add(mesh(ball(m * .06, 16, 10), rm, 0, h + m * .04, 0));
+  g.add(b);
+}
+function pineInto(g, c, x = 0, z = 0, s = 1) {
+  const green = glaze(c, {roughness:.38}), bark = glaze('#5a3a22');
+  g.add(mesh(new THREE.CylinderGeometry(.045 * s, .055 * s, .16 * s, 20), bark, x, .08 * s, z));
+  const tiers = [[.36, .3, .12], [.29, .27, .32], [.22, .24, .5], [.14, .22, .66]];
+  for (const [r, h, y] of tiers) {
+    g.add(mesh(lat([[.001, 0], [r * .6, -.012], [r * .95, -.016], [r, 0], [r * .8, h * .18], [r * .34, h * .64], [.001, h]].map(([a, b]) => [a * s, b * s]), 64), green, x, y * s, z));
+    g.add(mesh(lat([[.001, 0], [r * .44, 0], [r * .3, h * .2], [.001, h * .42]].map(([a, b]) => [a * s, b * s]), 48), snowM(), x, (y + h * .6) * s, z));
+  }
+  // a string of colored lights spiraling up, set just on the surface of the boughs
+  const surf = yy => { let m = 0; for (const [r, h, y] of tiers) { const R = profAt([[r, y], [r * .8, y + h * .18], [r * .34, y + h * .64], [0, y + h]])(yy); m = Math.max(m, R); } return m; };
+  const lc = XMAS, n = Math.round(15 + 10 * s), ph = (x * 7 + z * 13) % 1;
+  for (let i = 0; i < n; i++) {
+    const t = (i + .5) / n, yy = .15 + t * .66, a = (t * 3.2 + ph) * TAU, rr = surf(yy) + .02;
+    bulbAt(g, x + Math.sin(a) * rr * s, yy * s, z + Math.cos(a) * rr * s, lc[i % lc.length], .022 * s, 8);
+  }
+}
+const BUILD = {
+  xtree:(g, c) => {
+    const green = glaze(c, {roughness:.34}), trunk = glaze('#6b4226');
+    g.add(mesh(new THREE.CylinderGeometry(.05, .062, .12, 24), trunk, 0, .06, 0));
+    const tiers = [[.4, .1, .29], [.32, .3, .26], [.245, .48, .23], [.165, .65, .22]];   // radius, bottom, height
+    const env = y => { let r = 0; for (const [tr, ty, th] of tiers) if (y >= ty && y <= ty + th) r = Math.max(r, tr * (1 - (y - ty) / th)); return r; };
+    const cols = ['#c8102e', '#d9ad4a', '#1d5fa8', '#c8102e', '#eae6dc', '#7a1a5a'];
+    let k = 0;
+    for (const [r, y, h] of tiers) {
+      g.add(mesh(lat([[.001, 0], [r * .6, -.014], [r * .93, -.02], [r, 0], [r * .82, h * .16], [r * .36, h * .62], [.001, h]], 96), green, 0, y, 0));
+      const n = Math.round(r * 24);
+      for (let i = 0; i < n; i++) {
+        const a = i / n * TAU + y * 9, rr = r * .9;
+        g.add(mesh(new THREE.CylinderGeometry(.004, .004, .03, 8), gold(), Math.sin(a) * rr, y - .025, Math.cos(a) * rr));
+        g.add(mesh(ball(.03, 24, 16), glaze(cols[k++ % cols.length], {roughness:.12, clearcoatRoughness:.02, envMapIntensity:.9}), Math.sin(a) * rr, y - .055, Math.cos(a) * rr));
+      }
+    }
+    // gold garland with small lights along it, spiraling up the tree
+    const sp = [];
+    for (let i = 0; i <= 120; i++) { const t = i / 120, yy = .16 + t * .66, a = t * TAU * 3.4; const rr = Math.max(env(yy), env(yy + .02)) + .012; sp.push([Math.sin(a) * rr, yy, Math.cos(a) * rr]); }
+    g.add(mesh(tube(sp, .007, 260, 8), gold()));
+    const lc = XMAS;
+    for (let i = 4; i < 118; i += 7) { const [x, y, z] = sp[i]; bulbAt(g, x * 1.07, y, z * 1.07, lc[i % lc.length]); }
+    g.add(mesh(new THREE.CylinderGeometry(.01, .012, .06, 10), gold(), 0, .88, 0));
+    g.add(mesh(starGeo(.085, .036, .018), gold(), 0, .95, 0));
+  },
+  santa:(g, c) => {
+    const red = glaze(c), fur = glaze('#f7f5f0', {roughness:.62, clearcoat:.2}), blk = glaze('#161618', {roughness:.2}), skin = glaze('#f0c4a2', {roughness:.45}), gl = gold();
+    for (const s of [-1, 1]) { const b = mesh(ball(.06), blk, s * .08, .045, .035); b.scale.set(1, .75, 1.4); g.add(b); }
+    const P = [[.001, .05], [.2, .05], [.225, .09], [.215, .2], [.2, .33], [.17, .45], [.12, .53], [.06, .57], [.001, .575]], R = profAt(P);
+    g.add(mesh(lat(P, 72), red));
+    const hem = mesh(new THREE.TorusGeometry(.22, .032, 16, 72), fur, 0, .078, 0); hem.rotation.x = Math.PI / 2; g.add(hem);
+    g.add(mesh(tube([[0, .1, R(.1) + .004], [0, .2, R(.2) + .004], [0, .33, R(.33) + .006], [0, .45, R(.45) + .004], [0, .53, R(.53) + .002]], .02, 32), fur));
+    g.add(mesh(new THREE.CylinderGeometry(.238, .24, .05, 72), blk, 0, .3, 0));
+    g.add(mesh(rbox(.075, .06, .02, .006), gl, 0, .27, .237));
+    g.add(mesh(rbox(.04, .03, .024, .004), blk, 0, .285, .238));
+    for (const s of [-1, 1]) {
+      g.add(mesh(ball(.042), red, s * .13, .47, 0));
+      g.add(mesh(tube([[s * .13, .47, 0], [s * .2, .42, .03], [s * .235, .33, .08], [s * .22, .26, .12]], .038, 28), red));
+      const cuff = mesh(new THREE.TorusGeometry(.046, .016, 12, 36), fur, s * .221, .262, .12); cuff.rotation.x = 1.0; g.add(cuff);
+      g.add(mesh(ball(.044), blk, s * .217, .222, .135));
+      g.add(mesh(ball(.011, 12, 8), blk, s * .038, .7, .1));
+      const mu = mesh(ball(.028), fur, s * .032, .646, .1); mu.scale.set(1.5, .65, .8); mu.rotation.z = s * .25; g.add(mu);
+      g.add(mesh(ball(.018, 16, 10), glaze('#f3a6a0', {roughness:.5}), s * .064, .665, .09));
+    }
+    g.add(mesh(ball(.112), skin, 0, .67, 0));
+    const beard = mesh(new THREE.SphereGeometry(.12, 40, 24, 0, TAU, Math.PI * .44, Math.PI * .56), fur, 0, .64, .014); beard.scale.set(1, 1.3, .95); g.add(beard);
+    g.add(mesh(ball(.022, 16, 12), glaze('#e9a083', {roughness:.4}), 0, .673, .113));
+    const hat = new THREE.Group(); hat.position.set(0, .735, -.005); hat.rotation.set(-.12, 0, -.22); g.add(hat);
+    hat.add(mesh(lat([[.001, 0], [.108, 0], [.094, .06], [.062, .13], [.034, .19], [.001, .235]], 56), red));
+    const band = mesh(new THREE.TorusGeometry(.108, .028, 16, 56), fur, 0, .006, 0); band.rotation.x = Math.PI / 2; hat.add(band);
+    hat.add(mesh(ball(.034), fur, 0, .24, 0));
+  },
+  reindeer:(g0, c) => {
+    const g = new THREE.Group(); g.position.y = -.06; g0.add(g);
+    const coat = glaze(c, {roughness:.4}), light = glaze('#ecdfc6', {roughness:.45}), hoof = glaze('#2a1d16'), ant = glaze('#dcc69e', {roughness:.4}), blk = glaze('#141416', {roughness:.15}), red = glaze('#d0202a', {roughness:.12}), gl = gold();
+    const body = mesh(ball(1, 48, 32), coat, 0, .44, 0); body.scale.set(.13, .13, .25); g.add(body);
+    const belly = mesh(ball(1, 40, 24), light, 0, .405, .01); belly.scale.set(.105, .1, .2); g.add(belly);
+    for (const [x, z] of [[-.065, .15], [.065, .15], [-.065, -.15], [.065, -.15]]) {
+      g0.add(mesh(new THREE.CylinderGeometry(.032, .024, .3, 20), coat, x, .17, z));
+      g0.add(mesh(new THREE.CylinderGeometry(.026, .032, .045, 20), hoof, x, .022, z));
+    }
+    g.add(mesh(tube([[0, .48, .16], [0, .6, .24], [0, .71, .29]], .056, 24, 18), coat));
+    const head = mesh(ball(1, 40, 24), coat, 0, .745, .33); head.scale.set(.07, .068, .1); g.add(head);
+    const snout = mesh(ball(1, 32, 20), light, 0, .715, .405); snout.scale.set(.048, .043, .055); g.add(snout);
+    g.add(mesh(ball(.026), red, 0, .72, .455));
+    for (const s of [-1, 1]) {
+      g.add(mesh(ball(.012, 12, 8), blk, s * .043, .77, .385));
+      const ear = mesh(new THREE.ConeGeometry(.022, .075, 16), coat, s * .068, .79, .3); ear.rotation.z = -s * 1.05; g.add(ear);
+      const beam = [[s * .03, .79, .31], [s * .065, .87, .3], [s * .095, .95, .27], [s * .11, 1.04, .21]];
+      g.add(mesh(tube(beam, .014, 24, 10), ant));
+      g.add(mesh(tube([[s * .068, .88, .3], [s * .095, .925, .35], [s * .105, .965, .39]], .01, 14, 8), ant));
+      g.add(mesh(tube([[s * .095, .95, .27], [s * .145, .99, .285], [s * .18, 1.025, .27]], .01, 14, 8), ant));
+      for (const p of [[s * .11, 1.04, .21], [s * .105, .965, .39], [s * .18, 1.025, .27]]) g.add(mesh(ball(.011, 12, 8), ant, ...p));
+    }
+    g.add(mesh(ball(.032), light, 0, .5, -.245));
+    const col = mesh(new THREE.TorusGeometry(.062, .015, 12, 40), red, 0, .57, .21); col.rotation.x = Math.PI / 2 - .75; g.add(col);
+    g.add(mesh(ball(.024), gl, 0, .525, .255));
+  },
+  gingerbread:(g, c) => {
+    const cookie = glaze(c, {roughness:.55, clearcoat:.35}), icing = glaze('#fbfaf6', {roughness:.4, clearcoat:.7}), win = lamp();
+    const W = .6, H = .4, D = .46, hs = W / 2 + .06, pitch = .62, rh = hs * Math.tan(pitch), sl = hs / Math.cos(pitch) + .02;
+    g.add(mesh(rbox(W, H, D, .014), cookie));
+    g.add(mesh(prism(W - .01, rh - .02, D - .01), cookie, 0, H, 0));
+    for (const s of [-1, 1]) {
+      const geo = rbox(sl, .045, D + .12, .012); geo.translate(0, -.0225, 0);
+      const r = mesh(geo, cookie, s * hs / 2, H + rh / 2 + .02, 0); r.rotation.z = -s * pitch; g.add(r);
+      for (let i = 0; i <= 12; i++) g.add(mesh(ball(.019, 14, 10), icing, s * (hs - .015), H - .002, -(D + .12) / 2 + i * (D + .12) / 12));
+      for (const zf of [(D + .12) / 2, -(D + .12) / 2]) for (let i = 0; i < 8; i++) { const u = (i + .5) / 8; g.add(mesh(ball(.016, 12, 8), icing, s * hs * (1 - u), H + rh * u + .03, zf)); }
+      const drops = ['#d0202a', '#2f9e4a', '#f2c230', '#2a6fd0', '#d0202a', '#f2c230'];
+      for (let i = 0; i < 6; i++) {
+        const u = .25 + (i % 3) * .24, z = (i < 3 ? -.12 : .12);
+        const gd = mesh(new THREE.SphereGeometry(.03, 20, 12, 0, TAU, 0, Math.PI / 2), glaze(drops[i], {roughness:.1, clearcoatRoughness:.02}), s * hs * (1 - u), H + rh * u + .045, z);
+        gd.rotation.z = -s * pitch; g.add(gd);
+      }
+    }
+    for (let i = 0; i < 9; i++) g.add(mesh(ball(.022, 14, 10), icing, 0, H + rh + .05, -(D + .1) / 2 + i * (D + .1) / 8));
+    for (const [x, z] of [[-W / 2, D / 2], [W / 2, D / 2], [-W / 2, -D / 2], [W / 2, -D / 2]]) g.add(mesh(new THREE.CylinderGeometry(.016, .016, H, 12), icing, x, H / 2, z));
+    // arched door, lit windows with icing frames, a candy cane on each side of the door
+    const ds = new THREE.Shape(); ds.moveTo(-.065, 0); ds.lineTo(.065, 0); ds.lineTo(.065, .13); ds.absarc(0, .13, .065, 0, Math.PI, false); ds.closePath();
+    const dg = new THREE.ExtrudeGeometry(ds, {depth:.016, bevelEnabled:true, bevelThickness:.005, bevelSize:.005, bevelSegments:2});
+    g.add(mesh(dg, glaze('#6b3a1e', {roughness:.4}), 0, .005, D / 2 - .002));
+    g.add(mesh(ball(.012, 12, 8), gold(), .04, .1, D / 2 + .022));
+    for (const x of [-.19, .19]) {
+      g.add(mesh(rbox(.12, .11, .02, .006), icing, x, .19, D / 2 - .004));
+      g.add(mesh(rbox(.09, .08, .02, .004), win, x, .205, D / 2 + .002));
+      g.add(mesh(rbox(.012, .08, .024, .003), icing, x, .205, D / 2 + .002));
+      g.add(mesh(rbox(.09, .012, .024, .003), icing, x, .239, D / 2 + .002));
+    }
+    g.add(mesh(rbox(.02, .1, .1, .004), win, W / 2 + .002, .17, 0));
+    caneInto(g, .26, .013, -.1, D / 2 + .05, 0, 0);
+    caneInto(g, .26, .013, .1, D / 2 + .05, Math.PI, 0);
+    g.add(mesh(rbox(.09, .2, .09, .01), cookie, .17, H + .08, -.1));
+    g.add(mesh(rbox(.11, .03, .11, .012), icing, .17, H + .28, -.1));
+  },
+  gifts:(g, c) => {
+    giftInto(g, -.12, 0, .04, .28, .2, .26, c, '#d9ad4a', .3);
+    giftInto(g, .17, 0, -.07, .2, .3, .2, '#1d5fa8', '#f4f2ec', -.25);
+    giftInto(g, .05, 0, .22, .16, .12, .16, '#2f7d46', '#c8102e', .75);
+    giftInto(g, -.13, .2, .03, .15, .12, .15, '#f4f2ec', '#c8102e', .9);
+  },
+  canes:(g, c) => {
+    caneInto(g, .9, .035, -.07, 0, .35, .12);
+    caneInto(g, .9, .035, .07, .02, Math.PI - .35, .12);
+    const rib = glaze(c, {roughness:.25});
+    const knot = mesh(new THREE.TorusGeometry(.05, .02, 12, 32), rib, 0, .45, .05); g.add(knot);
+    for (const s of [-1, 1]) {
+      const l = mesh(new THREE.TorusGeometry(.06, .018, 12, 32), rib, s * .07, .48, .06); l.rotation.z = s * .5; l.scale.set(1, .7, 1); g.add(l);
+      g.add(mesh(tube([[s * .02, .44, .07], [s * .06, .36, .08], [s * .07, .3, .07]], .014, 16, 8), rib));
+    }
+  },
+  nutcracker:(g, c) => {
+    const coat = glaze(c), blk = glaze('#141416', {roughness:.18}), wht = glaze('#f4f2ec', {roughness:.5, clearcoat:.4}), skin = glaze('#f1cfb3', {roughness:.4}), gl = gold(), blue = glaze('#1f3f8a');
+    g.add(mesh(new THREE.CylinderGeometry(.17, .18, .045, 64), glaze('#2a5a3a'), 0, .022, 0));
+    const rim = mesh(new THREE.TorusGeometry(.172, .008, 8, 64), gl, 0, .045, 0); rim.rotation.x = Math.PI / 2; g.add(rim);
+    for (const s of [-1, 1]) {
+      g.add(mesh(new THREE.CylinderGeometry(.05, .052, .17, 32), blk, s * .06, .13, 0));
+      g.add(mesh(new THREE.CylinderGeometry(.047, .05, .13, 32), blue, s * .06, .28, 0));
+    }
+    const P = [[.001, .33], [.128, .33], [.136, .36], [.122, .5], [.132, .57], [.105, .6], [.001, .605]], R = profAt(P);
+    g.add(mesh(lat(P, 72), coat));
+    g.add(mesh(new THREE.CylinderGeometry(.127, .127, .03, 72), blk, 0, .45, 0));
+    g.add(mesh(rbox(.05, .04, .016, .005), gl, 0, .43, .125));
+    for (const y of [.38, .51, .555]) g.add(mesh(ball(.011, 12, 8), gl, 0, y, R(y) + .004));
+    g.add(mesh(tube([[-.11, .36, R(.36) * .62], [-.06, .43, R(.43) * .9], [0, .47, R(.47)], [.06, .53, R(.53) * .9], [.1, .58, R(.58) * .6]], .008, 30, 6), wht));
+    for (const s of [-1, 1]) {
+      const ep = mesh(ball(.045), gl, s * .115, .59, 0); ep.scale.set(1, .38, 1); g.add(ep);
+      g.add(mesh(tube([[s * .13, .57, 0], [s * .155, .5, .01], [s * .155, .42, .03]], .034, 20, 14), coat));
+      g.add(mesh(ball(.034), wht, s * .155, .405, .035));
+      g.add(mesh(ball(.013, 12, 8), blk, s * .03, .705, .082));
+      g.add(mesh(ball(.017, 14, 10), glaze('#e8706a', {roughness:.4}), s * .052, .675, .074));
+      const hair = mesh(ball(.04), wht, s * .082, .69, -.01); hair.scale.set(.55, 1.3, 1); g.add(hair);
+      const mu = mesh(ball(.022), wht, s * .026, .655, .086); mu.scale.set(1.5, .6, .7); g.add(mu);
+    }
+    g.add(mesh(new THREE.CylinderGeometry(.085, .088, .15, 48), skin, 0, .685, 0));
+    g.add(mesh(ball(.02, 16, 12), skin, 0, .68, .09));
+    g.add(mesh(rbox(.06, .012, .01, .003), blk, 0, .628, .084));
+    const beard = mesh(rbox(.12, .06, .05, .02), wht, 0, .595, .05); g.add(beard);
+    g.add(mesh(new THREE.CylinderGeometry(.092, .095, .22, 48), blk, 0, .87, 0));
+    const tb = mesh(new THREE.TorusGeometry(.095, .01, 10, 48), gl, 0, .78, 0); tb.rotation.x = Math.PI / 2; g.add(tb);
+    const tt = mesh(new THREE.TorusGeometry(.092, .008, 10, 48), gl, 0, .975, 0); tt.rotation.x = Math.PI / 2; g.add(tt);
+    g.add(mesh(starGeo(.03, .013, .008), gl, 0, .86, .094));
+    const plume = mesh(ball(.035), glaze('#c8102e', {roughness:.55, clearcoat:.2}), 0, 1.0, .02); plume.scale.set(.8, 1.3, .8); g.add(plume);
+  },
+  sleigh:(g, c) => {
+    const red = glaze(c), gl = gold(), seat = glaze('#1f3f8a', {roughness:.5, clearcoat:.4});
+    const s = new THREE.Shape();
+    s.moveTo(-.38, .1); s.lineTo(.22, .1); s.quadraticCurveTo(.42, .1, .44, .32); s.quadraticCurveTo(.45, .44, .36, .44); s.quadraticCurveTo(.3, .43, .3, .36);
+    s.quadraticCurveTo(.28, .24, .12, .24); s.lineTo(-.2, .24); s.quadraticCurveTo(-.27, .24, -.29, .34); s.lineTo(-.33, .5); s.quadraticCurveTo(-.37, .55, -.41, .5);
+    s.lineTo(-.42, .2); s.quadraticCurveTo(-.42, .1, -.38, .1);
+    const body = new THREE.ExtrudeGeometry(s, {depth:.34, bevelEnabled:true, bevelThickness:.015, bevelSize:.012, bevelSegments:3, curveSegments:24});
+    body.translate(0, 0, -.17); g.add(mesh(body, red));
+    // gold scroll line on both sides, set in from the edge
+    const pts = s.getSpacedPoints(120), cx = -.02, cy = .28;
+    for (const z of [.187, -.187]) g.add(mesh(tube(pts.map(p => [cx + (p.x - cx) * .86, cy + (p.y - cy) * .8, z]), .006, 240, 6), gl));
+    g.add(mesh(rbox(.36, .05, .3, .02), seat, -.05, .24, 0));
+    const back = mesh(rbox(.05, .2, .3, .02), seat, -.25, .27, 0); back.rotation.z = -.3; g.add(back);
+    for (const z of [.15, -.15]) {
+      g.add(mesh(tube([[-.44, .03, z], [-.2, .02, z], [.2, .02, z], [.42, .04, z], [.52, .14, z], [.5, .25, z], [.43, .24, z]], .012, 64, 10), gl));
+      for (const x of [-.28, 0, .26]) g.add(mesh(new THREE.CylinderGeometry(.009, .009, .09, 10), gl, x, .065, z));
+    }
+    giftInto(g, -.12, .29, .04, .13, .11, .12, '#2f7d46', '#d9ad4a', .4);
+    giftInto(g, .03, .29, -.05, .1, .14, .1, '#f4f2ec', '#c8102e', -.3);
+    const sack = mesh(ball(.1), glaze('#9a6b3e', {roughness:.6, clearcoat:.2}), -.2, .37, -.02); sack.scale.set(.9, 1.1, 1); g.add(sack);
+  },
+  pine:(g, c) => pineInto(g, c),
+  forest:(g, c) => { for (const [x, z, s] of [[-.26, -.12, .9], [.22, -.2, 1], [.04, .2, .74], [-.32, .26, .58], [.38, .16, .64]]) pineInto(g, c, x, z, s); },
+  cabin:(g, c) => {
+    const wall = glaze(c), snow = snowM(), dark = glaze('#3a2416'), win = lamp();
+    g.add(mesh(rbox(.7, .42, .5, .015), wall));
+    g.add(mesh(prism(.84, .34, .62), snow, 0, .42, 0));
+    g.add(mesh(rbox(.14, .26, .02, .005), dark, 0, 0, .255));
+    for (const x of [-.23, .23]) g.add(mesh(rbox(.12, .1, .02, .004), win, x, .2, .256));
+    g.add(mesh(rbox(.02, .1, .14, .004), win, .356, .2, 0));
+    g.add(mesh(rbox(.09, .2, .09, .01), glaze('#7a3b2a'), .2, .52, -.08));
+    g.add(mesh(rbox(.1, .03, .1, .01), snow, .2, .72, -.08));
+  },
+  house:(g, c) => {
+    const wall = glaze(c), snow = snowM(), win = lamp();
+    g.add(mesh(rbox(.6, .55, .5, .015), wall));
+    g.add(mesh(prism(.72, .32, .6), snow, 0, .55, 0));
+    g.add(mesh(rbox(.13, .24, .02, .005), glaze('#7a1f22'), 0, 0, .255));
+    for (const [x, y] of [[-.18, .33], [.18, .33], [-.18, .12], [.18, .12]]) g.add(mesh(rbox(.1, .1, .02, .004), win, x, y, .256));
+    const cols = ['#ff4a3d', '#3dff6a', '#ffd23d', '#3da8ff'], bg = ball(.018, 12, 8);
+    for (let i = 0; i < 13; i++) { const x = -.35 + i * .7 / 12; for (const z of [.31, -.31]) { g.add(mesh(bg, bulb(cols[i % 4]), x, .55 - Math.abs(Math.sin(i * .9)) * .01, z)); g.add(halo(.11, x, .55, z, cols[i % 4], .9)); } }
+  },
+  snowman:(g, c) => {
+    const snow = glaze('#f7f9fb', {roughness:.5, clearcoat:.5}), coal = glaze('#1a1a1c', {roughness:.15});
+    g.add(mesh(ball(.22, 48, 32), snow, 0, .2, 0));
+    g.add(mesh(ball(.16, 48, 32), snow, 0, .52, 0));
+    g.add(mesh(ball(.115, 48, 32), snow, 0, .77, 0));
+    for (const x of [-.04, .04]) g.add(mesh(ball(.014, 12, 8), coal, x, .8, .105));
+    for (const y of [.46, .54, .62]) g.add(mesh(ball(.015, 12, 8), coal, 0, y, Math.sqrt(.16 * .16 - (y - .52) * (y - .52)) + .002));
+    const nose = mesh(new THREE.ConeGeometry(.02, .11, 16), glaze('#ef7d22'), 0, .77, .16); nose.rotation.x = Math.PI / 2; g.add(nose);
+    const scarf = mesh(new THREE.TorusGeometry(.11, .035, 16, 48), glaze(c), 0, .66, 0); scarf.rotation.x = Math.PI / 2; g.add(scarf);
+    g.add(mesh(rbox(.06, .16, .03, .01), glaze(c), .07, .5, .1));
+    g.add(mesh(new THREE.CylinderGeometry(.14, .14, .015, 48), coal, 0, .87, 0));
+    g.add(mesh(new THREE.CylinderGeometry(.085, .085, .14, 48), coal, 0, .945, 0));
+    const hb = mesh(new THREE.TorusGeometry(.086, .012, 10, 48), glaze('#c8102e'), 0, .89, 0); hb.rotation.x = Math.PI / 2; g.add(hb);
+    const holly = glaze('#2f7d46'); for (const s of [-1, 1]) { const l = mesh(ball(.022, 12, 8), holly, .05 * s + .02, .9, .07); l.scale.set(1.4, .4, .8); l.rotation.y = s * .6; g.add(l); }
+    g.add(mesh(ball(.01, 10, 8), glaze('#d0202a', {roughness:.1}), .02, .905, .085));
+  },
+  lamp:(g, c) => {
+    const post = glaze(c), glow = lampGlass();
+    g.add(mesh(new THREE.CylinderGeometry(.06, .07, .05, 24), post, 0, .025, 0));
+    g.add(mesh(new THREE.CylinderGeometry(.022, .028, .77, 16), post, 0, .43, 0));
+    // the lantern: a lit hexagonal glass on a plate, framed at every corner, under a roof that sits right on it
+    const L0 = .83, L1 = .96, lr = .056;
+    g.add(mesh(new THREE.CylinderGeometry(.04, .03, .03, 24), post, 0, L0 - .015, 0));
+    g.add(mesh(new THREE.CylinderGeometry(lr + .008, lr + .008, .012, 6), post, 0, L0 + .006, 0));
+    g.add(mesh(new THREE.CylinderGeometry(lr, lr * .86, L1 - L0, 6, 1, true), glow, 0, (L0 + L1) / 2, 0));
+    g.add(mesh(ball(.022, 16, 12), lampCore(), 0, (L0 + L1) / 2, 0));
+    for (let k = 0; k < 6; k++) {
+      const a = k / 6 * TAU, r = lr * .93;
+      g.add(mesh(new THREE.BoxGeometry(.008, L1 - L0, .008), post, Math.sin(a) * r, (L0 + L1) / 2, Math.cos(a) * r));
+    }
+    g.add(mesh(new THREE.CylinderGeometry(lr + .012, lr + .012, .012, 6), post, 0, L1 + .006, 0));
+    g.add(mesh(new THREE.ConeGeometry(.08, .07, 6), post, 0, L1 + .012 + .035, 0));
+    g.add(mesh(new THREE.ConeGeometry(.052, .028, 6), snowM(), 0, L1 + .012 + .056, 0));
+    g.add(mesh(ball(.012, 12, 8), gold(), 0, L1 + .012 + .076, 0));
+    g.add(halo(.55, 0, (L0 + L1) / 2));
+    const wr = mesh(new THREE.TorusGeometry(.05, .016, 10, 32), glaze('#2f7d46', {roughness:.4}), 0, .62, .03); g.add(wr);
+    g.add(mesh(ball(.014, 12, 8), glaze('#c8102e'), 0, .57, .045));
+  },
+  skyline:(g, c) => {
+    const base = lin(c), snow = snowM();
+    const cv = document.createElement('canvas'); cv.width = 32; cv.height = 64;
+    const x = cv.getContext('2d'), rnd = mulberry(S.seed + 3);
+    x.fillStyle = '#000'; x.fillRect(0, 0, 32, 64);
+    for (let yy = 2; yy < 62; yy += 6) for (let xx = 2; xx < 30; xx += 6) if (rnd() < .55) { x.fillStyle = '#ffd08a'; x.fillRect(xx, yy, 3, 3); }
+    const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding; tex.magFilter = THREE.NearestFilter;
+    const blds = [[-.36, .1, .16, .55], [-.18, -.06, .18, .95], [.02, .08, .16, .7], [.2, -.08, .2, 1.05], [.38, .06, .15, .5], [-.05, -.2, .14, .82]];
+    blds.forEach(([bx, bz, w, h], i) => {
+      const col = base.clone().offsetHSL(0, 0, (i % 3 - 1) * .03);
+      const m = new THREE.MeshPhysicalMaterial({color:col, roughness:.45, clearcoat:.6, emissive:lin('#ffc36b'), emissiveMap:tex, emissiveIntensity:.1 + 2.2 * S.glow, envMapIntensity:.4});
+      figMats.push(m);
+      g.add(mesh(new THREE.BoxGeometry(w, h, w), m, bx, h / 2, bz));
+      g.add(mesh(rbox(w * 1.02, .02, w * 1.02, .006), snow, bx, h, bz));
+    });
+  },
+};
+// ---------- Wooden figures: thick sanded cutouts of natural wood, with painted accents on both faces ----------
+// The grain is made in 3D from the piece's own coordinates, so the face shows long wavy grain and the rounded edges
+// show it wrapping round, as on real cut wood. Pieces are drawn about 1.6 tall and scaled to the figure size.
+const WOOD_GLSL = `
+float wh3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float wn3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(wh3(i), wh3(i + vec3(1,0,0)), f.x), mix(wh3(i + vec3(0,1,0)), wh3(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(wh3(i + vec3(0,0,1)), wh3(i + vec3(1,0,1)), f.x), mix(wh3(i + vec3(0,1,1)), wh3(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float wfbm(vec3 p){ float a = .5, s = 0.; for (int i = 0; i < 4; i++) { s += a * wn3(p); p *= 2.03; a *= .5; } return s; }
+float woodGrain(vec3 p){
+  float w = 0.45 * wfbm(p * vec3(1.1, 0.18, 1.1)) + 0.06 * wfbm(p * vec3(5.0, 0.6, 5.0));
+  float r = length(vec2(p.x + 5.0 + w, p.z * 1.5 + 0.4)) * (8.5 + 3.0 * wn3(p * vec3(0.6, 0.1, 0.6)));
+  float ring = fract(r);
+  float late = smoothstep(0.0, 0.12, ring) * (1.0 - smoothstep(0.22, 0.5, ring));
+  return clamp(1.0 - 0.6 * late - 0.1 * wn3(p * vec3(90.0, 3.0, 90.0)) + 0.06 * wn3(p * vec3(4.0, 0.5, 4.0)), 0.0, 1.0);
+}`;
+function woodHook(sh) {
+  lensHook(sh);
+  Object.assign(sh.uniforms, this.userData.wu);
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWP = position + uWOff;')
+    .replace('#include <common>', '#include <common>\nuniform vec3 uWOff;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWP; uniform vec3 uWA, uWB, uWP; uniform float uWAmt;\n' + WOOD_GLSL)
+    .replace('#include <map_fragment>', `#include <map_fragment>
+      float wg = woodGrain(vWP);
+      diffuseColor.rgb = mix(mix(uWB, uWA, wg), uWP * (0.93 + 0.07 * wg), uWAmt);`);
+}
+// paint = null for bare wood; off shifts the grain so neighboring pieces aren't cut from the same spot
+const woodMat = (paint, off = 0) => keep('w' + paint + off, () => {
+  const m = new THREE.MeshPhysicalMaterial({roughness:paint ? .38 : .46, clearcoat:.3, clearcoatRoughness:.35, envMapIntensity:.45});
+  m.userData.lensed = true;
+  m.userData.wu = {uWA:{value:lin('#dcb47c')}, uWB:{value:lin('#a66d38')}, uWP:{value:lin(paint || '#ffffff')}, uWAmt:{value:paint ? .95 : 0}, uWOff:{value:new THREE.Vector3(off * 3.1, off * 1.7, 0)}};
+  m.onBeforeCompile = woodHook;
+  return m;
+});
+const WT = .16;
+function wslab(shapes, depth = WT, bev = .05) {
+  const g = new THREE.ExtrudeGeometry(shapes, {depth, bevelEnabled:true, bevelThickness:bev, bevelSize:bev * .85, bevelSegments:8, curveSegments:40});
+  g.translate(0, 0, -depth / 2); return g;
+}
+function wstroke(pts, w) {
+  const L = [], R = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+    let dx = b[0] - a[0], dy = b[1] - a[1]; const d = Math.hypot(dx, dy); dx /= d; dy /= d;
+    const ww = w * (1 - .45 * i / (pts.length - 1));
+    L.push([pts[i][0] - dy * ww, pts[i][1] + dx * ww]); R.push([pts[i][0] + dy * ww, pts[i][1] - dx * ww]);
+  }
+  const s = new THREE.Shape(); s.moveTo(...L[0]); L.slice(1).forEach(p => s.lineTo(...p));
+  const e = pts[pts.length - 1], q = pts[pts.length - 2];
+  s.quadraticCurveTo(e[0] + (e[0] - q[0]) * .4, e[1] + (e[1] - q[1]) * .4, ...R[R.length - 1]);
+  R.slice(0, -1).reverse().forEach(p => s.lineTo(...p)); s.closePath(); return s;
+}
+const wcircle = (x, y, r) => { const c = new THREE.Shape(); c.absarc(x, y, r, 0, Math.PI * 2); return c; };
+function wstar(cx, cy, R, r) { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; i ? s.lineTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q) : s.moveTo(cx + Math.cos(a) * q, cy + Math.sin(a) * q); } s.closePath(); return s; }
+function wheart(cx, cy, k) {
+  const h = new THREE.Path(), P = (x, y) => [cx + x * k, cy + y * k];
+  h.moveTo(...P(0, -.16)); h.bezierCurveTo(...P(-.06, -.1), ...P(-.24, 0), ...P(-.2, .11)); h.bezierCurveTo(...P(-.15, .21), ...P(-.03, .2), ...P(0, .1));
+  h.bezierCurveTo(...P(.03, .2), ...P(.15, .21), ...P(.2, .11)); h.bezierCurveTo(...P(.24, 0), ...P(.06, -.1), ...P(0, -.16)); return h;
+}
+// one wooden piece: body shapes in bare wood, then painted accents set just proud of both faces
+function woodPiece(g, parts, accents, off = 0) {
+  const k = new THREE.Group(); k.scale.setScalar(.62); g.add(k);
+  for (const [shapes, depth, bev, paint] of parts) k.add(new THREE.Mesh(wslab(shapes, depth, bev), woodMat(paint || null, off)));
+  for (const [shape, paint, layer = 0] of accents) {
+    const geo = wslab([shape], .02, .012);
+    for (const s of [1, -1]) { const m = new THREE.Mesh(geo, woodMat(paint, off)); m.position.z = s * (WT / 2 + .05 + .02 + layer * .022); k.add(m); }
+  }
+  return k;
+}
+const wstand = (g, r = .3) => g.add(mesh(new THREE.CylinderGeometry(r, r * 1.08, .05, 48), woodMat(null, 3), 0, .025, 0));
+const WP = {gold:'#d9a93a', white:'#f6f3ec', green:'#2f7d46', blue:'#2f6fa8', ink:'#26231f', pink:'#e8908a', yellow:'#f2c34c', brown:'#6b4226', orange:'#e8792a'};
+const wring = (x, y, r1, r2) => { const s = wcircle(x, y, r1), h = new THREE.Path(); h.absarc(x, y, r2, 0, Math.PI * 2, true); s.holes.push(h); return s; };
+const wrect = (x0, y0, x1, y1) => { const s = new THREE.Shape(); s.moveTo(x0, y0); s.lineTo(x1, y0); s.lineTo(x1, y1); s.lineTo(x0, y1); s.closePath(); return s; };
+function wleaf(x, y, len, w, ang) {
+  const c = Math.cos(ang), sn = Math.sin(ang), P = (u, v) => [x + u * c - v * sn, y + u * sn + v * c];
+  const s = new THREE.Shape(); s.moveTo(...P(0, 0)); s.quadraticCurveTo(...P(len / 2, w), ...P(len, 0)); s.quadraticCurveTo(...P(len / 2, -w), ...P(0, 0)); return s;
+}
+// an even band along a curve (no taper), for garlands, trims and stripes
+function wband(pts, w) {
+  const curve = new THREE.CatmullRomCurve3(pts.map(([x, y]) => new THREE.Vector3(x, y, 0))), n = 32, L = [], R = [];
+  for (let i = 0; i <= n; i++) { const p = curve.getPoint(i / n), t = curve.getTangent(i / n); L.push([p.x - t.y * w, p.y + t.x * w]); R.push([p.x + t.y * w, p.y - t.x * w]); }
+  const s = new THREE.Shape(); s.moveTo(...L[0]); L.slice(1).forEach(p => s.lineTo(...p));
+  const e = curve.getPoint(1), t1 = curve.getTangent(1); s.quadraticCurveTo(e.x + t1.x * w * 1.3, e.y + t1.y * w * 1.3, ...R[n]);
+  R.slice(0, -1).reverse().forEach(p => s.lineTo(...p));
+  const b = curve.getPoint(0), t0 = curve.getTangent(0); s.quadraticCurveTo(b.x - t0.x * w * 1.3, b.y - t0.y * w * 1.3, ...L[0]);
+  return s;
+}
+const WOOD_BUILD = {
+  wtree:(g, c) => {
+    const s = new THREE.Shape(), r = [[0, 1.62], [.36, 1.16], [.22, 1.16], [.56, .7], [.38, .7], [.74, .24], [.13, .24], [.13, 0]];
+    s.moveTo(...r[0]); r.slice(1).forEach(p => s.lineTo(...p)); [...r].reverse().slice(0, -1).forEach(([x, y]) => s.lineTo(-x, y)); s.closePath();
+    const cols = [c, WP.gold, WP.blue, WP.white];
+    const balls = [[-.1, 1.21], [.13, 1.23], [-.27, .79], [.04, .76], [.3, .79], [-.42, .31], [-.13, .29], [.17, .3], [.46, .33]];
+    woodPiece(g, [[[s]]], [
+      [wband([[-.18, 1.35], [0, 1.28], [.2, 1.32]], .016), WP.gold],
+      [wband([[-.33, .99], [-.05, .87], [.36, .93]], .018), WP.gold],
+      [wband([[-.5, .51], [-.05, .37], [.55, .46]], .02), WP.gold],
+      [wstar(0, 1.5, .16, .07), WP.gold],
+      ...balls.map(([x, y], i) => [wcircle(x, y, .045), cols[i % 4]]),
+      ...balls.map(([x, y]) => [wcircle(x - .014, y + .014, .012), WP.white, 1]),
+    ]);
+  },
+  wstar:(g, c) => {
+    wstand(g, .22);
+    const tips = [0, 1, 2, 3, 4].map(i => { const a = Math.PI / 2 + i * 2 * Math.PI / 5; return [Math.cos(a) * .6, .8 + Math.sin(a) * .6]; });
+    const k = woodPiece(g, [[[wstar(0, .8, .82, .36)]]], [
+      [wstar(0, .8, .46, .2), WP.white],
+      [wcircle(0, .8, .13), c, 1],
+      [wcircle(0, .8, .05), WP.gold, 2],
+      ...tips.map(([x, y]) => [wcircle(x, y, .045), WP.gold]),
+      ...[0, 1, 2, 3, 4].map(i => { const a = -Math.PI / 2 + i * 2 * Math.PI / 5; return [wcircle(Math.cos(a) * .33, .8 + Math.sin(a) * .33, .025), c]; }),
+    ], 1);
+    k.position.y = .05 - .62 * (.8 - .82 * Math.cos(Math.PI / 5));
+  },
+  whouse:(g, c) => {
+    const s = new THREE.Shape(); s.moveTo(-.55, 0); s.lineTo(.55, 0); s.lineTo(.55, .78); s.lineTo(.68, .78); s.lineTo(0, 1.45); s.lineTo(-.68, .78); s.lineTo(-.55, .78); s.closePath();
+    s.holes.push(wheart(0, .62, .9));
+    const roof = new THREE.Shape(); roof.moveTo(-.68, .78); roof.lineTo(0, 1.45); roof.lineTo(.68, .78); roof.lineTo(.56, .78); roof.lineTo(0, 1.3); roof.lineTo(-.56, .78); roof.closePath();
+    const door = new THREE.Shape(); door.moveTo(-.12, 0); door.lineTo(-.12, .2); door.absarc(0, .2, .12, Math.PI, 0, true); door.lineTo(.12, 0); door.closePath();
+    const snow = new THREE.Shape(); snow.moveTo(-.55, 0); snow.lineTo(.55, 0); snow.lineTo(.55, .07);
+    for (let i = 10; i >= 0; i--) { const x = -.55 + i * .11; snow.quadraticCurveTo(x + .055, .11, x, .07); }
+    snow.closePath();
+    const win = x => [[wrect(x - .085, .3, x + .085, .48), WP.yellow], [wrect(x - .008, .3, x + .008, .48), WP.white, 1], [wrect(x - .085, .382, x + .085, .398), WP.white, 1], [wrect(x - .1, .28, x + .1, .305), WP.white]];
+    woodPiece(g, [[[s]]], [
+      [roof, WP.white], [snow, WP.white], [door, c, 1], [wcircle(.065, .11, .018), WP.gold, 2],
+      [wring(0, .63, .28, .215), WP.green],
+      ...[0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = i * Math.PI / 4 + .3; return [wcircle(Math.cos(a) * .248, .63 + Math.sin(a) * .248, .02), c, 1]; }),
+      [wleaf(0, .9, .1, .045, -Math.PI * .85), c, 1], [wleaf(0, .9, .1, .045, -Math.PI * .15), c, 1], [wcircle(0, .9, .028), c, 2],
+      ...win(-.38), ...win(.38),
+    ], 2);
+  },
+  wdeer:(g, c) => {
+    const s = new THREE.Shape();
+    s.moveTo(-.6, .7); s.quadraticCurveTo(-.1, .82, .28, .74); s.lineTo(.42, 1.0); s.quadraticCurveTo(.47, 1.1, .57, 1.09);
+    s.lineTo(.79, 1.0); s.quadraticCurveTo(.86, .96, .8, .91); s.lineTo(.62, .89); s.quadraticCurveTo(.51, .85, .49, .72);
+    s.quadraticCurveTo(.46, .55, .39, .48); s.lineTo(.41, .03); s.lineTo(.32, .03); s.lineTo(.29, .4); s.lineTo(.2, .42); s.lineTo(.22, .03); s.lineTo(.13, .03);
+    s.lineTo(.09, .42); s.quadraticCurveTo(-.15, .37, -.35, .42); s.lineTo(-.37, .03); s.lineTo(-.46, .03); s.lineTo(-.48, .43); s.lineTo(-.53, .43);
+    s.lineTo(-.55, .03); s.lineTo(-.64, .03); s.lineTo(-.65, .5); s.quadraticCurveTo(-.72, .64, -.6, .7); s.closePath();
+    const ant = [wstroke([[.5, 1.07], [.44, 1.25], [.36, 1.42], [.3, 1.55]], .035), wstroke([[.42, 1.3], [.52, 1.4], [.58, 1.5]], .025), wstroke([[.37, 1.42], [.27, 1.47], [.2, 1.47]], .022)];
+    const ear = new THREE.Shape(); ear.moveTo(.47, 1.06); ear.lineTo(.35, 1.14); ear.lineTo(.42, 1.02); ear.closePath();
+    const scarf = new THREE.Shape(); scarf.moveTo(.3, .78); scarf.quadraticCurveTo(.4, .8, .47, .74); scarf.lineTo(.48, .66); scarf.quadraticCurveTo(.4, .7, .32, .69); scarf.closePath();
+    const blanket = new THREE.Shape(); blanket.moveTo(-.32, .72); blanket.quadraticCurveTo(-.1, .75, .12, .71); blanket.lineTo(.1, .55); blanket.quadraticCurveTo(-.1, .5, -.3, .55); blanket.closePath();
+    const hooves = [[.32, .41], [.13, .22], [-.46, -.37], [-.64, -.55]].map(([a, b]) => [wrect(a + .004, .03, b - .004, .09), WP.ink]);
+    const k = woodPiece(g, [[[s]], [ant, WT * .7, .035], [[ear], WT * .7, .03]], [
+      [wcircle(.8, .955, .042), c], [scarf, c], [wcircle(.43, .63, .035), WP.gold, 1],
+      [blanket, c], [wband([[-.3, .57], [-.1, .53], [.1, .57]], .014), WP.gold, 1],
+      ...[[-.2, .64], [-.05, .66], [-.13, .6]].map(([x, y]) => [wcircle(x, y, .018), WP.white, 1]),
+      [wcircle(.61, 1.01, .02), WP.ink], ...hooves,
+      ...[[-.45, .62], [-.5, .55]].map(([x, y]) => [wcircle(x, y, .02), WP.white]),
+    ], 4);
+    k.position.x = -.05;
+  },
+  wsnowman:(g, c) => {
+    const hat = new THREE.Shape(); hat.moveTo(-.2, 1.56); hat.lineTo(.2, 1.56); hat.lineTo(.2, 1.6); hat.lineTo(.13, 1.6); hat.lineTo(.13, 1.82); hat.lineTo(-.13, 1.82); hat.lineTo(-.13, 1.6); hat.lineTo(-.2, 1.6); hat.closePath();
+    const scarf = new THREE.Shape(); scarf.moveTo(-.25, 1.2); scarf.quadraticCurveTo(0, 1.14, .25, 1.2); scarf.lineTo(.24, 1.27); scarf.quadraticCurveTo(0, 1.22, -.24, 1.27); scarf.closePath();
+    const tail = new THREE.Shape(); tail.moveTo(.1, 1.2); tail.lineTo(.2, 1.2); tail.lineTo(.24, .98); tail.lineTo(.15, .98); tail.closePath();
+    const nose = new THREE.Shape(); nose.moveTo(0, 1.41); nose.lineTo(.17, 1.38); nose.lineTo(0, 1.35); nose.closePath();
+    const coal = [[-.07, 1.47], [.07, 1.47], [0, .98], [0, .86], [0, .55]].map(([x, y]) => [wcircle(x, y, .028), WP.ink]);
+    const smile = [-.09, -.045, 0, .045, .09].map(x => [wcircle(x, 1.295 + 3 * x * x, .011), WP.ink]);
+    const arms = [wstroke([[.27, 1.0], [.42, 1.1], [.56, 1.2]], .02), wstroke([[.47, 1.14], [.53, 1.06]], .012), wstroke([[.5, 1.17], [.6, 1.13]], .012),
+      wstroke([[-.27, 1.0], [-.42, 1.1], [-.56, 1.2]], .02), wstroke([[-.47, 1.14], [-.53, 1.06]], .012), wstroke([[-.5, 1.17], [-.6, 1.13]], .012)];
+    const k = woodPiece(g, [[[wcircle(0, .42, .42)], WT], [[wcircle(0, .98, .3)], WT * .985], [[wcircle(0, 1.4, .21)], WT * .97], [[hat], WT * .9, .03, WP.ink], [arms, WT * .5, .02, WP.brown]], [
+      [scarf, c], [tail, c],
+      [wrect(-.24, 1.215, .24, 1.235), WP.white, 1], [wrect(.12, 1.06, .225, 1.08), WP.white, 1], [wrect(.14, 1.12, .21, 1.14), WP.white, 1],
+      [nose, WP.orange], ...coal, ...smile,
+      [wcircle(-.13, 1.36, .035), WP.pink], [wcircle(.13, 1.36, .035), WP.pink],
+      [wleaf(-.06, 1.66, .08, .03, Math.PI * .85), WP.green], [wleaf(-.06, 1.66, .08, .03, Math.PI * .15), WP.green], [wcircle(-.06, 1.67, .02), c, 1],
+      [wrect(-.13, 1.62, .13, 1.66), c],
+    ], 5);
+    k.scale.setScalar(.56);
+  },
+  wmoon:(g, c) => {
+    wstand(g, .2);
+    const s = new THREE.Shape(), cx = .62, ri = Math.hypot(.35 - cx, .606);
+    s.moveTo(.35, 1.406); s.absarc(0, .8, .7, Math.PI / 3, 5 * Math.PI / 3, false);
+    s.absarc(cx, .8, ri, -Math.acos((.35 - cx) / ri), Math.acos((.35 - cx) / ri), true); s.closePath();
+    const k = woodPiece(g, [[[s]]], [
+      [wband([[-.3, 1.03], [-.22, .98], [-.13, 1.02]], .012), WP.ink],
+      [wcircle(-.24, .88, .05), WP.pink],
+      [wstar(-.45, 1.2, .08, .036), c], [wstar(-.5, .5, .07, .032), WP.white], [wstar(-.22, .38, .05, .022), c],
+      ...[[-.5, .95], [-.36, .7], [-.6, .78], [-.28, 1.27]].map(([x, y], i) => [wcircle(x, y, .022), i % 2 ? WP.white : WP.gold]),
+    ], 6);
+    k.position.set(.62 * .17, .05 - .62 * .194 + .01, 0);
+  },
+};
+Object.assign(BUILD, WOOD_BUILD);
+const ring = new THREE.Mesh(new THREE.RingGeometry(.95, 1, 128), new THREE.MeshBasicMaterial({color:lin('#2f6fe0').multiplyScalar(1.6), transparent:true, opacity:.95, depthWrite:false, side:THREE.DoubleSide}));
+ring.rotation.x = -Math.PI / 2; ring.visible = false; innerG.add(ring); lensify(ring);
+let moundMesh = null;
+const moundMat = new THREE.MeshStandardMaterial({color:lin('#e6ecf2'), roughness:.9, envMapIntensity:.3, side:THREE.DoubleSide});
+function buildMound() {
+  if (moundMesh) { innerG.remove(moundMesh); moundMesh.geometry.dispose(); }
+  const g = new THREE.RingGeometry(.001, 1, 128, 40), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i) * G.rg, z = -p.getY(i) * G.rg; p.setXYZ(i, x, G.mY(x, z), z); }
+  g.computeVertexNormals();
+  moundMesh = new THREE.Mesh(g, moundMat); innerG.add(moundMesh); lensify(moundMesh);
+}
+const figPos = f => { const x = f.fx * G.ru, z = f.fz * G.ru; return [x, G.mY(x, z) - .01 * G.R, z]; };
+function buildFigs() {
+  for (const o of figObjs) { innerG.remove(o); o.traverse(m => m.geometry && m.geometry.dispose()); }
+  for (const m of figMats) { if (m.emissiveMap) m.emissiveMap.dispose(); m.dispose(); }
+  figObjs = []; figMats = []; matCache = new Map();
+  const lit = [];
+  for (const f of S.figs) {
+    const g = new THREE.Group(); BUILD[f.t](g, f.fc);
+    const [x, y, z] = figPos(f), sc = G.R * .7 * f.fs;
+    g.position.set(x, y, z); g.scale.setScalar(sc); g.rotation.y = f.ft * DEG;
+    lensify(g); innerG.add(g); figObjs.push(g);
+    if (FIGS[f.t].lit) { const p = V3(...(FIGS[f.t].lp || [0, .3, .35])).applyAxisAngle(V3(0, 1, 0), f.ft * DEG).multiplyScalar(sc); lit.push([x + p.x, y + p.y, z + p.z]); }
+  }
+  iLamps.forEach((L, i) => {
+    const p = lit[i];
+    L.intensity = p ? .3 * S.glow : 0; L.distance = G.R * 1.1;
+    if (p) L.position.set(...p);
+  });
+  placeRing();
+}
+let placing = false, selOn = false, hoverI = -1, reflBase = 1;
+function placeRing() {
+  const f = curF();
+  ring.visible = placing && selOn && !!f && !!figObjs[S.sel];
+  if (!ring.visible || !G.mY) return;
+  const [x, y, z] = figPos(f);
+  ring.position.set(x, y + .02 * G.R, z);
+  ring.scale.setScalar(ringR(S.sel));
+}
+
+// ---------- Snow ----------
+// Each flake sinks at its own steady speed, is carried by the swirl after a shake, stays inside the glass, and
+// comes to rest on the snow. For the looping video the flakes follow paths that repeat exactly instead.
+const MAXF = 5000;
+const P = new Float32Array(MAXF * 3), V = new Float32Array(MAXF * 3), ST = new Uint8Array(MAXF);
+const FS = new Float32Array(MAXF), FG = new Float32Array(MAXF), FV = new Float32Array(MAXF), FU = new Float32Array(MAXF), FK = new Float32Array(MAXF);
+const FX = new Float32Array(MAXF), FZ = new Float32Array(MAXF), RT = new Float32Array(MAXF);
+const aSize = new Float32Array(MAXF), aGlit = new Float32Array(MAXF), aPh = new Float32Array(MAXF);
+const snowGeo = new THREE.BufferGeometry();
+snowGeo.setAttribute('position', new THREE.BufferAttribute(P, 3).setUsage(THREE.DynamicDrawUsage));
+snowGeo.setAttribute('aSize', new THREE.BufferAttribute(aSize, 1).setUsage(THREE.DynamicDrawUsage));
+snowGeo.setAttribute('aGlit', new THREE.BufferAttribute(aGlit, 1));
+snowGeo.setAttribute('aPh', new THREE.BufferAttribute(aPh, 1));
+snowGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e4);
+const SU = {uScale:{value:1}, uEdge:{value:0}, uFlake:{value:new THREE.Color()}, uGlit:{value:new THREE.Color()}, uSpin:{value:0}, ...lensU};
+const snowMat = new THREE.ShaderMaterial({uniforms:SU,
+  vertexShader:`attribute float aSize; attribute float aGlit; attribute float aPh; uniform float uScale; uniform float uSpin;
+varying float vG; varying float vF;
+${LENS_GLSL}
+void main() {
+  float ed; vec3 vv = lensVirtual((modelMatrix * vec4(position, 1.0)).xyz, ed);
+  gl_Position = projectionMatrix * viewMatrix * vec4(vv, 1.0);
+  gl_PointSize = aSize > 0.0 ? max(aSize * 1.25 * uScale / ed, 1.5) : 0.0;
+  vG = aGlit; vF = pow(0.5 + 0.5 * sin(aPh + uSpin), 14.0);
+}`,
+  fragmentShader:`uniform vec3 uFlake, uGlit; uniform float uEdge; varying float vG; varying float vF;
+${LENS_FRAG}
+void main() {
+  vec2 q = gl_PointCoord * 2.0 - 1.0; float r = length(q);
+  float a = 1.0 - smoothstep(0.55, 0.95, r);   // soft round edge, so flakes stay smooth after the lens bends them
+  if (a < 0.04) discard;
+  vec3 c = vG > 0.5 ? uGlit * (0.3 + 6.0 * vF) : uFlake * (1.0 - 0.25 * r * r);
+  c *= 1.0 - uEdge * smoothstep(0.35, 0.85, r);   // a soft gray edge on a light backdrop, so white flakes stand out
+  gl_FragColor = vec4(inWater(c) * a, a);
+}`});
+snowMat.transparent = true; snowMat.depthWrite = false; snowMat.blending = THREE.CustomBlending; snowMat.blendSrc = THREE.OneFactor; snowMat.blendDst = THREE.OneMinusSrcAlphaFactor;
+const snow = new THREE.Points(snowGeo, snowMat); snow.frustumCulled = false; innerG.add(snow);
+let swirl = 0, simT = 0, active = 0;
+function inWater(rnd) {
+  for (let n = 0; n < 40; n++) {
+    const x = (rnd() * 2 - 1) * G.Rin, y = G.cy + (rnd() * 2 - 1) * G.Rin, z = (rnd() * 2 - 1) * G.Rin;
+    if (Math.hypot(x, y - G.cy, z) < G.Rin * .94 && y > G.mY(x, z) + .03 * G.R) return [x, y, z];
+  }
+  return [0, G.cy, 0];
+}
+function seedSnow() {
+  const rnd = mulberry(S.seed * 7 + 1);
+  for (let i = 0; i < MAXF; i++) {
+    FS[i] = .6 + rnd() * .8; FG[i] = rnd(); aPh[i] = rnd() * TAU; FV[i] = .65 + rnd() * .7;
+    FU[i] = rnd(); FK[i] = rnd() < .2 ? 2 : 1;
+    const a = rnd() * TAU, r = Math.sqrt(rnd()); FX[i] = Math.cos(a) * r; FZ[i] = Math.sin(a) * r;
+    const [x, y, z] = inWater(rnd); P[3 * i] = x; P[3 * i + 1] = y; P[3 * i + 2] = z;
+    V[3 * i] = V[3 * i + 1] = V[3 * i + 2] = 0; ST[i] = 0;
+  }
+  swirl = .25; active = MAXF;
+  snowGeo.attributes.position.needsUpdate = true; snowGeo.attributes.aPh.needsUpdate = true;
+}
+function snowLook() {
+  for (let i = 0; i < MAXF; i++) { const g = FG[i] < S.glitter; aGlit[i] = g ? 1 : 0; aSize[i] = S.flake * .1 * FS[i] * (g ? 1.15 : 1) * (S.backdrop !== 'dark' ? 1.15 : 1); }
+  snowGeo.attributes.aGlit.needsUpdate = true; snowGeo.attributes.aSize.needsUpdate = true;
+  snowGeo.setDrawRange(0, Math.round(S.count));
+  const lt = S.backdrop !== 'dark'; SU.uEdge.value = lt ? .62 : 0;
+  SU.uFlake.value.copy(lin(S.flakeCol)).multiplyScalar(lt ? 1.25 : 1.05);
+  SU.uGlit.value.copy(lin(S.glitCol)).multiplyScalar(1.1);
+}
+// Keep flakes inside the glass and above the snow after the globe changes size or shape
+function refitSnow() {
+  for (let i = 0; i < MAXF; i++) {
+    const k = 3 * i, x = P[k], z = P[k + 2];
+    const d = Math.hypot(x, P[k + 1] - G.cy, z), lim = G.Rin * .94;
+    if (d > lim || ST[i]) { const rnd = mulberry(i + S.seed); const [a, b, c] = inWater(rnd); P[k] = a; P[k + 1] = b; P[k + 2] = c; ST[i] = 0; }
+    else if (P[k + 1] < G.mY(x, z)) P[k + 1] = G.mY(x, z) + .02 * G.R;
+  }
+  active = MAXF; snowGeo.attributes.position.needsUpdate = true;
+}
+function stepSnow(dt) {
+  const n = Math.round(S.count), {R, Rin, cy} = G, lim = Rin - .04 * R, vd = (.15 + 1.25 * S.drift) * R / 5;
+  simT += dt; swirl *= Math.exp(-dt / 2.2); if (swirl < .002) swirl = 0;
+  const w = swirl, tt = simT, relax = Math.min(1, dt * 2.5);
+  let act = 0;
+  for (let i = 0; i < n; i++) {
+    if (ST[i]) {
+      // keep it snowing: most landed flakes rise back to the top after a pause and fall again; a few stay as the ground's dusting
+      if (!S.snowing || !(music && music.on) || !RT[i] || simT < RT[i]) continue;
+      const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * Rin * .7, x0 = Math.cos(a) * r, z0 = Math.sin(a) * r;
+      const k = 3 * i; P[k] = x0; P[k + 1] = cy + Math.sqrt(Math.max(0, Rin * Rin - r * r)) * .85; P[k + 2] = z0;
+      V[k] = V[k + 1] = V[k + 2] = 0; ST[i] = 0; RT[i] = 0;
+    }
+    act++;
+    const k = 3 * i; let x = P[k], y = P[k + 1], z = P[k + 2];
+    const yc = y - cy;
+    const ux = w * (-z * 1.4 + R * .5 * Math.sin(yc * 5 / R + tt * 1.3 + z * 2.7 / R));
+    const uz = w * (x * 1.4 + R * .5 * Math.sin(x * 5.7 / R - tt * 1.1 + yc * 2 / R));
+    const uy = w * R * (1.1 * (1 - 2 * (x * x + z * z) / (Rin * Rin)) + .4 * Math.sin(z * 2.3 / R + x * 1.3 / R + tt * 1.7)) - vd * FV[i];
+    V[k] += (ux - V[k]) * relax; V[k + 1] += (uy - V[k + 1]) * relax; V[k + 2] += (uz - V[k + 2]) * relax;
+    x += V[k] * dt; y += V[k + 1] * dt; z += V[k + 2] * dt;
+    const dx = x, dy = y - cy, dz = z, d = Math.hypot(dx, dy, dz);
+    if (d > lim) {
+      const s = lim / d; x = dx * s; y = cy + dy * s; z = dz * s;
+      const vn = (V[k] * dx + V[k + 1] * dy + V[k + 2] * dz) / d;
+      if (vn > 0) { V[k] -= dx / d * vn * 1.5; V[k + 1] -= dy / d * vn * 1.5; V[k + 2] -= dz / d * vn * 1.5; }
+    }
+    const h = G.mY(x, z) + .006 * R;
+    if (y < h) {
+      y = h;
+      if (w < .25) { ST[i] = 1; V[k] = V[k + 1] = V[k + 2] = 0; RT[i] = FU[i] < .25 ? 0 : simT + 1 + Math.random() * 8; } else V[k + 1] = Math.abs(V[k + 1]) * .4;
+    }
+    P[k] = x; P[k + 1] = y; P[k + 2] = z;
+  }
+  active = act;
+  snowGeo.attributes.position.needsUpdate = true;
+}
+// Loop paths for the video: each flake falls down its own column and starts again at the top a whole number of
+// times per loop, with a small circle of drift, so the last frame flows into the first.
+function loopSnow(t, len) {
+  const n = Math.round(S.count), {R, Rin, cy} = G, ph = t / len;
+  for (let i = 0; i < n; i++) {
+    const k = 3 * i;
+    let x = FX[i] * G.rg * .92, z = FZ[i] * G.rg * .92;
+    if (FU[i] < .3) { P[k] = x; P[k + 1] = G.mY(x, z) + .006 * R; P[k + 2] = z; aSize[i] = S.flake * .1 * FS[i]; continue; }
+    const r = Math.hypot(x, z), top = cy + Math.sqrt(Math.max(0, Rin * Rin - r * r)) * .9, bot = G.mY(x, z) + .01 * R;
+    const f = ((FU[i] * 7.31 + FK[i] * ph) % 1 + 1) % 1, a = .06 * R;
+    x += a * Math.sin(TAU * ph + aPh[i]); z += a * Math.cos(TAU * ph + aPh[i]);
+    P[k] = x; P[k + 1] = top - f * (top - bot); P[k + 2] = z;
+    aSize[i] = S.flake * .1 * FS[i] * (aGlit[i] ? 1.15 : 1) * smooth(0, .06, f) * (1 - smooth(.94, 1, f));
+  }
+  snowGeo.attributes.position.needsUpdate = true; snowGeo.attributes.aSize.needsUpdate = true;
+}
+// Shake: lift the settled snow, start a swirl, and rock the globe on its base
+const wob = {t:9, a:0};
+shake = (str = 1) => {
+  if (busy) return;
+  lastShake = performance.now();
+  const n = Math.round(S.count), rnd = Math.random, R = G.R;
+  swirl = Math.min(1.6, swirl + 1.1 * str);
+  for (let i = 0; i < n; i++) {
+    const k = 3 * i;
+    if (ST[i] && rnd() < .9) { ST[i] = 0; V[k] = (rnd() - .5) * R * 1.2 * str; V[k + 1] = R * (.6 + rnd() * 1.4) * str; V[k + 2] = (rnd() - .5) * R * 1.2 * str; }
+    else if (!ST[i]) { V[k] += (rnd() - .5) * R * str; V[k + 1] += rnd() * R * .8 * str; V[k + 2] += (rnd() - .5) * R * str; }
+  }
+  active = n; wob.t = 0; wob.a = 5 * DEG * str; animating = true;
+  if (music && music.on && S.shakeBells) music.jingle(str);
+};
+function wobble(dt) {
+  wob.t += dt;
+  const e = wob.a * Math.exp(-wob.t * 2.4), z = e * Math.sin(wob.t * 11), x = e * .6 * Math.sin(wob.t * 11 + 1.3);
+  globeG.rotation.set(x, 0, z); innerG.rotation.set(x, 0, z);
+  return e > .0005;
+}
+
+// ---------- Putting it together ----------
+let busy = false, dirty = true, animating = true, clearMode = 0;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function setClear(m) {
+  clearMode = m;
+  sky.visible = floor.visible = !m;
+  uClr.value = m ? 1 : 0;
+  scene.fog.near = m ? 1e5 : 250; scene.fog.far = m ? 2e5 : 1500;
+  renderer.setClearColor(0x000000, m ? 0 : 1);
+}
+setClear(0);
+geo();
+
+function look() {
+  const dark = S.backdrop === 'dark', {R, cy} = G;
+  reflBase = Math.pow(S.hilite / .7, 1.5);   // 70% is the studio look; lower goes much subtler, higher brighter
+  if (hoverI < 0) DU.uReflK.value = reflBase;
+  DU.uTintK.value = S.glass === 'clear' ? 0 : S.gtint * S.gtint * 1.6;
+  DU.uTintM.value.copy(S.glass === 'white' ? lin('#dfe3e6') : new THREE.Color(0, 0, 0)); dirty = true; DU.uBackLt.value = dark ? 0 : 1;
+  view.classList.toggle('dark', dark);
+  const bc = lin(S.backCol), skyC = bc.clone().multiplyScalar(dark ? .8 * (1 - .45 * S.spot) : .86 * (1 - .8 * S.spot));   // a dark room keeps some light on the wall, so the globe's top stands clear of it
+  skyMat.color = skyC; scene.fog.color = skyC; floorU.uSky.value.copy(skyC);
+  floorMat.color = bc;
+  // the glass reflects the room, so it takes on the room's hue
+  const by = Math.max(.004, .2126 * bc.r + .7152 * bc.g + .0722 * bc.b);
+  DU.uBackC.value.set(Math.min(3, bc.r / by), Math.min(3, bc.g / by), Math.min(3, bc.b / by)).lerp(new THREE.Vector3(1, 1, 1), .35);
+  const a = S.light * DEG, e = S.lightH * DEG;
+  const Ld = new THREE.Vector3(Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e));
+  key.position.copy(Ld).multiplyScalar(165);
+  iKey.position.copy(Ld).multiplyScalar(100).add(new THREE.Vector3(0, cy, 0)); iKey.target.position.set(0, cy, 0); iKey.target.updateMatrixWorld();
+  key.intensity = 1.0; iKey.intensity = dark ? .8 : .9;
+  hemi.intensity = .25 * (1 - .5 * S.spot); iHemi.intensity = (dark ? .2 : .32) * (1 - .3 * S.spot);
+  floorU.uGlow.value = dark ? .35 : 0;
+  SPOT.value.set(0, 0, R * 1.5 + 3); SPOTON.value = +S.spot;
+  floorU.uFade.value.set((R * 1.5 + 3) * 1.6, (R * 1.5 + 3) * 7);
+  // the glass and water
+  dome.position.set(0, cy, 0); dome.scale.setScalar(R); lensU.uLR.value = R * .985;
+  domeCast.position.set(0, cy, 0); domeCast.scale.setScalar(R);
+  const w = lin(S.water);
+  const ab = k => -Math.log(clamp(k, .02, 1)) * S.tint * 2.5;
+  DU.uWaterAbs.value.set(ab(w.r), ab(w.g), ab(w.b));
+  DU.uHazeC.value.copy(w).multiplyScalar((dark ? .1 : .3) * (1 - .45 * S.spot) + .04);
+  DU.uHaze.value = +S.haze; DU.uR.value = R; 
+  DU.uLw.value.copy(Ld); DU.uSkyC.value.copy(skyC); DU.uFloorA.value.copy(floorMat.color); DU.uFloorK.value = Math.sin(e);
+  domeCastMat.uniforms.uTc.value.setRGB(Math.exp(-DU.uWaterAbs.value.x), Math.exp(-DU.uWaterAbs.value.y), Math.exp(-DU.uWaterAbs.value.z));
+  caustics();
+  dirty = true;
+}
+function caustics() {
+  const L = uL.value.copy(key.position).normalize();
+  const {R, cy} = G, ym = cy + R, sx = L.x / L.y, sz = L.z / L.y;
+  uBox.value.set(-sx * ym * .5, -sz * ym * .5, R * 1.25 + Math.hypot(sx, sz) * ym * .5 + 2);
+  cScene.updateMatrixWorld();
+  const prevC = renderer.getClearColor(new THREE.Color()), prevA = renderer.getClearAlpha();
+  renderer.setClearColor(0xffffff, 1);
+  renderer.setRenderTarget(rtA); renderer.render(cScene, qCam);
+  const px = 1.6 / CR;
+  for (let k = 0; k < 2; k++) {
+    bU.tMap.value = rtA.texture; bU.uDir.value.set(px, 0); renderer.setRenderTarget(rtB); renderer.render(qScene, qCam);
+    bU.tMap.value = rtB.texture; bU.uDir.value.set(0, px); renderer.setRenderTarget(rtA); renderer.render(qScene, qCam);
+  }
+  renderer.setRenderTarget(null); renderer.setClearColor(prevC, prevA);
+}
+
+let sigG = '', sigB = '', sigF = '', sigS = '', sigSeed = -1;
+rebuild = () => {
+  const g = [S.gsize, S.base, S.mound, S.seed].join();
+  if (g !== sigG) {
+    sigG = g; geo(); buildMound(); sigB = sigF = '';
+    if (S.seed !== sigSeed) { sigSeed = S.seed; seedSnow(); } else refitSnow();
+    sigS = '';
+  }
+  const b = g + S.baseCol; if (b !== sigB) { sigB = b; buildBase(); footR(); }
+  const f = JSON.stringify(S.figs) + S.glow; if (f !== sigF) { sigF = f; buildFigs(); }
+  const s = [S.count, S.flake, S.flakeCol, S.glitter, S.glitCol, S.backdrop].join(); if (s !== sigS) { sigS = s; snowLook(); }
+  placeRing(); look();
+  if (!reduced) animating = true;
+};
+
+// Draw: first the inside into its hidden picture, then the room and the globe, which looks into that picture.
+const dbs = new THREE.Vector2();
+function draw() {
+  renderer.getDrawingBufferSize(dbs);
+  innerTarget(dbs.x, dbs.y);
+  SU.uScale.value = dbs.y / (2 * Math.tan(camera.fov * DEG / 2));
+  camera.updateMatrixWorld();
+  const prevC = renderer.getClearColor(new THREE.Color()), prevA = renderer.getClearAlpha();
+  dome.updateMatrixWorld(); dome.getWorldPosition(DU.uC.value);
+  renderer.setClearColor(0x000000, 0);
+  renderer.setRenderTarget(rtIn); renderer.clear(); renderer.render(inner, camera);
+  renderer.setRenderTarget(null); renderer.setClearColor(prevC, prevA);
+  renderer.render(scene, camera);
+}
+
+// Orbit: drag toward you (down) to look in from above; drag away (up) to look from lower down; sideways to turn.
+const orb = {target:new THREE.Vector3(), r:60, phi:1.2, theta:.4}, HOME_TH = .35;
+let spinBack = null;
+function goHome() { const d = ((HOME_TH - orb.theta) % TAU + TAU * 1.5) % TAU - Math.PI; spinBack = {t0:performance.now(), from:orb.theta, d, ms:600 + 900 * Math.abs(d) / Math.PI}; }
+const PHI_MIN = .25, PHI_MAX = 1.72;
+function place() {
+  orb.phi = clamp(orb.phi, PHI_MIN, PHI_MAX);
+  orb.r = clamp(orb.r, G.R * 2.2, 400);
+  const sp = Math.sin(orb.phi);
+  camera.position.set(sp * Math.sin(orb.theta), Math.cos(orb.phi), sp * Math.cos(orb.theta)).multiplyScalar(orb.r).add(orb.target);
+  if (camera.position.y < .5) camera.position.y = .5;
+  camera.lookAt(orb.target);
+  dirty = true;
+}
+frame = () => {
+  const {R, cy} = G, H = cy + R;
+  orb.target.set(0, H * .46, 0);
+  orb.r = (H * .62 / Math.tan(camera.fov * DEG / 2)) * Math.max(1, 1.05 / camera.aspect) / .75;   // the globe fills about three quarters of what it used to
+  orb.phi = 1.32; orb.theta = .35;
+  place();
+};
+
+// Pointer. On the Scene tab, dragging a figure moves it across the snow: the pointer's ray is bent at the glass
+// the way the eye's is, so the figure follows the finger where it appears to be.
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function aim(e) { const b = canvas.getBoundingClientRect(); ndc.set((e.clientX - b.left) / b.width * 2 - 1, -(e.clientY - b.top) / b.height * 2 + 1); ray.setFromCamera(ndc, camera); }
+function waterRay(e) {
+  aim(e);
+  const o = ray.ray.origin, d = ray.ray.direction, C = new THREE.Vector3(0, G.cy, 0), oc = o.clone().sub(C);
+  const b = oc.dot(d), c = oc.lengthSq() - G.R * G.R, disc = b * b - c;
+  if (disc < 0) return null;
+  const P = o.clone().addScaledVector(d, -b - Math.sqrt(disc)), n = P.clone().sub(C).normalize();
+  const eta = 1 / 1.33, ci = -n.dot(d), k = 1 - eta * eta * (1 - ci * ci);
+  return {P, d:d.clone().multiplyScalar(eta).addScaledVector(n, eta * ci - Math.sqrt(Math.max(k, 0))).normalize()};
+}
+const onPlane = (w, y) => w.d.y < -1e-4 ? (() => { const t = (y - w.P.y) / w.d.y; return [w.P.x + w.d.x * t, w.P.z + w.d.z * t]; })() : null;
+// ---------- Handles ----------
+// The handles are drawn over the view, not inside the water, so they stay crisp at any zoom and never reach an
+// export. Where they point at something inside the globe, the point is bent by the same water lens the renderer
+// uses, so a handle sits exactly where its figure appears to be.
+function lensMissJS(th, D, R, px, py) {
+  const Sx = R * Math.cos(th), Sy = R * Math.sin(th), nx = Sx / R, ny = Sy / R;
+  let ix = Sx - D, iy = Sy; const il = Math.hypot(ix, iy); ix /= il; iy /= il;
+  const eta = 1 / 1.33, ci = -(ix * nx + iy * ny), k = 1 - eta * eta * (1 - ci * ci), t = eta * ci - Math.sqrt(Math.max(k, 0));
+  return (eta * ix + t * nx) * (py - Sy) - (eta * iy + t * ny) * (px - Sx);
+}
+const _e = new THREE.Vector3(), _p = new THREE.Vector3(), _u = new THREE.Vector3(), _s = new THREE.Vector3();
+function lensPt(P, out = new THREE.Vector3()) {
+  const C = camera.position, O = DU.uC.value, R = lensU.uLR.value;
+  _e.subVectors(C, O); const D = _e.length(); _e.divideScalar(D);
+  _p.subVectors(P, O); const px = _p.dot(_e); _u.copy(_p).addScaledVector(_e, -px); const py = _u.length();
+  if (py > 1e-5) _u.divideScalar(py); else _u.set(0, 1, 0).cross(_e).normalize();
+  let lo = 0, hi = Math.acos(clamp(R / D, 0, 1)) * .9995;
+  for (let k = 0; k < 22; k++) { const m = (lo + hi) / 2; if (lensMissJS(m, D, R, px, py) > 0) hi = m; else lo = m; }
+  const th = (lo + hi) / 2;
+  _s.copy(O).addScaledVector(_e, R * Math.cos(th)).addScaledVector(_u, R * Math.sin(th));
+  const a = _s.distanceTo(C), path = _s.distanceTo(P);
+  return out.subVectors(_s, C).multiplyScalar((a + path) / a).add(C);
+}
+function toScreen(P) {   // a point inside the water, as it appears, in CSS pixels over the canvas
+  const v = lensPt(P).project(camera);
+  return [(v.x + 1) / 2 * canvas.clientWidth, (1 - v.y) / 2 * canvas.clientHeight];
+}
+const _box = new THREE.Box3(), _c = new THREE.Vector3();
+function figRect(i) {
+  const o = figObjs[i]; if (!o) return null;
+  o.updateMatrixWorld(true); _box.setFromObject(o);
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (let k = 0; k < 8; k++) {
+    _c.set(k & 1 ? _box.max.x : _box.min.x, k & 2 ? _box.max.y : _box.min.y, k & 4 ? _box.max.z : _box.min.z);
+    const [x, y] = toScreen(_c); x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y);
+  }
+  return {x0, y0, x1, y1, w:_box.max.x - _box.min.x, d:_box.max.z - _box.min.z};
+}
+function ringR(i) { const r = figRect(i); return r ? Math.max(r.w, r.d) * .5 + .06 * G.R : G.R * .3; }
+// the figure under a point: of those whose outline holds it, the one nearest the eye
+function pickAt(cx, cy, pad) {
+  let best = -1, bd = Infinity;
+  S.figs.forEach((f, i) => {
+    const r = figRect(i); if (!r) return;
+    if (cx < r.x0 - pad || cx > r.x1 + pad || cy < r.y0 - pad || cy > r.y1 + pad) return;
+    const d = figObjs[i].position.distanceTo(camera.position);
+    if (d < bd) { bd = d; best = i; }
+  });
+  return best;
+}
+
+const hud = $('hud'), hHover = $('hHover'), hTag = $('hudTag'), hChip = $('hudChip'), hTurn = $('hTurn'), hSize = $('hSize'), hSizeL = $('hSizeL');
+const show = (el, on) => { if (on) el.removeAttribute(el instanceof SVGElement ? 'display' : 'hidden'); else el instanceof SVGElement ? el.setAttribute('display', 'none') : el.hidden = true; };
+function hudOff() { for (const el of [hHover, hTurn, hSize, hSizeL]) show(el, false); hTag.hidden = hChip.hidden = true; }
+function updHud() {
+  if (busy || !placing) return hudOff();
+  const W = canvas.clientWidth, sel = selOn && curF() ? S.sel : -1;
+  const hv = hoverI >= 0 && hoverI !== sel && hoverI < S.figs.length ? figRect(hoverI) : null;
+  show(hHover, !!hv); hTag.hidden = !hv;
+  if (hv) {
+    const p = 6;
+    hHover.setAttribute('x', hv.x0 - p); hHover.setAttribute('y', hv.y0 - p);
+    hHover.setAttribute('width', hv.x1 - hv.x0 + 2 * p); hHover.setAttribute('height', hv.y1 - hv.y0 + 2 * p);
+    hTag.textContent = FIGS[S.figs[hoverI].t].n;
+    hTag.style.left = clamp((hv.x0 + hv.x1) / 2, 60, W - 60) + 'px'; hTag.style.top = (hv.y1 + p + 6) + 'px';
+  }
+  const r = sel >= 0 ? figRect(sel) : null;
+  for (const el of [hTurn, hSize, hSizeL]) show(el, !!r);
+  hChip.hidden = !r;
+  if (!r) return;
+  const f = S.figs[sel], [x, y, z] = figPos(f), rr = ringR(sel), a = f.ft * DEG;
+  const [tx, ty] = toScreen(V3(x + Math.sin(a) * rr, y + .02 * G.R, z + Math.cos(a) * rr));
+  hTurn.setAttribute('transform', `translate(${tx} ${ty})`);
+  const cx = (r.x0 + r.x1) / 2, ky = Math.max(r.y0 - 26, 52);
+  hSize.setAttribute('transform', `translate(${cx} ${ky})`);
+  hSizeL.setAttribute('x1', cx); hSizeL.setAttribute('x2', cx); hSizeL.setAttribute('y1', ky + 11); hSizeL.setAttribute('y2', Math.max(r.y0 - 4, ky + 11));
+  hChip.querySelector('b').textContent = FIGS[f.t].n;
+  const cw = hChip.offsetWidth || 220;
+  hChip.style.left = clamp(cx, cw / 2 + 6, W - cw / 2 - 6) + 'px'; hChip.style.top = Math.max(ky - 18, 40) + 'px';
+}
+function setFigLive(i, keys) {   // move, turn or size a figure without rebuilding it
+  const f = S.figs[i], o = figObjs[i]; if (!f || !o) return;
+  const [x, y, z] = figPos(f);
+  o.position.set(x, y, z); o.scale.setScalar(G.R * .7 * f.fs); o.rotation.y = f.ft * DEG;
+  placeRing(); dirty = true;
+  if (i === S.sel) for (const k of keys) { const e = $(k); e.value = f[k]; $(k + '-o').textContent = C.find(c => c.k === k).f(f[k]); fill(e); }
+}
+let keyTimer = 0;
+const settle = (ms = 0) => { clearTimeout(keyTimer); keyTimer = setTimeout(() => { commit(); rebuild(); }, ms); };
+function selectFig(i) { S.sel = i; selOn = true; sync(); placeRing(); dirty = true; }
+function removeFig() { if (!S.figs.length) return; S.figs.splice(S.sel, 1); S.sel = Math.max(0, S.sel - 1); hoverI = -1; sync(); commit(); rebuild(); }
+function dupFig() {
+  const f = curF(); if (!f || S.figs.length >= MAXFIG) return;
+  const th = orb.theta; let fx = f.fx + Math.cos(th) * .2, fz = f.fz - Math.sin(th) * .2;
+  const m = Math.hypot(fx, fz); if (m > 1) { fx /= m; fz /= m; }
+  S.figs.push({...f, fx:Math.round(fx * 100) / 100, fz:Math.round(fz * 100) / 100});
+  S.sel = S.figs.length - 1; selOn = true; sync(); commit(); rebuild();
+}
+hChip.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; b.dataset.a === 'dup' ? dupFig() : removeFig(); });
+hChip.addEventListener('pointerdown', e => e.stopPropagation());
+
+// Knobs: turn drags round the ring on the snow; size drags up (larger) or down (smaller).
+let kdrag = null;
+for (const [el, kind] of [[hTurn, 'turn'], [hSize, 'size']]) el.addEventListener('pointerdown', e => {
+  const f = curF(); if (!f || busy) return;
+  e.preventDefault(); e.stopPropagation(); el.setPointerCapture(e.pointerId);
+  kdrag = {kind, id:e.pointerId, y0:e.clientY, fs0:f.fs}; hud.classList.add('grabbing');
+});
+addEventListener('pointermove', e => {
+  if (!kdrag || e.pointerId !== kdrag.id) return;
+  const f = curF(); if (!f) return;
+  if (kdrag.kind === 'size') {
+    f.fs = Math.round(clamp(kdrag.fs0 * Math.exp(-(e.clientY - kdrag.y0) / 160), .4, 1.6) * 100) / 100;
+    setFigLive(S.sel, ['fs']);
+  } else {
+    const [x, y, z] = figPos(f), w = waterRay(e), q = w && onPlane(w, y + .02 * G.R); if (!q) return;
+    f.ft = Math.round(((Math.atan2(q[0] - x, q[1] - z) / DEG) + 360) % 360);
+    setFigLive(S.sel, ['ft']);
+  }
+});
+const kup = e => { if (!kdrag || e.pointerId !== kdrag.id) return; kdrag = null; hud.classList.remove('grabbing'); settle(); };
+addEventListener('pointerup', kup); addEventListener('pointercancel', kup);
+
+// Pointer on the view: a figure (or the ring of the selected one) drags across the snow; anywhere else turns the view.
+const ptrs = new Map(); let pinch = 0, drag = null, flick = [], downAt = null;
+const local = e => { const b = canvas.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+canvas.tabIndex = 0;
+canvas.addEventListener('pointerdown', e => {
+  if (busy) return;
+  canvas.focus({preventScroll:true});
+  canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY, dx:0}); pinch = 0;
+  drag = null; flick = []; downAt = ptrs.size === 1 ? [e.clientX, e.clientY] : null;
+  if (ptrs.size !== 1 || !S.figs.length || !placing) return;   // figures are grabbed only on the Scene tab
+  const [cx, cy] = local(e), w = waterRay(e);
+  let i = pickAt(cx, cy, e.pointerType === 'touch' ? 16 : 4);
+  if (i < 0 && selOn && curF() && w) {   // the ring around the selected figure is a handle too
+    const [x, y, z] = figPos(curF()), q = onPlane(w, y);
+    if (q && Math.hypot(q[0] - x, q[1] - z) < ringR(S.sel) * 1.15) i = S.sel;
+  }
+  if (i < 0 || !w) return;
+  const f = S.figs[i], [x, y, z] = figPos(f), q = onPlane(w, y) || [x, z];
+  drag = {i, y, ox:x - q[0], oz:z - q[1], moved:false};
+  if (S.sel !== i || !selOn) selectFig(i);
+  hud.classList.add('grabbing');
+});
+canvas.addEventListener('pointermove', e => {
+  const pt = ptrs.get(e.pointerId);
+  if (!pt) {   // hovering: outline what's under the pointer
+    if (busy || kdrag || !placing) return;
+    const [cx, cy] = local(e), h = pickAt(cx, cy, 4);
+    if (h !== hoverI) { hoverI = h; canvas.style.cursor = h >= 0 ? 'grab' : ''; updHud(); }
+    return;
+  }
+  const dx = e.clientX - pt.x, dy = e.clientY - pt.y;
+  if (drag && ptrs.size === 1) {
+    const w = waterRay(e), q = w && onPlane(w, drag.y);
+    if (q) {
+      let fx = (q[0] + drag.ox) / G.ru, fz = (q[1] + drag.oz) / G.ru;
+      const m = Math.hypot(fx, fz); if (m > 1) { fx /= m; fz /= m; }
+      const f = S.figs[drag.i]; f.fx = Math.round(fx * 100) / 100; f.fz = Math.round(fz * 100) / 100;
+      setFigLive(drag.i, ['fx', 'fz']); drag.y = figPos(f)[1]; drag.moved = true;
+    }
+    pt.x = e.clientX; pt.y = e.clientY;
+    return;
+  }
+  if (ptrs.size === 1) {
+    const k = 3 / Math.max(300, canvas.clientHeight);
+    orb.theta -= dx * k; orb.phi -= dy * k;
+    // a quick back-and-forth flick shakes the globe
+    if (Math.abs(dx) > 3) {
+      const s = Math.sign(dx), now = performance.now();
+      if (pt.dx && s !== pt.dx) { flick.push(now); flick = flick.filter(t => now - t < 600); if (flick.length >= 3) { flick = []; shake(1); } }
+      pt.dx = s;
+    }
+  }
+  pt.x = e.clientX; pt.y = e.clientY;
+  if (ptrs.size === 2) {
+    drag = null; downAt = null;
+    const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (pinch) orb.r *= pinch / d;
+    pinch = d;
+  }
+  place();
+});
+const up = e => {
+  ptrs.delete(e.pointerId); pinch = 0; hud.classList.remove('grabbing');
+  if (drag) { const m = drag.moved; drag = null; if (m) { commit(); rebuild(); } else commit(); }
+  else if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) < 5 && selOn) { selOn = false; placeRing(); dirty = true; }
+  downAt = null;
+};
+canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+canvas.addEventListener('pointerleave', () => { if (!ptrs.size && hoverI >= 0) { hoverI = -1; canvas.style.cursor = ''; updHud(); } });
+canvas.addEventListener('wheel', e => { e.preventDefault(); if (busy) return; orb.r *= Math.exp(e.deltaY * .0015); place(); }, {passive:false});
+
+const HINT = matchMedia('(max-width:760px)').matches ? 'Drag to turn · pinch to zoom' : 'Drag to turn · toward you to see the top · scroll to zoom';
+setPlace = on => {
+  placing = on; if (on && S.figs.length) selOn = true;
+  if (!on) { hoverI = -1; canvas.style.cursor = ''; updHud(); }
+  $('hint').textContent = on ? (matchMedia('(max-width:760px)').matches ? 'Drag a figure to move it; drag elsewhere to turn the view' : 'Drag a figure to move it · arrows move · [ ] turn · + − size · Delete removes · Tab picks the next figure') : HINT;
+  placeRing(); dirty = true;
+};
+setPlace($('tabScene').getAttribute('aria-selected') === 'true');
+
+let sized = false;
+const ro = new ResizeObserver(() => {
+  if (busy) return;
+  const w = view.clientWidth, h = view.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); dirty = true;
+  if (!sized) { sized = true; frame(); }
+});
+ro.observe(view);
+
+let lastT = 0, lastSpin = 0;
+// the first shake when the studio opens; after that the snow keeps falling on its own
+setTimeout(() => shake(.8), 700);
+(function loop(now) {
+  requestAnimationFrame(loop);
+  if (busy) return;
+  const dt = lastT ? Math.min((now - lastT) / 1000, .05) : 0; lastT = now;
+  if (S.spin && !ptrs.size) { if (lastSpin) { orb.theta += Math.min(now - lastSpin, 100) / 1000 * .25; place(); } lastSpin = now; spinBack = null; }
+  else {
+    lastSpin = 0;
+    // when Turn is switched off, glide back to the starting view by the shorter way, easing in and out
+    if (spinBack && !ptrs.size) {
+      const u = Math.min(1, (now - spinBack.t0) / spinBack.ms), e = u * u * (3 - 2 * u);
+      orb.theta = spinBack.from + spinBack.d * e; place();
+      if (u >= 1) { orb.theta = HOME_TH; spinBack = null; }
+    } else if (ptrs.size) spinBack = null;
+  }
+  if (animating && dt) {
+    stepSnow(dt);
+    const w = wobble(dt);
+    SU.uSpin.value = now / 1000 * 2.2;
+    dirty = true;
+    if (!active && !w && !swirl && !(S.snowing && music && music.on)) animating = false;
+  } else if (S.glitter > 0 && !reduced && dt) { SU.uSpin.value = now / 1000 * 2.2; dirty = true; }
+  const rt = reflBase * (hoverI >= 0 || drag || kdrag ? .35 : 1), rk = DU.uReflK.value;
+  if (Math.abs(rt - rk) > .004) { DU.uReflK.value = rk + (rt - rk) * Math.min(1, (dt || .016) * 9); dirty = true; } else DU.uReflK.value = rt;
+  if (!dirty) return;
+  draw(); dirty = false; updHud();
+})(performance.now());
+
+// ---------- Panel ----------
+let figTimer = 0;
+function onInput(e) {
+  const t = e.target, c = C.find(c => c.k === t.id);
+  if (c) {
+    const src = c.fig ? curF() : S; if (!src) return;
+    src[c.k] = c.t === 'check' ? t.checked : c.t === 'color' ? t.value : +t.value;
+    if (!c.t) { $(c.k + '-o').textContent = c.f(+t.value); fill(t); }
+    showStat();
+    if (c.k === 'spin' && !S.spin) goHome();
+    if (c.k === 'snowing') { if (S.snowing) animating = true; return; }
+    if (c.s === 'sMusic') { if (music) music.vol(); return; }
+    if (c.fig) { showFigs(); clearTimeout(figTimer); figTimer = setTimeout(() => rebuild(), 30); } else rebuild();
+    return;
+  }
+  if (t.id === 'seed') { const v = Math.round(+t.value); if (v >= 1 && v <= 99999) { S.seed = v; rebuild(); } }
+  if (t.id === 'hq') S.hq = t.checked;
+  if (t.id === 'vturn') S.vturn = t.checked;
+  if (t.id === 'vmusic') S.vmusic = t.checked;
+  if (t.id === 'backCol') setBack(t.value);
+}
+// a chosen backdrop color also decides whether the room counts as light or dark (glass edges, glow)
+function setBack(c) { S.backCol = c; const L = lin(c), y = .2126 * L.r + .7152 * L.g + .0722 * L.b; S.backdrop = y < .12 ? 'dark' : 'light'; $('backCol').value = c; showPills(); rebuild(); }
+const aside = document.querySelector('aside');
+aside.addEventListener('input', onInput);
+aside.addEventListener('change', e => { onInput(e); commit(); if (e.target.id === 'gsize' || e.target.id === 'base') frame(); });
+aside.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const g = b.closest('.pill[data-k]');
+  if (g && g.dataset.k === 'tune') { S.tune = b.dataset.v; showPills(); commit(); if (music.on) music.play(); return; }
+  if (g && g.dataset.k === 'backdrop') { S.backdrop = b.dataset.v; S.backCol = BACKDEF[S.backdrop]; $('backCol').value = S.backCol; showPills(); commit(); rebuild(); return; }
+  if (g) { S[g.dataset.k] = b.dataset.v; showPills(); commit(); rebuild(); if (g.dataset.k === 'base') { S.baseCol = BASECOL[S.base]; sync(); rebuild(); frame(); } return; }
+  if (b.closest('#flist')) { S.sel = +b.dataset.i; selOn = true; sync(); commit(); placeRing(); dirty = true; return; }
+  if (b.closest('#fadd')) {
+    if (S.figs.length >= MAXFIG) return;
+    const rnd = Math.random, a = rnd() * TAU, r = .3 + rnd() * .55;
+    S.figs.push(fig(b.dataset.t, Math.round(Math.cos(a) * r * 100) / 100, Math.round(Math.sin(a) * r * 100) / 100, FIGS[b.dataset.t].sz || .75, Math.round(rnd() * 360)));
+    S.sel = S.figs.length - 1; selOn = true; sync(); commit(); rebuild();
+    toast('Added ' + FIGS[b.dataset.t].n.toLowerCase() + (placing ? '. Drag it to place it.' : ''));
+  }
+});
+$('fdel').onclick = () => removeFig();
+$('fcenter').onclick = () => { const f = curF(); if (!f) return; f.fx = f.fz = 0; sync(); commit(); rebuild(); };
+$('shuffle').onclick = () => { S.seed = 1 + Math.floor(Math.random() * 99999); sync(); commit(); rebuild(); };
+$('shake2').onclick = () => shake(1);
+$('shakeBtn').onclick = () => { S.snowing = !S.snowing; if (S.snowing) { shake(1); animating = true; } sync(); commit(); };
+$('spinBtn').onclick = () => {
+  S.spin = !S.spin;
+  if (!S.spin) goHome();
+  sync(); commit();
+};
+$('musicBtn').onclick = () => music.toggle();
+$('bsw').onclick = e => { const b = e.target.closest('button'); if (b) { setBack(b.dataset.c); commit(); } };
+function pickScene(i) {
+  curP = (i + PRESETS.length) % PRESETS.length; showScene();
+  const p = PRESETS[curP];
+  Object.assign(S, JSON.parse(JSON.stringify(p.v)), {sel:0});
+  S.backCol = p.v.backCol || BACKDEF[S.backdrop];
+  sync(); commit(); rebuild(); frame(); shake(.8);
+}
+$('scPrev').onclick = () => pickScene(curP - 1);
+$('scNext').onclick = () => pickScene(curP + 1);
+$('scName').onclick = () => pickScene(curP);
+$('capSave').onclick = () => { $('dsave').click(); };
+// zoom buttons: glide the camera in or out a step
+let zAnim = 0;
+function zoomStep(f) {
+  const r0 = orb.r, r1 = r0 * f, t0 = performance.now(); cancelAnimationFrame(zAnim); spinBack = null;
+  (function st(now) { const u = Math.min(1, (now - t0) / 260), e = u * (2 - u); orb.r = r0 + (r1 - r0) * e; place(); if (u < 1) zAnim = requestAnimationFrame(st); })(t0);
+}
+$('zIn').onclick = () => zoomStep(1 / 1.2);
+$('zOut').onclick = () => zoomStep(1.2);
+$('undo').onclick = () => go(-1);
+$('redo').onclick = () => go(1);
+$('frame').onclick = () => frame();
+$('theme').onclick = () => { const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; r.dataset.theme = dark ? 'light' : 'dark'; };
+function setBare(on) {
+  document.body.classList.toggle('bare', on);
+  const b = $('fsBtn'); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Exit full screen (F)' : 'Full screen (F)'); b.title = b.getAttribute('aria-label');
+  if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+}
+function toggleFs() {
+  const on = !document.body.classList.contains('bare');
+  setBare(on);
+  if (on && document.fullscreenEnabled) document.documentElement.requestFullscreen().catch(() => {});
+}
+$('fsBtn').onclick = toggleFs;
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('bare')) setBare(false); });
+const menu = on => { $('xMenu').hidden = !on; $('xBtn').setAttribute('aria-expanded', on); };
+$('xBtn').onclick = e => { e.stopPropagation(); menu($('xMenu').hidden); };
+document.addEventListener('click', () => menu(false));
+addEventListener('keydown', e => {
+  const typing = /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); go(e.shiftKey ? 1 : -1); return; }
+  if (e.key === 'Escape' && !$('xMenu').hidden) { menu(false); $('xBtn').focus(); return; }
+  if (typing || e.metaKey || e.ctrlKey || e.altKey || $('dlg').open) return;
+  const ae = document.activeElement, free = !ae || ae === document.body || ae === canvas, f = placing && selOn && curF();
+  if (f && free && !busy) {
+    const th = orb.theta, st = e.shiftKey ? .01 : .04;
+    const mv = {ArrowLeft:[-Math.cos(th), Math.sin(th)], ArrowRight:[Math.cos(th), -Math.sin(th)], ArrowUp:[-Math.sin(th), -Math.cos(th)], ArrowDown:[Math.sin(th), Math.cos(th)]}[e.key];
+    let keys = null;
+    if (mv) { let fx = f.fx + mv[0] * st, fz = f.fz + mv[1] * st; const m = Math.hypot(fx, fz); if (m > 1) { fx /= m; fz /= m; } f.fx = Math.round(fx * 100) / 100; f.fz = Math.round(fz * 100) / 100; keys = ['fx', 'fz']; }
+    else if (e.key === '[' || e.key === ']') { f.ft = ((f.ft + (e.key === ']' ? 15 : -15)) % 360 + 360) % 360; keys = ['ft']; }
+    else if (e.key === '+' || e.key === '=' || e.key === '-' || e.key === '_') { f.fs = Math.round(clamp(f.fs * (e.key === '-' || e.key === '_' ? 1 / 1.08 : 1.08), .4, 1.6) * 100) / 100; keys = ['fs']; }
+    else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); removeFig(); return; }
+    else if (e.key === 'Escape') { selOn = false; placeRing(); dirty = true; return; }
+    if (keys) { e.preventDefault(); setFigLive(S.sel, keys); settle(400); return; }
+  }
+  if (e.key === 'Tab' && ae === canvas && S.figs.length && placing) {
+    const n = S.figs.length, i = selOn ? S.sel + (e.shiftKey ? -1 : 1) : (e.shiftKey ? n - 1 : 0);
+    if (i >= 0 && i < n) { e.preventDefault(); selectFig(i); return; }
+  }
+  const k = e.key.toLowerCase();
+  if (k === 'f') toggleFs();
+  else if (k === 'd') $('theme').click();
+  else if (k === 'v') frame();
+  else if (k === 'r') $('shuffle').click();
+  else if (k === 's') shake(1);
+  else if (k === 't') $('spinBtn').click();
+  else if (k === 'm') $('musicBtn').click();
+});
+
+// ---------- Export ----------
+$('dclose').onclick = () => { $('dlg').close(); const v = $('dvid'); v.pause(); };
+const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
+const nextFrame = () => new Promise(r => requestAnimationFrame(r));
+function showDialog(kind, url) {
+  const vid = kind === 'video';
+  $('dtitle').textContent = vid ? 'Your video' : 'Your image';
+  $('dnote').textContent = vid ? "Saving files isn't available here. Right-click the video to save it." : "Saving files isn't available here. Right-click or long-press the image to save it.";
+  $('dimg').hidden = vid; $('dvid').hidden = !vid;
+  if (vid) $('dvid').src = url; else $('dimg').src = url;
+  $('dlg').showModal();
+  if (vid) $('dvid').play().catch(() => {});
+}
+const baseName = () => (fileName() === 'snow-globe' ? 'snow-globe-' + S.seed : fileName());
+// mode 0 = with the room, 1 = the globe on a clear background. High quality averages 16 renders with the
+// camera shifted a fraction of a pixel each time; the snow holds still while it does.
+async function exportPng(mode) {
+  if (busy) return;
+  menu(false);
+  const w = view.clientWidth, h = view.clientHeight, pr = renderer.getPixelRatio(), hq = !!S.hq;
+  let W = Math.round(w * Math.min(devicePixelRatio, 2)), Hh = Math.round(h * Math.min(devicePixelRatio, 2));
+  if (S.size === '2') { W = w * 2; Hh = h * 2; }
+  if (S.size === '4k') { W = 3840; Hh = Math.round(3840 * h / w); }
+  busy = true; $('xBtn').disabled = true;
+  const rv = ring.visible; ring.visible = false; hudOff(); DU.uReflK.value = reflBase;
+  let blob = null;
+  try {
+    if (hq) { toast('Rendering a high-quality image…', true); await nextFrame(); }
+    setClear(mode);
+    renderer.setPixelRatio(1); renderer.setSize(W, Hh, false);
+    let out = canvas;
+    if (hq) {
+      const gl = renderer.getContext(), N = 16, px = new Uint8Array(W * Hh * 4), sum = new Uint16Array(W * Hh * 4);
+      for (let i = 0; i < N; i++) {
+        camera.setViewOffset(W, Hh, halton(i + 1, 2) - .5, halton(i + 1, 3) - .5, W, Hh);
+        draw();
+        gl.readPixels(0, 0, W, Hh, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        for (let k = 0; k < px.length; k++) sum[k] += px[k];
+        if (i % 4 === 3) { toast(`Rendering a high-quality image… ${Math.round((i + 1) / N * 100)}%`, true); await nextFrame(); }
+      }
+      camera.clearViewOffset();
+      const acc = document.createElement('canvas'); acc.width = W; acc.height = Hh;
+      const ctx = acc.getContext('2d'), img = ctx.createImageData(W, Hh), o = img.data;
+      for (let y = 0; y < Hh; y++) {
+        let a = (Hh - 1 - y) * W * 4, b = y * W * 4;
+        for (let x = 0; x < W; x++, a += 4, b += 4) {
+          const al = sum[a + 3]; if (!al) continue;
+          const f = 255 / al;
+          o[b] = Math.min(255, sum[a] * f); o[b + 1] = Math.min(255, sum[a + 1] * f); o[b + 2] = Math.min(255, sum[a + 2] * f); o[b + 3] = al / N;
+        }
+      }
+      ctx.putImageData(img, 0, 0); out = acc;
+    } else draw();
+    blob = await new Promise(r => out.toBlob(r, 'image/png'));
+  } catch (e) { blob = null; }
+  camera.clearViewOffset();
+  setClear(0);
+  renderer.setPixelRatio(pr); renderer.setSize(w, h, false);
+  ring.visible = rv;
+  busy = false; $('xBtn').disabled = false; dirty = true;
+  toastEl.classList.remove('show');
+  if (!blob) { toast("Couldn't make the image"); return; }
+  const name = baseName() + (mode ? '-clear' : '') + '.png';
+  if (await offer(name, blob)) return;
+  showDialog('image', URL.createObjectURL(blob));
+}
+
+// Music box. A small synth plays public-domain carols with the sound of a steel comb: each note is a
+// plucked tine, whose first overtone rings far above the note (about 6.3 times), which gives the "ting".
+// Notes are "pitch:beats"; chords give the accompaniment, one per bar: the bass on the downbeat, the chord broken across the bar.
+music = (() => {
+  const TUNES = {
+    silent:{bpm:84, bar:3, mel:'G4:1.5 A4:.5 G4:1 E4:3 G4:1.5 A4:.5 G4:1 E4:3 D5:2 D5:1 B4:3 C5:2 C5:1 G4:3 A4:2 A4:1 C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 G4:1 E4:3 A4:2 A4:1 C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 G4:1 E4:3 D5:2 D5:1 F5:1.5 D5:.5 B4:1 C5:3 E5:3 C5:1.5 G4:.5 E4:1 G4:1.5 F4:.5 D4:1 C4:6',
+      ch:'C C C C G G C C F F C C F F C C G G C C C G C C'},
+    jingle:{bpm:132, bar:4, mel:'E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 E5:1 D5:1 D5:1 E5:1 D5:2 G5:2 E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 G5:1 G5:1 F5:1 D5:1 C5:4',
+      ch:'C C C C F C D:G G C C C C F C G C'},
+    deck:{bpm:120, bar:4, mel:'G5:1.5 F5:.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1 D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5 C5:1 B4:1 C5:2 G5:1.5 F5:.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1 D5:.5 E5:.5 F5:.5 D5:.5 E5:1.5 D5:.5 C5:1 B4:1 C5:2 D5:1.5 E5:.5 F5:1 D5:1 E5:1.5 F5:.5 G5:1 D5:1 E5:.5 F#5:.5 G5:1 A5:.5 B5:.5 C6:1 B5:1 A5:1 G5:2 G5:1.5 F5:.5 E5:1 D5:1 C5:1 D5:1 E5:1 C5:1 A5:.5 A5:.5 A5:.5 A5:.5 G5:1.5 F5:.5 E5:1 D5:1 C5:2',
+      ch:'C C G:C G:C C C G:C G:C G C D G C F:C F G:C'},
+  };
+  const CH = {C:['C3', 'E3', 'G3'], F:['F2', 'A2', 'C3'], G:['G2', 'B2', 'D3'], D:['D3', 'F#3', 'A3']};
+  const SEMI = {C:0, D:2, E:4, F:5, G:7, A:9, B:11};
+  const midi = p => { const m = p.match(/^([A-G])(#?)(\d)$/); return 12 * (+m[3] + 1) + SEMI[m[1]] + (m[2] ? 1 : 0); };
+  const PARTS = [[1, 1, 1.2], [1.0023, .4, 1.0], [2, .16, .5]];   // ratio, level, decay (s)
+  let ac = null, master, rev, tone, bus = null, on = false, timer = 0, dest = null, meter = null, Q = [];
+  function pump() {
+    if (!ac || !Q.length) return;
+    const lim = ac.currentTime + 1.2, keep = [];
+    for (const e of Q) { if (e[0] < lim) { if (e[0] > ac.currentTime - .05) e[1](); } else keep.push(e); }
+    Q = keep;
+  }
+  const btn = $('musicBtn');
+  function init() {
+    if (ac) return true;
+    const A = window.AudioContext || window.webkitAudioContext; if (!A) return false;
+    try { ac = new A({latencyHint:'playback'}); } catch (e) { ac = new A(); }
+    master = ac.createGain();
+    tone = ac.createBiquadFilter(); tone.type = 'lowpass'; tone.frequency.value = 5200; tone.Q.value = .3;
+    const lim = ac.createDynamicsCompressor(); lim.threshold.value = -10; lim.knee.value = 6; lim.ratio.value = 8; lim.attack.value = .003; lim.release.value = .25;
+    master.connect(lim); lim.connect(ac.destination); vol();
+    meter = ac.createAnalyser(); meter.fftSize = 1024; lim.connect(meter);
+    const mb = new Float32Array(1024);
+    setInterval(() => { let p = 0; if (on && ac.state === 'running') { meter.getFloatTimeDomainData(mb); for (const v of mb) p = Math.max(p, Math.abs(v)); } btn.dataset.live = p > .002 ? '1' : ''; }, 150);
+    // a little room around the box: a short, soft reverb from decaying noise
+    rev = ac.createConvolver(); const len = ac.sampleRate * 1.2 | 0, ir = ac.createBuffer(2, len, ac.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+    rev.buffer = ir; const wet = ac.createGain(), dk = ac.createBiquadFilter(); dk.type = 'lowpass'; dk.frequency.value = 3500; wet.gain.value = .14; rev.connect(dk); dk.connect(wet); wet.connect(master);
+    tone.connect(master); tone.connect(rev);
+    // notes are prepared only a moment before they sound, so few are ever waiting at once
+    setInterval(pump, 200);
+    return true;
+  }
+  function vol() { if (master) master.gain.setTargetAtTime(S.mvol * S.mvol * 1.1, ac.currentTime, .03); }
+  const FADE_IN = 2.5, FADE_OUT = 2.5;
+  function fadeOut(b, sec) {
+    const t = ac.currentTime; b.gain.cancelScheduledValues(t); b.gain.setValueAtTime(b.gain.value, t); b.gain.linearRampToValueAtTime(0, t + sec);
+    setTimeout(() => b.disconnect(), sec * 1000 + 300);
+  }
+  // each start gets its own channel, which swells in gently; the old one fades away underneath
+  function newBus(fade = FADE_IN) {
+    if (bus) fadeOut(bus, Math.min(FADE_OUT, 1.5));
+    Q = []; bus = ac.createGain(); bus.connect(tone);
+    const t = ac.currentTime; bus.gain.setValueAtTime(0, t); bus.gain.linearRampToValueAtTime(1, t + fade);
+    return bus;
+  }
+  const pluck = (b, m, t, vel) => Q.push([t, () => pluckNow(b, m, t, vel)]);
+  const pad = (b, m, t, dur, vel) => Q.push([t, () => padNow(b, m, t, dur, vel)]);
+  const brush = (b, t, vel) => Q.push([t, () => brushNow(b, t, vel)]);
+  const thump = (b, t, vel) => Q.push([t, () => thumpNow(b, t, vel)]);
+  function pluckNow(b, m, t, vel) {
+    const f = 440 * Math.pow(2, (m - 69) / 12), env = b;
+    // higher notes ring shorter, as small tines do; low notes are capped, or they pile up into a hum
+    const k = Math.min(1.25, Math.pow(2, -(m - 72) / 24));
+    for (const [r, a, dec] of PARTS) {
+      if (f * r > 16000) continue;
+      const o = ac.createOscillator(), g = ac.createGain(), end = t + .003 + dec * k * 3;
+      o.frequency.value = f * r; o.connect(g); g.connect(env);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a * vel * .3, t + .003); g.gain.exponentialRampToValueAtTime(1e-4, end);
+      o.start(t); o.stop(end + .05);
+    }
+  }
+  // Pad: two soft, slightly detuned tones per chord note that swell in and fade, under the music box, for warmth
+  function padNow(b, m, t, dur, vel) {
+    const f = 440 * Math.pow(2, (m - 69) / 12), g = ac.createGain();
+    g.connect(b);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + Math.min(.6, dur * .4)); g.gain.setValueAtTime(vel, t + dur * .7); g.gain.linearRampToValueAtTime(0, t + dur + .5);
+    const o = ac.createOscillator(); o.frequency.value = f; o.connect(g); o.start(t); o.stop(t + dur + .6);
+  }
+  // The gentle beat: a soft, low heartbeat on the downbeats and a hushed brush on the others
+  let noiseBuf = null;
+  function brushNow(b, t, vel) {
+    if (!noiseBuf) { noiseBuf = ac.createBuffer(1, ac.sampleRate * .3 | 0, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const n = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
+    n.buffer = noiseBuf; bp.type = 'bandpass'; bp.frequency.value = 5200; bp.Q.value = .7; n.connect(bp); bp.connect(g); g.connect(b);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + .012); g.gain.exponentialRampToValueAtTime(1e-4, t + .16);
+    n.start(t); n.stop(t + .2);
+  }
+  function thumpNow(b, t, vel) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(52, t + .18); o.connect(g); g.connect(b);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + .01); g.gain.exponentialRampToValueAtTime(1e-4, t + .35);
+    o.start(t); o.stop(t + .4);
+  }
+  // a voice a third below the melody on its longer notes, kept in the key of C
+  const SCALE = [0, 2, 4, 5, 7, 9, 11];
+  const third = m => { const pc = m % 12; let i = SCALE.indexOf(pc); if (i < 0) i = SCALE.indexOf(pc - 1); const j = i - 2, oct = j < 0 ? -12 : 0; return m - pc + SCALE[(j + 7) % 7] + oct; };
+  // With "All three", the carols take turns
+  const ORDER = ['silent', 'jingle', 'deck'];
+  let turn = 0, played = 0;
+  const shuffleStart = () => { turn = Math.floor(Math.random() * ORDER.length); played = 0; };   // start on any of the three
+  const nextKey = () => S.tune === 'all' ? ORDER[turn++ % ORDER.length] : S.tune;
+  // Schedules one tune from time t0; returns when it ends.
+  function tune(b, t0, wind, key) {
+    const T = TUNES[key] || TUNES.silent, spb = 60 / T.bpm;
+    const notes = T.mel.split(' ').map(x => { const [p, n] = x.split(':'); return [p, +n]; });
+    const total = notes.reduce((a, n) => a + n[1], 0), s = total * .67;
+    // winding down: over the last third the spring runs out, and the tune slows to about 60% speed
+    const at = x => !wind || x <= s ? t0 + x * spb : t0 + s * spb + (total - s) * spb * (((x - s) / (total - s)) + .55 * ((x - s) / (total - s)) ** 2);
+    let x = 0;
+    for (const [p, n] of notes) {
+      const m = midi(p); pluck(b, m, at(x), .45);
+      if (n >= 1 && m >= 64) pluck(b, third(m), at(x) + .012, .18);
+      x += n;
+    }
+    const up = (m, lo) => { while (m < lo) m += 12; return m; };
+    T.ch.split(' ').forEach((c, bi) => {
+      const parts = c.split(':'), half = T.bar / parts.length;
+      parts.forEach((nm, pi) => {
+        const [r, th, fi] = CH[nm], b0 = bi * T.bar + pi * half;
+        if (b0 >= total) return;
+        pluck(b, up(midi(r), 55), at(b0), .3);
+        if (half >= 2) { pluck(b, up(midi(th), 60), at(b0 + 1), .15); pluck(b, up(midi(fi), 60), at(b0 + (half >= 3 ? 2 : 1.5)), .15); }
+        const d = at(Math.min(total, b0 + half)) - at(b0);
+        for (const q of [up(midi(r), 48), up(midi(th), 52), up(midi(fi), 55)]) pad(b, q, at(b0), d, .018);
+      });
+    });
+    for (let k = 0; k < total; k++) {
+      const down = k % T.bar === 0 || (T.bar === 4 && k % T.bar === 2);
+      if (down) thump(b, at(k), k % T.bar === 0 ? .16 : .1); else brush(b, at(k), .035);
+      if (T.bpm < 100 && T.bar === 3) continue;
+      brush(b, at(k + .5), .018);   // a softer brush between beats, for the brisker tunes
+    }
+    return at(total);
+  }
+  const NAMES = {silent:'Silent Night', jingle:'Jingle Bells', deck:'Deck the Halls'};
+  let announce = false;
+  function loop(t0) {
+    const key = nextKey();
+    if (announce) { announce = false; toast('Music: ' + NAMES[key] + (ac.state === 'running' ? '' : ' (waiting for the browser to allow sound)')); } played++; const last = S.tune === 'all' ? played % ORDER.length === 0 : true;
+    const end = tune(bus, t0, S.mwind && last, key);
+    clearTimeout(timer);
+    // the next tune after a short pause, or stop when it has wound down
+    timer = setTimeout(() => { if (!on) return; if (S.mwind && last) set(false); else loop(end + 1.6); }, Math.max(0, (end - ac.currentTime - .5) * 1000));
+  }
+  function play() {
+    if (!init()) { toast("This browser can't play the music."); return; }
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    if (ac.state !== 'running') ac.resume().catch(() => {});
+    setTimeout(() => { if (on && ac.state !== 'running') toast('Your browser is holding back sound for this page. Click Music again, or allow sound for the site.'); }, 800); shuffleStart(); newBus(); announce = true; loop(ac.currentTime + .1); pump(); }
+  function set(v) {
+    on = v; btn.setAttribute('aria-pressed', String(on)); if (on) animating = true;
+    if (on) play();
+    else { clearTimeout(timer); Q = []; if (bus) { fadeOut(bus, FADE_OUT); bus = null; } }
+  }
+  // sleigh bells: a few quick bright shakes
+  function jingle(str = 1) {
+    if (!init()) return;
+    const b = ac.createGain(); b.gain.value = .22 * Math.min(1, str); b.connect(master); b.connect(rev);
+    const t0 = ac.currentTime + .02;
+    for (let s = 0; s < 7; s++) for (let n = 0; n < 5; n++) {
+      const t = t0 + s * .085 + Math.random() * .03, f = 1900 + Math.random() * 1400;
+      for (const r of [1, 1.47, 2.09]) {
+        const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f * r; o.connect(g); g.connect(b);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05 * (1 - s / 9) / r, t + .002); g.gain.exponentialRampToValueAtTime(1e-4, t + .25);
+        o.start(t); o.stop(t + .3);
+      }
+    }
+    setTimeout(() => b.disconnect(), 1500);
+  }
+  // For video: a sound track to record, the tune from the start, and a fade at the end so the loop is clean.
+  function track() { if (!init()) return null; if (!dest) { dest = ac.createMediaStreamDestination(); master.connect(dest); } return dest.stream.getAudioTracks()[0]; }
+  function forVideo(len) {
+    if (ac.state === 'suspended') ac.resume();
+    clearTimeout(timer); newBus(.6);
+    const t0 = ac.currentTime + .02; let t = t0;
+    shuffleStart(); while (t < t0 + len) t = tune(bus, t, false, nextKey()) + 1.6;
+    bus.gain.setValueAtTime(1, t0 + len - .9); bus.gain.linearRampToValueAtTime(0, t0 + len); pump();
+  }
+  function after(wasOn) { if (bus) { const b = bus; bus = null; b.gain.cancelScheduledValues(ac.currentTime); b.gain.setTargetAtTime(0, ac.currentTime, .05); setTimeout(() => b.disconnect(), 500); } on = false; if (wasOn) set(true); }
+  return {get on() { return on; }, toggle:() => set(!on), play, vol, jingle, track, forVideo, after};
+})();
+
+// Looping video: recorded in real time from the view, with the snow on its repeating paths.
+// MP4 (H.264) first, as in the other studios; WebM only where a browser can't record MP4
+const VTYPES = ['video/mp4;codecs=avc1.640028', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+const vType = window.MediaRecorder ? VTYPES.find(t => MediaRecorder.isTypeSupported(t)) : null;
+const vExt = vType && vType.startsWith('video/mp4') ? 'mp4' : 'webm';
+$('vidExt').textContent = vType ? vExt.toUpperCase() : 'Not here';
+let stopVideo = null;
+async function exportVideo() {
+  if (busy) { if (stopVideo) stopVideo(); return; }
+  menu(false);
+  if (!vType || !canvas.captureStream) { toast("This browser can't record video. Try Chrome, Edge or Firefox."); return; }
+  const len = +S.vlen, Hh = +S.vsize, W = Math.round(Hh * 16 / 9);
+  const w = view.clientWidth, h = view.clientHeight, pr = renderer.getPixelRatio(), aspect = camera.aspect;
+  const keep = {P:P.slice(), orb:{...orb, target:orb.target.clone()}, rot:globeG.rotation.clone()};
+  busy = true;
+  const rv = ring.visible; ring.visible = false; hudOff(); DU.uReflK.value = reflBase;
+  globeG.rotation.set(0, 0, 0); innerG.rotation.set(0, 0, 0);
+  renderer.setPixelRatio(1); renderer.setSize(W, Hh, false);
+  camera.aspect = W / Hh; camera.updateProjectionMatrix();
+  const th0 = orb.theta, gk = Math.max(1, Math.round(len * .35));
+  const at = t => {
+    loopSnow(t, len);
+    orb.theta = th0 + (S.vturn ? TAU * t / len : 0); place();
+    SU.uSpin.value = TAU * gk * t / len;
+    draw();
+  };
+  at(0);
+  const stream = canvas.captureStream(30), chunks = [];
+  const wasOn = music.on, au = S.vmusic ? music.track() : null;
+  if (au) stream.addTrack(au.clone());
+  const mType = au ? (vExt === 'mp4' ? [vType + ',mp4a.40.2', vType + ',opus'] : [vType + ',opus']).concat(vType.split(';')[0]).find(t => MediaRecorder.isTypeSupported(t)) || vType : vType;
+  const rec = new MediaRecorder(stream, {mimeType:mType, videoBitsPerSecond:Hh >= 1080 ? 24e6 : 12e6, audioBitsPerSecond:192e3});
+  rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  const done = new Promise(r => rec.onstop = r);
+  let cancelled = false;
+  stopVideo = () => { cancelled = true; };
+  rec.start(250);
+  if (au) music.forVideo(len);
+  const t0 = performance.now();
+  while (true) {
+    await nextFrame();
+    const t = (performance.now() - t0) / 1000;
+    if (cancelled || t >= len) break;
+    at(t);
+    toast(`Recording the video… ${Math.round(t / len * 100)}%. Press Export to stop.`, true);
+  }
+  at(0);
+  await nextFrame();
+  rec.stop(); stream.getTracks().forEach(tr => tr.stop());
+  if (au) music.after(wasOn);
+  await done;
+  stopVideo = null;
+  P.set(keep.P); snowGeo.attributes.position.needsUpdate = true; snowLook();
+  Object.assign(orb, keep.orb); globeG.rotation.copy(keep.rot); innerG.rotation.copy(keep.rot);
+  renderer.setPixelRatio(pr); renderer.setSize(w, h, false);
+  camera.aspect = aspect; camera.updateProjectionMatrix(); place();
+  ring.visible = rv;
+  busy = false; $('xBtn').disabled = false; dirty = true;
+  toastEl.classList.remove('show');
+  if (cancelled) { toast('Stopped the video'); return; }
+  const blob = new Blob(chunks, {type:vType.split(';')[0]});
+  if (!blob.size) { toast("Couldn't record the video"); return; }
+  const name = baseName() + '-loop-' + len + 's.' + vExt;
+  if (await offer(name, blob)) return;
+  showDialog('video', URL.createObjectURL(blob));
+}
+$('pngBtn').onclick = () => exportPng(0);
+$('clrBtn').onclick = () => exportPng(1);
+$('vidBtn').onclick = e => { e.stopPropagation(); exportVideo(); };
+$('jsonBtn').onclick = () => { menu(false); $('rsave').click(); };
+$('xBtn').addEventListener('click', e => { if (stopVideo) { e.stopImmediatePropagation(); stopVideo(); } }, true);
+
+// Keep work across reloads of a new version
+const hot = window.claude?.hot;
+const start = d => {
+  const c = d && d.S && clean(d.S);
+  if (c) { S = c; hist = [JSON.stringify(S)]; hi = 0; sync(); btns(); }
+  rebuild(); frame();
+  if (reduced) { animating = false; dirty = true; }
+};
+hot?.snapshot?.(() => ({S}));
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
+}
+}
+</script>
+</body>
+</html>
