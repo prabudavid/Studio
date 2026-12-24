@@ -49,7 +49,7 @@ body.bare #qbar{display:none}#qShape,#qFin{min-width:96px;height:24px;padding:0 
 .shead{display:flex;align-items:center;gap:10px}
 /* step numbers are only outlined, so black stays for the two main buttons */
 .snum{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink);font-size:12px;font-weight:700;display:grid;place-items:center;flex:none}
-#mbar .srow{column-gap:28px;padding-bottom:4px}.srow{display:flex;justify-content:center;align-items:flex-end;gap:10px 14px;flex-wrap:wrap}.srow .qpal{gap:2px}.srow #qStrip{width:78px}.srow #qShape,.srow #qFin,.srow #mbStyle{min-width:84px}
+#mbar .srow{column-gap:28px;padding-bottom:4px}.srow{display:flex;justify-content:center;align-items:flex-end;gap:10px 14px;flex-wrap:wrap}.srow .qpal{gap:2px}.srow #qStrip{width:78px}.srow #qShape,.srow #qFin,.srow #mbStyle{min-width:84px}.srow .pnav{width:24px}
 .qpick{display:flex;flex-direction:column;align-items:center;gap:4px}.qpick .pn{font-size:11px;color:var(--mute)}
 #qDrop,#mbRoll{height:32px;min-width:96px;margin-left:4px}
 .qlab{font-size:14px;font-weight:600;color:var(--ink)}
@@ -1769,6 +1769,14 @@ $('#dropsReset').addEventListener('click',()=>{S.dscale=1;setRange($('#qSize'),1
   const ro=new ResizeObserver(()=>setTimeout(fitArt));for(const e of st.children)if(e!==art)ro.observe(e);
   /* the hint line appears and goes as its text does, which a ResizeObserver does not always report */
   new MutationObserver(()=>setTimeout(fitArt)).observe($('#hint'),{childList:true,characterData:true,subtree:true});fitArt()}
+/* the pickers under the canvas keep one width whatever they show, sized for their longest name, so stepping through
+   names never reflows the row (a longer name such as Pentagon pushed Look onto a row of its own and shrank the canvas) */
+{const lockW=(btn,nameEl,names)=>{if(!btn||!nameEl)return;const cs=getComputedStyle(nameEl),m=document.createElement('canvas').getContext('2d');
+    m.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;const cur=m.measureText(nameEl.textContent).width,most=Math.max(...names.map(t=>m.measureText(t).width));
+    btn.style.minWidth='0px';btn.style.minWidth=Math.ceil(btn.getBoundingClientRect().width-cur+most+2)+'px'};
+  const lockAll=()=>{lockW($('#qShape'),$('#qShapeName'),PATTERNS.map(e=>e[1]));lockW($('#qFin'),$('#qFinName'),$$('#dfin [data-df]').map(b=>b.textContent));
+    lockW($('#mbStyle'),$('#mbStyle'),$$('#pfin [data-fn]').map(b=>b.textContent))};
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{lockAll();dispatchEvent(new Event('resize'))});setTimeout(lockAll,0)}
 sync();updGhost();showTab(S.tab||'canvas');S.adv=S.adv||{lyAdv:!!S.lyOpen};S.adv.lyAdv=false;$$('details.adv').forEach(d=>{d.open=!!S.adv[d.id];d.addEventListener('toggle',()=>{S.adv[d.id]=d.open;persist();updGhost()})});
 requestAnimationFrame(frame);
 addEventListener('resize',()=>{dirty=true;moveRing()});
