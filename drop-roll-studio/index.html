@@ -56,8 +56,8 @@ body.bare #qbar{display:none}#qShape,#qFin{min-width:96px;height:24px;padding:0 
 
 /* Undo works on both steps; it rides at the right end of the first title line, the step title stays centered */
 #qbar .shead{position:relative;width:100%;justify-content:center}
-#undo{position:absolute;right:0;top:50%;transform:translateY(-50%);height:32px;padding:0 16px;gap:7px;font-size:13px;font-weight:600;box-shadow:inset 0 0 0 1.5px var(--ink)}#undo svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#undo:disabled{opacity:.3;pointer-events:none}
-@media(max-width:520px){#undo .ut{display:none}#undo{padding:0 8px}}
+#undo{position:absolute;right:0;top:50%;transform:translateY(-50%);height:32px;padding:0 16px;gap:7px;font-size:13px;font-weight:600;box-shadow:inset 0 0 0 1.5px var(--ink)}#qSurprise{position:absolute;left:0;top:50%;transform:translateY(-50%);height:32px;padding:0 14px;gap:7px;font-size:13px;font-weight:600;box-shadow:inset 0 0 0 1.5px var(--ink)}#qSurprise svg,#undo svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}#undo:disabled{opacity:.3;pointer-events:none}
+@media(max-width:520px){#undo .ut,#qSurprise .ut{display:none}#undo,#qSurprise{padding:0 8px}}
 .qsize .swirl{width:84px;flex:none}
 #mbRoll{background:var(--ink);color:var(--bg);box-shadow:none}#mbRoll:disabled,#rollBtn:disabled{opacity:.35;pointer-events:none}#mbRoll:hover{opacity:.88}
 #mbStyle{min-width:96px;height:24px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:500;color:var(--ink);justify-content:center;box-shadow:inset 0 0 0 1px var(--line);background:var(--bg)}#mbStyle:hover{background:rgba(0,0,0,.05)}
@@ -205,10 +205,9 @@ progress{width:100%;height:4px;accent-color:var(--ink);margin-top:14px}
       <button id="fsBtn" type="button" aria-label="Full screen (F)" title="Full screen (F)"><svg class="fo" viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg><svg class="fc" viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button>
     </div>
     <div id="qbar" class="qstep" role="group" aria-label="Step 1: Drop Paint">
-      <div class="shead"><span class="snum" aria-hidden="true">1</span><span class="qlab">Drop Paint</span><button type="button" class="qb" id="qDrop" title="Drop again in a new arrangement, same settings">New Drop</button><button id="undo" class="qb" type="button" title="Undo the last step (⌘Z)" aria-label="Undo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="ut">Undo</span></button></div>
+      <div class="shead"><button type="button" class="qb" id="qSurprise" title="A random shape, palette and look, dropped fresh" aria-label="Surprise me"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18"/></svg><span class="ut">Surprise Me</span></button><span class="snum" aria-hidden="true">1</span><span class="qlab">Drop Paint</span><button type="button" class="qb" id="qDrop" title="Drop again in a new arrangement, same settings">New Drop</button><button id="undo" class="qb" type="button" title="Undo the last step (⌘Z)" aria-label="Undo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="ut">Undo</span></button></div>
       <div class="srow"><span class="qpick"><span class="pn">Colors</span><span class="qpal"><button type="button" class="pnav" id="qPrev" aria-label="Previous palette" title="Previous palette">&lsaquo;</button><button type="button" id="qStrip" aria-label="Next palette" title="Next palette"></button><button type="button" class="pnav" id="qNext" aria-label="Next palette" title="Next palette">&rsaquo;</button></span></span><span class="qpick"><span class="pn">Shape</span><span class="qpal"><button type="button" class="pnav" id="qsPrev" aria-label="Previous shape" title="Previous shape">&lsaquo;</button><button type="button" id="qShape" class="qpill" aria-label="Next shape" title="Next shape"><svg id="qShapeIco" viewBox="-10 -10 20 20" aria-hidden="true"></svg><span id="qShapeName"></span></button><button type="button" class="pnav" id="qsNext" aria-label="Next shape" title="Next shape">&rsaquo;</button></span></span><span class="qpick"><span class="pn">Look</span><span class="qpal"><button type="button" class="pnav" id="qfPrev" aria-label="Previous finish" title="Previous finish">&lsaquo;</button><button type="button" id="qFin" aria-label="Next finish" title="Next finish"><i id="qFinDot" aria-hidden="true"></i><span id="qFinName"></span></button><button type="button" class="pnav" id="qfNext" aria-label="Next finish" title="Next finish">&rsaquo;</button></span></span></div>
       <div class="srow"><label class="qsize" title="Drop size; the spacing grows with it"><span>Size</span><input type="range" id="qSize" min="0.7" max="1.5" step="0.05" aria-label="Drop size"></label><label class="qsize" title="Swirl the paint; slide back to 0 to take it away"><span>Swirl</span><input type="range" class="swirl" id="qSwirl" min="0" max="200" step="5" value="0" aria-label="Swirl"></label></div>
-      <button type="button" class="qb" id="qSurprise" hidden title="A random shape, palette and finish">Surprise Me</button>
     </div>
     <div id="mbar" class="qstep" role="group" aria-label="Step 2: Roll Marble">
       <div class="shead"><span class="snum" aria-hidden="true">2</span><span class="qlab">Roll Marble</span><button type="button" class="qb" id="mbRoll" title="Roll a Random pass of marbles on top">Roll</button></div>
@@ -448,6 +447,12 @@ if(!S.v35){S.v35=1;if(typeof PATFIT!=='undefined'&&PATFIT[S.drops.pattern])Objec
 if(!S.v33){S.v33=1;Object.assign(S.drops,{ncol:6,colors:'cycle',order:'random'})}
 if(!S.v31){S.v31=1;S.stool=S.tool==='marble'?'comb':S.tool;S.smode=S.mode;S.paper.color='#1F1E1C';S.T.marble.keep=true;if(S.drops.pattern==='rows')S.drops.pattern='honey';S.art=null}
 if(!PATTERNS.some(p=>p[0]===S.drops.pattern))S.drops.pattern='honey';
+/* every visit opens with a surprise: a fresh piece in a random shape, palette and look, on the canvas that look brings
+   (warm white for Watercolor, Button and Stone, black for Flat, and black for the pale palettes). The other settings
+   (Roll Marble, Spread, drop options) keep the visitor's last choices */
+{const pick=a=>a[Math.floor(Math.random()*a.length)],shp=pick(PATTERNS.map(p=>p[0])),pal=pick(Object.keys(PAL)),look=pick(['flat','water','glass','beads']);
+  S.dfin=look;S.drops.pattern=shp;if(PATFIT[shp])Object.assign(S.drops,PATFIT[shp]);if(S.dscale&&PATFIT[shp]){S.drops.spacing=Math.round(PATFIT[shp].spacing*S.dscale);S.drops.size=Math.round(PATFIT[shp].size*S.dscale)}
+  S.palette=pal;S.inks=PAL[pal].slice();S.paper.color=look==='flat'||pal==='Pastel'||pal==='Easter'?'#1F1E1C':'#F2EDE3';S.art=null}
 const persist=()=>{try{localStorage.setItem('paint-v3',JSON.stringify(S))}catch(e){try{S.art=null;localStorage.setItem('paint-v3',JSON.stringify(S))}catch(e2){}}};
 /* inks are fixed when they fall: a drop keeps its color even if the palette changes afterward (codes from 100 up) */
 const LC=[],regC=h=>{h=h.toUpperCase();let i=LC.indexOf(h);if(i<0)i=LC.push(h)-1;return 100+i};
@@ -1777,7 +1782,9 @@ $('#dropsReset').addEventListener('click',()=>{S.dscale=1;setRange($('#qSize'),1
   const lockAll=()=>{lockW($('#qShape'),$('#qShapeName'),PATTERNS.map(e=>e[1]));lockW($('#qFin'),$('#qFinName'),$$('#dfin [data-df]').map(b=>b.textContent));
     lockW($('#mbStyle'),$('#mbStyle'),$$('#pfin [data-fn]').map(b=>b.textContent))};
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{lockAll();dispatchEvent(new Event('resize'))});setTimeout(lockAll,0)}
-sync();updGhost();showTab(S.tab||'canvas');S.adv=S.adv||{lyAdv:!!S.lyOpen};S.adv.lyAdv=false;$$('details.adv').forEach(d=>{d.open=!!S.adv[d.id];d.addEventListener('toggle',()=>{S.adv[d.id]=d.open;persist();updGhost()})});
+sync();updGhost();showTab(S.tab||'canvas');
+/* the surprise piece drops in as the page opens, in a new arrangement each visit */
+if(!DROPPED&&!job){S.seed=Math.floor(Math.random()*9000)+1000;startDrop()}S.adv=S.adv||{lyAdv:!!S.lyOpen};S.adv.lyAdv=false;$$('details.adv').forEach(d=>{d.open=!!S.adv[d.id];d.addEventListener('toggle',()=>{S.adv[d.id]=d.open;persist();updGhost()})});
 requestAnimationFrame(frame);
 addEventListener('resize',()=>{dirty=true;moveRing()});
 /* junction inspector (a tool for checking the work, not shown in the studio): for every strand end that merges into an
