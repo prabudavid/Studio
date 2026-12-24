@@ -425,6 +425,10 @@ $('bsw').innerHTML = BACKSW.map(([c, n]) => `<button type="button" data-c="${c}"
 // Scene picker under the globe: arrows step through the scenes; the name starts the current one again
 // start on the scene whose figures match the globe as it opens (a saved globe may have been changed since)
 const figKey = v => (v.figs || []).map(f => f.t).join(',');
+// every visit opens on one of the scenes at random, never the one shown last time
+{ const last = PRESETS.findIndex(p => figKey(p.v) === figKey(S));
+  let r = Math.floor(Math.random() * PRESETS.length); if (r === last && PRESETS.length > 1) r = (r + 1 + Math.floor(Math.random() * (PRESETS.length - 1))) % PRESETS.length;
+  const p = PRESETS[r]; Object.assign(S, JSON.parse(JSON.stringify(p.v)), {sel:0, shape:p.v.shape || 'round'}); S.backCol = p.v.backCol || BACKDEF[S.backdrop]; save(); }
 let curP = Math.max(0, PRESETS.findIndex(p => figKey(p.v) === figKey(S)));
 function showScene() { const p = PRESETS[curP]; $('scName').textContent = p.n; $('scName').style.setProperty('--c', p.c); $('scName').setAttribute('aria-label', 'Scene: ' + p.n + '. Start it again'); }
 showScene();
