@@ -2376,9 +2376,12 @@ music = (() => {
   function brushNow(b, t, vel) {
     if (!noiseBuf) { noiseBuf = ac.createBuffer(1, ac.sampleRate * .3 | 0, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
     const n = ac.createBufferSource(), bp = ac.createBiquadFilter(), g = ac.createGain();
-    n.buffer = noiseBuf; bp.type = 'bandpass'; bp.frequency.value = 5200; bp.Q.value = .7; n.connect(bp); bp.connect(g); g.connect(b);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + .012); g.gain.exponentialRampToValueAtTime(1e-4, t + .16);
+    n.buffer = noiseBuf; bp.type = 'bandpass'; bp.frequency.value = 3400; bp.Q.value = .5; n.connect(bp); bp.connect(g); g.connect(b);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + .005); g.gain.exponentialRampToValueAtTime(1e-4, t + .16);
     n.start(t); n.stop(t + .2);
+    // a short drum-head tone under the rattle, so the snare cuts through the music box
+    const o = ac.createOscillator(), og = ac.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(160, t + .06);
+    o.connect(og); og.connect(b); og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(vel * .7, t + .003); og.gain.exponentialRampToValueAtTime(1e-4, t + .09); o.start(t); o.stop(t + .1);
   }
   function thumpNow(b, t, vel) {
     const o = ac.createOscillator(), g = ac.createGain();
@@ -2421,9 +2424,9 @@ music = (() => {
     });
     for (let k = 0; k < total; k++) {
       const down = k % T.bar === 0 || (T.bar === 4 && k % T.bar === 2);
-      if (down) thump(b, at(k), k % T.bar === 0 ? .32 : .21); else brush(b, at(k), .075);
+      if (down) thump(b, at(k), k % T.bar === 0 ? .32 : .21); else brush(b, at(k), .16);
       if (T.bpm < 100 && T.bar === 3) continue;
-      brush(b, at(k + .5), .038);   // a softer brush between beats, for the brisker tunes
+      brush(b, at(k + .5), .07);   // a softer brush between beats, for the brisker tunes
     }
     return at(total);
   }
