@@ -81,7 +81,8 @@ body.bare main{grid-template-columns:1fr;min-height:100svh}body.bare #stage{padd
 .cap>div{display:flex;align-items:center;gap:12px}
 #capSave{height:26px;padding:0 8px;font-size:12px;gap:5px;color:var(--mute)}#capSave:hover{color:var(--ink)}
 #capSave svg{width:13px;height:13px}
-.zm{display:flex;align-items:center;gap:10px}.zb{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}.zb button{width:30px;height:26px;border-radius:0}.zb button+button{border-left:1px solid var(--line)}.zb button:hover{background:rgba(0,0,0,.06)}.zb svg{width:14px;height:14px}
+.zm{display:flex;align-items:center;gap:10px;position:relative}#helpBtn{width:28px;height:28px;color:var(--mute)}#helpBtn:hover,#helpBtn[aria-expanded=true]{color:var(--ink)}#helpBtn svg{width:17px;height:17px}
+#hint{position:absolute;right:0;bottom:calc(100% + 8px);background:var(--ink);color:var(--bg);font-size:12px;line-height:1.45;padding:8px 12px;border-radius:8px;white-space:nowrap;z-index:6;box-shadow:0 8px 24px -8px rgba(0,0,0,.35)}.zb{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}.zb button{width:30px;height:26px;border-radius:0}.zb button+button{border-left:1px solid var(--line)}.zb button:hover{background:rgba(0,0,0,.06)}.zb svg{width:14px;height:14px}
 aside{padding:12px clamp(16px,2.4vw,32px) 32px 8px}
 @media(min-width:901px){aside{position:sticky;top:0;max-height:calc(100svh - 64px);overflow:auto}}
 @media(max-width:900px){aside{padding:0 20px 40px;max-width:560px;width:100%;margin:auto}}
@@ -150,7 +151,7 @@ dialog img{display:block;max-width:100%;max-height:60vh;margin:12px auto;border-
 .dt{margin:0 0 6px;font-weight:500;font-size:15px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,8px);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-weight:500;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:20;max-width:calc(100vw - 32px);text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:760px){.mark span{display:none}header{grid-template-columns:auto 1fr auto}.mid{justify-content:center}#mot{gap:10px}#mot .qpick{margin-left:4px}#scName{min-width:120px}.cap #hint{font-size:11px}}
+@media(max-width:760px){.mark span{display:none}header{grid-template-columns:auto 1fr auto}.mid{justify-content:center}#mot{gap:10px}#mot .qpick{margin-left:4px}#scName{min-width:120px}.cap #hint{font-size:11px;white-space:normal;width:230px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 [hidden]{display:none!important}
 
@@ -196,7 +197,7 @@ dialog video{display:block;max-width:100%;max-height:60vh;margin:12px auto;borde
       <div id="load">Loading the 3D engine…</div>
       <button id="fsBtn" type="button" aria-label="Full screen (F)" title="Full screen (F)" aria-pressed="false"><svg class="fo" viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg><svg class="fc" viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg></button>
     </div>
-    <div class="cap"><div><span id="stat" hidden></span><button id="capSave" type="button" class="tb" title="Save this globe to My designs"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Save</button></div><div class="zm"><span id="hint"></span><span class="zb" role="group" aria-label="Zoom" hidden><button id="zOut" type="button" class="tb ic" aria-label="Smaller" title="Make the globe smaller (−, or scroll)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="zIn" type="button" class="tb ic" aria-label="Bigger" title="Make the globe bigger (+, or scroll)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></span></div></div>
+    <div class="cap"><div><span id="stat" hidden></span><button id="capSave" type="button" class="tb" title="Save this globe to My designs"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Save</button></div><div class="zm"><button id="helpBtn" type="button" class="tb ic" aria-label="How to turn and zoom" aria-expanded="false" aria-controls="hint" title="How to turn and zoom"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4"/><path d="M12 16.8v.2"/></svg></button><span id="hint" role="tooltip" hidden></span><span class="zb" role="group" aria-label="Zoom" hidden><button id="zOut" type="button" class="tb ic" aria-label="Smaller" title="Make the globe smaller (−, or scroll)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="zIn" type="button" class="tb ic" aria-label="Bigger" title="Make the globe bigger (+, or scroll)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></span></div></div>
     <div id="mot" role="group" aria-label="Play">
       <button id="shakeBtn" class="rb" type="button" aria-label="Shake" title="Shake, and keep it snowing while the music plays (S shakes once)" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/><path d="m9 4 3 2 3-2M9 20l3-2 3 2M4.2 10.4l2.6-1.6-.2-3.2M17.4 18.4l-.2-3.2 2.6-1.6M4.2 13.6l2.6 1.6-.2 3.2M17.4 5.6l-.2 3.2 2.6 1.6"/></svg></button>
       <button id="spinBtn" class="rb" type="button" aria-label="Turn" title="Turn the view slowly (T)" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><polyline points="21 3 21 9 15 9"/></svg></button>
@@ -215,6 +216,7 @@ dialog video{display:block;max-width:100%;max-height:60vh;margin:12px auto;borde
     </div>
     <div role="tabpanel" id="tGlobe" class="secs" aria-labelledby="tabGlobe" hidden>
       <details class="sec" open><summary>Glass and water</summary><div class="secb" id="sGlobe">
+        <div class="f"><span class="row">Shape</span><span class="pill" role="group" aria-label="Globe shape" data-k="shape"><button type="button" data-v="round">Round</button><button type="button" data-v="tall">Tall oval</button><button type="button" data-v="wide">Wide oval</button></span></div>
         <div class="f"><span class="row">Glass</span><span class="pill" role="group" aria-label="Glass" data-k="glass"><button type="button" data-v="clear">Clear</button><button type="button" data-v="black">Black</button><button type="button" data-v="white">White</button></span></div>
       </div></details>
       <details class="sec" open><summary>Base</summary><div class="secb" id="sBase">
@@ -347,17 +349,17 @@ const BACKDEF = {light:'#c9d6e2', dark:'#3b4452'};   // light backdrop is frost 
 const BACKSW = [['#c9d6e2', 'Frost blue'], ['#ddd9d1', 'Warm gray'], ['#f1ece2', 'Cream'], ['#3b4452', 'Slate'], ['#1e1e20', 'Charcoal'], ['#18233a', 'Night blue'], ['#1f3a2c', 'Forest green'], ['#5e1a1f', 'Deep red']];
 const NIGHT = {backdrop:'light', flakeCol:'#ffffff', water:'#e6f0fa', tint:.1, haze:.12};
 const PRESETS = [
-  {n:'Christmas tree', c:'#1f6b3f', v:{...NIGHT, base:'lacquer', baseCol:'#7a1020', spot:.75, glow:.7, count:1300, flake:.7, glitter:.3, glitCol:'#e8c35a', drift:.35, mound:.4,
-    figs:[fig('xtree', 0, -.12, 1.25), fig('gifts', .5, .42, .5, 330), fig('gifts', -.52, .38, .42, 50, '#1d5fa8')]}},
+  {n:'Christmas tree', c:'#1f6b3f', v:{...NIGHT, shape:'tall', base:'lacquer', baseCol:'#7a1020', spot:.75, glow:.7, count:1300, flake:.7, glitter:.3, glitCol:'#e8c35a', drift:.35, mound:.4,
+    figs:[fig('xtree', 0, -.12, 1.42), fig('gifts', .5, .42, .5, 330), fig('gifts', -.52, .38, .42, 50, '#1d5fa8')]}},
   {n:"Santa's sleigh", c:'#b3121f', v:{...NIGHT, backdrop:'dark', base:'brass', baseCol:'#b08d3c', spot:.7, glow:.5, count:1600, flake:.7, glitter:.2, glitCol:'#e8c35a', drift:.4, mound:.35,
     figs:[fig('sleigh', -.25, .28, .8, 0), fig('reindeer', .56, .2, .78, 90), fig('santa', -.5, -.3, .58, 20), fig('xtree', .2, -.5, 1.05)]}},
   {n:'Gingerbread house', c:'#b06a32', v:{base:'ceramic', baseCol:'#f0ebe1', backdrop:'light', spot:.4, glow:.6, count:1100, flake:.8, flakeCol:'#ffffff', glitter:.15, glitCol:'#f2c230', drift:.35, water:'#fdf1e6', tint:.08, haze:.1, mound:.4,
     figs:[fig('gingerbread', -.08, .05, 1, 10), fig('canes', -.6, .38, .4, 20), fig('xtree', .48, -.4, .95)]}},
   {n:'Nutcracker', c:'#c8102e', v:{...NIGHT, base:'lacquer', baseCol:'#141416', spot:.75, glow:.5, count:1300, flake:.7, glitter:.35, glitCol:'#e8c35a', drift:.35, mound:.35,
     figs:[fig('nutcracker', 0, 0, 1.15), fig('gifts', .55, .3, .45, 20), fig('gifts', -.55, .3, .4, 300, '#2f7d46')]}},
-  {n:'Reindeer', c:'#8b5a3c', v:{base:'wood', baseCol:'#c8925f', backdrop:'dark', spot:.8, glow:.6, count:1800, flake:.7, flakeCol:'#eaf3ff', glitter:.25, glitCol:'#cfe3ff', drift:.35, water:'#cfe0f5', tint:.18, haze:.2, mound:.5,
+  {n:'Reindeer', c:'#8b5a3c', v:{shape:'wide', base:'wood', baseCol:'#c8925f', backdrop:'dark', spot:.8, glow:.6, count:1800, flake:.7, flakeCol:'#eaf3ff', glitter:.25, glitCol:'#cfe3ff', drift:.35, water:'#cfe0f5', tint:.18, haze:.2, mound:.5,
     figs:[fig('reindeer', .15, .35, .78, 330), fig('forest', -.08, -.32, 1.3), fig('lamp', -.58, .32, .8)]}},
-  {n:'Wooden village', c:'#c49a68', v:{base:'wood', baseCol:'#c8925f', backdrop:'light', spot:.45, glow:.5, count:1000, flake:.9, flakeCol:'#ffffff', glitter:.1, glitCol:'#e8c35a', drift:.3, water:'#eef4f8', tint:.06, haze:.08, mound:.35,
+  {n:'Wooden village', c:'#c49a68', v:{shape:'wide', base:'wood', baseCol:'#c8925f', backdrop:'light', spot:.45, glow:.5, count:1000, flake:.9, flakeCol:'#ffffff', glitter:.1, glitCol:'#e8c35a', drift:.3, water:'#eef4f8', tint:.06, haze:.08, mound:.35,
     figs:[fig('whouse', .05, -.3, .8, 15), fig('wtree', -.5, -.38, .98, 20), fig('wtree', .55, -.5, .88, 5), fig('wdeer', -.38, .4, .5, 30), fig('wsnowman', .58, .3, .55, 350)]}},
   {n:'Snowman', c:'#c8281e', v:{base:'ceramic', baseCol:'#e9e3d6', backdrop:'light', spot:.35, glow:.5, count:900, flake:1.2, flakeCol:'#ffffff', glitter:.08, glitCol:'#e8c35a', drift:.25, water:'#e4f1fb', tint:.08, haze:.1, mound:.5,
     figs:[fig('snowman', .28, .22, .8, 340), fig('xtree', -.35, -.4, 1.0), fig('gifts', -.38, .4, .55, 30)]}},
@@ -385,6 +387,7 @@ function clean(o) {
   out.backdrop = o.backdrop === 'dark' ? 'dark' : 'light';
   out.backCol = typeof o.backCol === 'string' && /^#[0-9a-f]{6}$/i.test(o.backCol) ? o.backCol.toLowerCase() : BACKDEF[out.backdrop];
   out.glass = ['clear', 'black', 'white'].includes(o.glass) ? o.glass : 'clear';
+  out.shape = ['round', 'tall', 'wide'].includes(o.shape) ? o.shape : 'round';
   if (o.hilite == null && o.refl) out.hilite = {studio:.7, subtle:.35, off:0}[o.refl] ?? .7;   // designs saved before the slider
   out.tune = ['all', 'silent', 'jingle', 'deck'].includes(o.tune) ? o.tune : 'all';
   out.vmusic = o.vmusic !== false;
@@ -746,13 +749,13 @@ const DU = {envMap:{value:envTex}, uEnvI:{value:.85}, uGlassEnv:{value:2}, uRefl
   uC:{value:new THREE.Vector3()}, uR:{value:5}, uLw:{value:new THREE.Vector3(0, 1, 0)},
   uWaterAbs:{value:new THREE.Vector3()}, uHazeC:{value:new THREE.Color()}, uHaze:{value:.1}, 
   uSkyC:{value:new THREE.Color()}, uFloorA:{value:new THREE.Color()}, uFloorK:{value:.7}, tCau, uBox, uCau:{value:.8},
-  uSpot:SPOT, uSpotOn:SPOTON, uClr};
+  uSpot:SPOT, uSpotOn:SPOTON, uClr, uK:{value:new THREE.Vector3(1, 1, 1)}};
 // Where a point inside the water appears. Light from P leaves the glass at some point S on the front of the sphere
 // and travels straight to the eye. In the plane through the eye, the center and P, slide S around the circle until
 // the ray from the eye, bent at S, passes through P (bisection on the angle). P is then drawn along the eye's ray
 // through S, at the length of the whole path, so nearer things still cover farther ones.
 const LENS_GLSL = `
-uniform vec3 uLC, uLCam; uniform float uLR;
+uniform vec3 uLC, uLCam, uLK; uniform float uLR;
 varying float vPath;
 float lensMiss(float th, float D, float R, vec2 p) {
   vec2 S = R * vec2(cos(th), sin(th)), n = S / R, i = normalize(S - vec2(D, 0.0));
@@ -761,13 +764,13 @@ float lensMiss(float th, float D, float R, vec2 p) {
   return r.x * (p.y - S.y) - r.y * (p.x - S.x);
 }
 vec3 lensVirtual(vec3 P, out float eyeDist) {
-  vec3 C = uLCam, O = uLC, e = C - O; float D = length(e), R = uLR; e /= D;
-  vec3 p = P - O; float px = dot(p, e); vec3 pu = p - px * e; float py = length(pu);
+  vec3 C = uLCam, O = uLC, e = (C - O) / uLK; float D = length(e), R = uLR; e /= D;
+  vec3 p = (P - O) / uLK; float px = dot(p, e); vec3 pu = p - px * e; float py = length(pu);
   vec3 u = py > 1e-5 ? pu / py : normalize(cross(e, abs(e.y) < 0.9 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0)));
   float lo = 0.0, hi = acos(clamp(R / D, 0.0, 1.0)) * 0.9995;
   for (int k = 0; k < 22; k++) { float m = 0.5 * (lo + hi); if (lensMiss(m, D, R, vec2(px, py)) > 0.0) hi = m; else lo = m; }
   float th = 0.5 * (lo + hi);
-  vec3 S = O + R * (cos(th) * e + sin(th) * u);
+  vec3 S = O + R * (cos(th) * e + sin(th) * u) * uLK;
   float a = length(S - C); vPath = length(P - S); eyeDist = a + vPath / 1.33;
   return C + (S - C) / a * (a + vPath);
 }`;
@@ -776,7 +779,7 @@ uniform vec3 uWaterAbs, uHazeC; uniform float uHaze, uR;
 varying float vPath;
 vec3 inWater(vec3 c) { return mix(c * exp(-uWaterAbs * vPath / uR), uHazeC, 1.0 - exp(-uHaze * vPath / uR * 0.6)); }`;
 // the eye's position is passed in its own uniform: three only sets cameraPosition for lit materials
-const lensU = {uLC:DU.uC, uLCam:{value:camera.position}, uLR:{value:5}, uWaterAbs:DU.uWaterAbs, uHazeC:DU.uHazeC, uHaze:DU.uHaze, uR:DU.uR};
+const lensU = {uLC:DU.uC, uLCam:{value:camera.position}, uLR:{value:5}, uLK:DU.uK, uWaterAbs:DU.uWaterAbs, uHazeC:DU.uHazeC, uHaze:DU.uHaze, uR:DU.uR};
 // For the stock materials of the figures and the mound: bend the position, and tint by the water crossed.
 function lensHook(sh) {
   Object.assign(sh.uniforms, lensU);
@@ -792,7 +795,7 @@ const domeFrag = `#include <common>
 uniform sampler2D envMap; uniform float uEnvI, uGlassEnv, uReflK, uBackLt, uTintK; uniform vec3 uTintM, uBackC;
 #include <cube_uv_reflection_fragment>
 uniform sampler2D tIn; uniform vec2 uRes;
-uniform vec3 uC, uLw; uniform float uR;
+uniform vec3 uC, uLw, uK; uniform float uR;
 uniform vec3 uWaterAbs, uHazeC; uniform float uHaze, uClr;
 uniform vec3 uSkyC, uFloorA; uniform float uFloorK, uCau;
 uniform sampler2D tCau; uniform vec3 uBox;
@@ -812,14 +815,15 @@ vec3 behind(vec3 P, vec3 d) {
 }
 
 void main() {
-  vec3 rd = normalize(vW - cameraPosition), n = normalize(vW - uC);
+  vec3 rd = normalize(vW - cameraPosition), n = normalize((vW - uC) / (uK * uK));
   float cosi = clamp(-dot(rd, n), 0.0, 1.0);
   vec3 rt = refract(rd, n, 1.0 / 1.33);
-  float L = max(-2.0 * dot(vW - uC, rt), 0.0);
+  vec3 qs = (vW - uC) / uK, ds = rt / uK;
+  float L = max(-2.0 * dot(qs, ds) / dot(ds, ds), 0.0);
   // what lies inside, already bent into place (premultiplied: alpha is how much of this pixel it covers)
   vec4 fig = texture2D(tIn, gl_FragCoord.xy / uRes);
   // where nothing covers it, the ray crosses the water and leaves through the far side to the room, upside down
-  vec3 pe = vW + rt * L, no = normalize(pe - uC);
+  vec3 pe = vW + rt * L, no = normalize((pe - uC) / (uK * uK));
   vec3 ro = refract(rt, -no, 1.33); if (dot(ro, ro) < 0.01) ro = reflect(rt, -no);
   vec3 T = exp(-uWaterAbs * L / uR);
   float hz = 1.0 - exp(-uHaze * L / uR * 0.6);
@@ -910,19 +914,22 @@ const domeCast = new THREE.Mesh(SPHERE, domeCastMat); domeCast.frustumCulled = f
 
 // ---------- Geometry of the globe ----------
 // R = outer radius; the base's top is at hb; the sphere's center sits 0.6 R above it; the snowy ground sits just above hb.
+const SHAPEK = {round:[1, 1], tall:[1, 1.18], wide:[1.2, 1]};
 const BASEH = {wood:.42, lacquer:.36, brass:.32, ceramic:.4, plinth:1.0};
 const BASECOL = {wood:'#c8925f', lacquer:'#141416', brass:'#b08d3c', ceramic:'#e9e3d6', plinth:'#ebe8e2'};
 let G = {};
 function geo() {
-  const R = S.gsize / 2, hb = BASEH[S.base] * R, cy = hb + .6 * R, gy = hb + .02 * R, Rin = R * .97;
-  const rg = Math.sqrt(Rin * Rin - (cy - gy) * (cy - gy));
+  // the glass is a sphere stretched by (sx, sy, sx): a tall oval like an egg, or a wide one like a low dome
+  const [sx, sy] = SHAPEK[S.shape] || SHAPEK.round;
+  const R = S.gsize / 2, hb = BASEH[S.base] * R, cy = hb + .6 * R * sy, gy = hb + .02 * R, Rin = R * .97;
+  const rg = sx * Math.sqrt(Rin * Rin - ((cy - gy) / sy) ** 2);
   const rnd = mulberry(S.seed * 31 + 7), b1 = rnd() * TAU, b2 = rnd() * TAU, b3 = rnd() * TAU;
   const mh = S.mound * .28 * R;
   const mY = (x, z) => {
     const q = 1 - (x * x + z * z) / (rg * rg); if (q <= 0) return gy;
     return gy + mh * Math.pow(q, 1.3) + mh * .14 * q * (Math.sin(x / R * 5 + b1) * Math.sin(z / R * 4 + b2) + .6 * Math.sin((x + z) / R * 9 + b3));
   };
-  G = {R, hb, cy, gy, Rin, rg, mY, ru:rg * .7};
+  G = {R, hb, cy, gy, Rin, rg, mY, ru:rg * .7, sx, sy};
 }
 
 // Base: a turned profile (radius, height in units of R), or a square plinth with a turned collar
@@ -948,7 +955,7 @@ function buildBase() {
   baseMeshes = [];
   const {R, hb} = G, h = hb / R, st = S.base, col = S.baseCol;
   const lathe = pts => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r * R, y * R)), 128);
-  const add = (geom, mat) => { const mesh = new THREE.Mesh(geom, mat); globeG.add(mesh); const cast = new THREE.Mesh(geom, baseCastMat); cast.frustumCulled = false; cScene.add(cast); baseMeshes.push({mesh, cast}); return mesh; };
+  const add = (geom, mat) => { const mesh = new THREE.Mesh(geom, mat); globeG.add(mesh); mesh.scale.set(G.sx, 1, G.sx); const cast = new THREE.Mesh(geom, baseCastMat); cast.frustumCulled = false; cast.scale.set(G.sx, 1, G.sx); cScene.add(cast); baseMeshes.push({mesh, cast}); return mesh; };
   const collar = [[.78, h], [.86, h], [.9, h - .03]];
   if (st === 'plinth') {
     const g = new THREE.BoxGeometry(1.9 * R, (h - .06) * R, 1.9 * R); g.translate(0, (h - .06) * R / 2, 0);
@@ -1606,8 +1613,8 @@ const snow = new THREE.Points(snowGeo, snowMat); snow.frustumCulled = false; inn
 let swirl = 0, simT = 0, active = 0;
 function inWater(rnd) {
   for (let n = 0; n < 40; n++) {
-    const x = (rnd() * 2 - 1) * G.Rin, y = G.cy + (rnd() * 2 - 1) * G.Rin, z = (rnd() * 2 - 1) * G.Rin;
-    if (Math.hypot(x, y - G.cy, z) < G.Rin * .94 && y > G.mY(x, z) + .03 * G.R) return [x, y, z];
+    const x = (rnd() * 2 - 1) * G.Rin * G.sx, y = G.cy + (rnd() * 2 - 1) * G.Rin * G.sy, z = (rnd() * 2 - 1) * G.Rin * G.sx;
+    if (Math.hypot(x / G.sx, (y - G.cy) / G.sy, z / G.sx) < G.Rin * .94 && y > G.mY(x, z) + .03 * G.R) return [x, y, z];
   }
   return [0, G.cy, 0];
 }
@@ -1635,14 +1642,14 @@ function snowLook() {
 function refitSnow() {
   for (let i = 0; i < MAXF; i++) {
     const k = 3 * i, x = P[k], z = P[k + 2];
-    const d = Math.hypot(x, P[k + 1] - G.cy, z), lim = G.Rin * .94;
+    const d = Math.hypot(x / G.sx, (P[k + 1] - G.cy) / G.sy, z / G.sx), lim = G.Rin * .94;
     if (d > lim || ST[i]) { const rnd = mulberry(i + S.seed); const [a, b, c] = inWater(rnd); P[k] = a; P[k + 1] = b; P[k + 2] = c; ST[i] = 0; }
     else if (P[k + 1] < G.mY(x, z)) P[k + 1] = G.mY(x, z) + .02 * G.R;
   }
   active = MAXF; snowGeo.attributes.position.needsUpdate = true;
 }
 function stepSnow(dt) {
-  const n = Math.round(S.count), {R, Rin, cy} = G, lim = Rin - .04 * R, vd = (.15 + 1.25 * S.drift) * R / 5;
+  const n = Math.round(S.count), {R, Rin, cy, sx, sy} = G, lim = Rin - .04 * R, vd = (.15 + 1.25 * S.drift) * R / 5;
   simT += dt; swirl *= Math.exp(-dt / 2.2); if (swirl < .002) swirl = 0;
   const w = swirl, tt = simT, relax = Math.min(1, dt * 2.5);
   let act = 0;
@@ -1650,8 +1657,8 @@ function stepSnow(dt) {
     if (ST[i]) {
       // keep it snowing: most landed flakes rise back to the top after a pause and fall again; a few stay as the ground's dusting
       if (!S.snowing || !(music && music.on) || !RT[i] || simT < RT[i]) continue;
-      const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * Rin * .7, x0 = Math.cos(a) * r, z0 = Math.sin(a) * r;
-      const k = 3 * i; P[k] = x0; P[k + 1] = cy + Math.sqrt(Math.max(0, Rin * Rin - r * r)) * .85; P[k + 2] = z0;
+      const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * Rin * .7, x0 = Math.cos(a) * r * sx, z0 = Math.sin(a) * r * sx;
+      const k = 3 * i; P[k] = x0; P[k + 1] = cy + Math.sqrt(Math.max(0, Rin * Rin - r * r)) * .85 * sy; P[k + 2] = z0;
       V[k] = V[k + 1] = V[k + 2] = 0; ST[i] = 0; RT[i] = 0;
     }
     act++;
@@ -1659,14 +1666,16 @@ function stepSnow(dt) {
     const yc = y - cy;
     const ux = w * (-z * 1.4 + R * .5 * Math.sin(yc * 5 / R + tt * 1.3 + z * 2.7 / R));
     const uz = w * (x * 1.4 + R * .5 * Math.sin(x * 5.7 / R - tt * 1.1 + yc * 2 / R));
-    const uy = w * R * (1.1 * (1 - 2 * (x * x + z * z) / (Rin * Rin)) + .4 * Math.sin(z * 2.3 / R + x * 1.3 / R + tt * 1.7)) - vd * FV[i];
+    const uy = w * R * (1.1 * (1 - 2 * (x * x + z * z) / (Rin * Rin * sx * sx)) + .4 * Math.sin(z * 2.3 / R + x * 1.3 / R + tt * 1.7)) - vd * FV[i];
     V[k] += (ux - V[k]) * relax; V[k + 1] += (uy - V[k + 1]) * relax; V[k + 2] += (uz - V[k + 2]) * relax;
     x += V[k] * dt; y += V[k + 1] * dt; z += V[k + 2] * dt;
-    const dx = x, dy = y - cy, dz = z, d = Math.hypot(dx, dy, dz);
+    const dx = x / sx, dy = (y - cy) / sy, dz = z / sx, d = Math.hypot(dx, dy, dz);
     if (d > lim) {
-      const s = lim / d; x = dx * s; y = cy + dy * s; z = dz * s;
-      const vn = (V[k] * dx + V[k + 1] * dy + V[k + 2] * dz) / d;
-      if (vn > 0) { V[k] -= dx / d * vn * 1.5; V[k + 1] -= dy / d * vn * 1.5; V[k + 2] -= dz / d * vn * 1.5; }
+      // back inside the glass, and bounce off its wall (normal of the oval at that point)
+      const s = lim / d; x = dx * s * sx; y = cy + dy * s * sy; z = dz * s * sx;
+      let nx = dx / sx, ny = dy / sy, nz = dz / sx; const nl = Math.hypot(nx, ny, nz); nx /= nl; ny /= nl; nz /= nl;
+      const vn = V[k] * nx + V[k + 1] * ny + V[k + 2] * nz;
+      if (vn > 0) { V[k] -= nx * vn * 1.5; V[k + 1] -= ny * vn * 1.5; V[k + 2] -= nz * vn * 1.5; }
     }
     const h = G.mY(x, z) + .006 * R;
     if (y < h) {
@@ -1686,7 +1695,7 @@ function loopSnow(t, len) {
     const k = 3 * i;
     let x = FX[i] * G.rg * .92, z = FZ[i] * G.rg * .92;
     if (FU[i] < .3) { P[k] = x; P[k + 1] = G.mY(x, z) + .006 * R; P[k + 2] = z; aSize[i] = S.flake * .1 * FS[i]; continue; }
-    const r = Math.hypot(x, z), top = cy + Math.sqrt(Math.max(0, Rin * Rin - r * r)) * .9, bot = G.mY(x, z) + .01 * R;
+    const r = Math.hypot(x, z) / G.sx, top = cy + Math.sqrt(Math.max(0, Rin * Rin - r * r)) * .9 * G.sy, bot = G.mY(x, z) + .01 * R;
     const f = ((FU[i] * 7.31 + FK[i] * ph) % 1 + 1) % 1, a = .06 * R;
     x += a * Math.sin(TAU * ph + aPh[i]); z += a * Math.cos(TAU * ph + aPh[i]);
     P[k] = x; P[k + 1] = top - f * (top - bot); P[k + 2] = z;
@@ -1752,8 +1761,8 @@ function look() {
   SPOT.value.set(0, 0, R * 1.5 + 3); SPOTON.value = +S.spot;
   floorU.uFade.value.set((R * 1.5 + 3) * 1.6, (R * 1.5 + 3) * 7);
   // the glass and water
-  dome.position.set(0, cy, 0); dome.scale.setScalar(R); lensU.uLR.value = R * .985;
-  domeCast.position.set(0, cy, 0); domeCast.scale.setScalar(R);
+  dome.position.set(0, cy, 0); dome.scale.set(R * G.sx, R * G.sy, R * G.sx); lensU.uLR.value = R * .985; DU.uK.value.set(G.sx, G.sy, G.sx);
+  domeCast.position.set(0, cy, 0); domeCast.scale.copy(dome.scale);
   const w = lin(S.water);
   const ab = k => -Math.log(clamp(k, .02, 1)) * S.tint * 2.5;
   DU.uWaterAbs.value.set(ab(w.r), ab(w.g), ab(w.b));
@@ -1782,7 +1791,7 @@ function caustics() {
 
 let sigG = '', sigB = '', sigF = '', sigS = '', sigSeed = -1;
 rebuild = () => {
-  const g = [S.gsize, S.base, S.mound, S.seed].join();
+  const g = [S.gsize, S.base, S.mound, S.seed, S.shape].join();
   if (g !== sigG) {
     sigG = g; geo(); buildMound(); sigB = sigF = '';
     if (S.seed !== sigSeed) { sigSeed = S.seed; seedSnow(); } else refitSnow();
@@ -1825,9 +1834,9 @@ function place() {
   dirty = true;
 }
 frame = () => {
-  const {R, cy} = G, H = cy + R;
+  const {R, cy} = G, H = cy + R * G.sy;
   orb.target.set(0, H * .46, 0);
-  orb.r = (H * .62 / Math.tan(camera.fov * DEG / 2)) * Math.max(1, 1.05 / camera.aspect) / .75;   // the globe fills about three quarters of what it used to
+  orb.r = (H * .62 / Math.tan(camera.fov * DEG / 2)) * Math.max(1, 1.05 * G.sx * (cy + R) / H / camera.aspect) / .75;   // the globe fills about three quarters of what it used to
   orb.phi = 1.32; orb.theta = .35;
   place();
 };
@@ -1838,10 +1847,11 @@ const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 function aim(e) { const b = canvas.getBoundingClientRect(); ndc.set((e.clientX - b.left) / b.width * 2 - 1, -(e.clientY - b.top) / b.height * 2 + 1); ray.setFromCamera(ndc, camera); }
 function waterRay(e) {
   aim(e);
-  const o = ray.ray.origin, d = ray.ray.direction, C = new THREE.Vector3(0, G.cy, 0), oc = o.clone().sub(C);
-  const b = oc.dot(d), c = oc.lengthSq() - G.R * G.R, disc = b * b - c;
+  const o = ray.ray.origin, d = ray.ray.direction, C = new THREE.Vector3(0, G.cy, 0), K = new THREE.Vector3(G.sx, G.sy, G.sx);
+  const os = o.clone().sub(C).divide(K), ds = d.clone().divide(K);
+  const A = ds.lengthSq(), b = os.dot(ds), c = os.lengthSq() - G.R * G.R, disc = b * b - A * c;
   if (disc < 0) return null;
-  const P = o.clone().addScaledVector(d, -b - Math.sqrt(disc)), n = P.clone().sub(C).normalize();
+  const P = o.clone().addScaledVector(d, (-b - Math.sqrt(disc)) / A), n = P.clone().sub(C).divide(K).divide(K).normalize();
   const eta = 1 / 1.33, ci = -n.dot(d), k = 1 - eta * eta * (1 - ci * ci);
   return {P, d:d.clone().multiplyScalar(eta).addScaledVector(n, eta * ci - Math.sqrt(Math.max(k, 0))).normalize()};
 }
@@ -1858,14 +1868,14 @@ function lensMissJS(th, D, R, px, py) {
 }
 const _e = new THREE.Vector3(), _p = new THREE.Vector3(), _u = new THREE.Vector3(), _s = new THREE.Vector3();
 function lensPt(P, out = new THREE.Vector3()) {
-  const C = camera.position, O = DU.uC.value, R = lensU.uLR.value;
-  _e.subVectors(C, O); const D = _e.length(); _e.divideScalar(D);
-  _p.subVectors(P, O); const px = _p.dot(_e); _u.copy(_p).addScaledVector(_e, -px); const py = _u.length();
+  const C = camera.position, O = DU.uC.value, R = lensU.uLR.value, K = DU.uK.value;
+  _e.subVectors(C, O).divide(K); const D = _e.length(); _e.divideScalar(D);
+  _p.subVectors(P, O).divide(K); const px = _p.dot(_e); _u.copy(_p).addScaledVector(_e, -px); const py = _u.length();
   if (py > 1e-5) _u.divideScalar(py); else _u.set(0, 1, 0).cross(_e).normalize();
   let lo = 0, hi = Math.acos(clamp(R / D, 0, 1)) * .9995;
   for (let k = 0; k < 22; k++) { const m = (lo + hi) / 2; if (lensMissJS(m, D, R, px, py) > 0) hi = m; else lo = m; }
   const th = (lo + hi) / 2;
-  _s.copy(O).addScaledVector(_e, R * Math.cos(th)).addScaledVector(_u, R * Math.sin(th));
+  _s.set(0, 0, 0).addScaledVector(_e, R * Math.cos(th)).addScaledVector(_u, R * Math.sin(th)).multiply(K).add(O);
   const a = _s.distanceTo(C), path = _s.distanceTo(P);
   return out.subVectors(_s, C).multiplyScalar((a + path) / a).add(C);
 }
@@ -2040,7 +2050,10 @@ canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel
 canvas.addEventListener('pointerleave', () => { if (!ptrs.size && hoverI >= 0) { hoverI = -1; canvas.style.cursor = ''; updHud(); } });
 canvas.addEventListener('wheel', e => { e.preventDefault(); if (busy) return; orb.r *= Math.exp(e.deltaY * .0015); place(); }, {passive:false});
 
-const HINT = matchMedia('(max-width:760px)').matches ? 'Drag to turn · pinch to zoom' : 'Drag to turn · toward you to see the top · scroll to zoom';
+const HINT = matchMedia('(max-width:760px)').matches ? 'Drag left or right to turn · down to see the top · pinch to zoom' : 'Drag left or right to turn · toward you to see the top · scroll to zoom';
+// the hint is a tooltip that opens from the ? button and closes on the next click anywhere
+$('helpBtn').onclick = e => { e.stopPropagation(); const h = $('hint'), open = h.hidden; h.hidden = !open; $('helpBtn').setAttribute('aria-expanded', String(open)); };
+document.addEventListener('click', e => { if (!e.target.closest('#helpBtn')) { $('hint').hidden = true; $('helpBtn').setAttribute('aria-expanded', 'false'); } });
 setPlace = on => {
   placing = on; if (on && S.figs.length) selOn = true;
   if (!on) { hoverI = -1; canvas.style.cursor = ''; updHud(); }
@@ -2120,7 +2133,7 @@ aside.addEventListener('click', e => {
   const g = b.closest('.pill[data-k]');
   if (g && g.dataset.k === 'tune') { S.tune = b.dataset.v; showPills(); commit(); if (music.on) music.play(); return; }
   if (g && g.dataset.k === 'backdrop') { S.backdrop = b.dataset.v; S.backCol = BACKDEF[S.backdrop]; $('backCol').value = S.backCol; showPills(); commit(); rebuild(); return; }
-  if (g) { S[g.dataset.k] = b.dataset.v; showPills(); commit(); rebuild(); if (g.dataset.k === 'base') { S.baseCol = BASECOL[S.base]; sync(); rebuild(); frame(); } return; }
+  if (g) { S[g.dataset.k] = b.dataset.v; showPills(); commit(); rebuild(); if (g.dataset.k === 'base') { S.baseCol = BASECOL[S.base]; sync(); rebuild(); frame(); } if (g.dataset.k === 'shape') frame(); return; }
   if (b.closest('#flist')) { S.sel = +b.dataset.i; selOn = true; sync(); commit(); placeRing(); dirty = true; return; }
   if (b.closest('#fadd')) {
     if (S.figs.length >= MAXFIG) return;
@@ -2145,7 +2158,7 @@ $('bsw').onclick = e => { const b = e.target.closest('button'); if (b) { setBack
 function pickScene(i) {
   curP = (i + PRESETS.length) % PRESETS.length; showScene();
   const p = PRESETS[curP];
-  Object.assign(S, JSON.parse(JSON.stringify(p.v)), {sel:0});
+  Object.assign(S, JSON.parse(JSON.stringify(p.v)), {sel:0, shape:p.v.shape || 'round'});
   S.backCol = p.v.backCol || BACKDEF[S.backdrop];
   sync(); commit(); rebuild(); frame(); shake(.8);
 }
@@ -2408,9 +2421,9 @@ music = (() => {
     });
     for (let k = 0; k < total; k++) {
       const down = k % T.bar === 0 || (T.bar === 4 && k % T.bar === 2);
-      if (down) thump(b, at(k), k % T.bar === 0 ? .16 : .1); else brush(b, at(k), .035);
+      if (down) thump(b, at(k), k % T.bar === 0 ? .32 : .21); else brush(b, at(k), .075);
       if (T.bpm < 100 && T.bar === 3) continue;
-      brush(b, at(k + .5), .018);   // a softer brush between beats, for the brisker tunes
+      brush(b, at(k + .5), .038);   // a softer brush between beats, for the brisker tunes
     }
     return at(total);
   }
