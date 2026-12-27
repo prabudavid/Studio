@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lineage Studio</title>
-<meta name="description" content="Lineage Studio: a living organism grows from a seed, matures, ages, fades gently and leaves spores, in a 30-second life drawn with reaction-diffusion on the GPU.">
+<meta name="description" content="Lineage Studio: living organisms grow from a seed, mature, age, fade gently and leave spores that start the next generation, drawn with reaction-diffusion on the GPU.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#e4e3e0;--panel:#f2f1ee;--line:#cfcdc8;--ink:#1c1c1e;--mute:#5f5f64;--faint:#a3a19c;--track:#c4c2bd;--acc:#3fa9ff;
   --dish:min(calc(100vw - 32px),calc(100svh - 330px),560px)}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#161618;--panel:#1c1c1f;--line:#2c2c30;--ink:#ecebe7;--mute:#9d9b96;--faint:#55545a;--track:#3a3a3e}}
-*{box-sizing:border-box;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 body{min-height:100svh;display:flex;flex-direction:column}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -21,11 +21,13 @@ header{height:60px;display:flex;align-items:center;padding:0 clamp(16px,2.4vw,32
 .mark span{font-weight:500;color:var(--mute)}
 .mark i{width:14px;height:14px;border-radius:50%;border:2.5px solid var(--acc);box-shadow:0 0 8px var(--acc);transition:border-color .6s,box-shadow .6s}
 main{flex:1;display:flex;flex-direction:column;align-items:center;gap:18px;padding:4px 16px 32px}
+#left{display:flex;flex-direction:column;align-items:center;gap:18px}
 #dish{width:var(--dish);min-width:260px;aspect-ratio:1;position:relative}
-#cv{width:100%;height:100%;display:block}
+#cv{width:100%;height:100%;display:block;touch-action:manipulation}
+#cv.pick{cursor:pointer}
 #err{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;color:var(--mute);border-radius:50%;background:var(--panel)}
 .col{width:var(--dish);min-width:260px}
-#life .bar{position:relative;height:18px;cursor:default}
+#life .bar{position:relative;height:18px}
 #life .track,#life .fill{position:absolute;left:0;top:7px;height:4px;border-radius:2px}
 #life .track{right:0;background:var(--track)}
 #life .fill{background:var(--acc);transition:background .6s}
@@ -45,16 +47,45 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;gap:18px;paddi
 #note{font-size:12.5px;color:var(--mute);margin-top:-8px;transition:opacity 1.2s}
 #note.gone{opacity:0}
 #card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
-#name{font:700 17px/1.2 Manrope,Inter,sans-serif;font-style:italic}
+#name{font:700 18px/1.2 Manrope,Inter,sans-serif;font-style:italic}
 #meta{color:var(--mute);font-size:12.5px;margin-top:4px}
 #desc{font-size:13px;margin-top:10px}
-#took{color:var(--mute);font-size:12px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}#took:empty{display:none}
+#card h3{font:500 11.5px/1 Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:18px 0 8px}
+.hint{font-size:12px;color:var(--mute);margin:-2px 0 8px}
+#kids{display:flex;flex-direction:column;gap:6px}
+.kid{display:flex;align-items:center;gap:10px;text-align:left;min-height:44px;padding:6px 10px;border:1.25px solid var(--line);border-radius:12px}
+.kid i{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 6px currentColor;background:currentColor}
+.kid b{font-weight:500;font-style:italic}.kid span{color:var(--mute);font-size:12px;display:block}
+.kid[aria-checked=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.kid em{margin-left:auto;font-style:normal;font-size:11px;color:var(--mute);white-space:nowrap}
+#tree{list-style:none;max-height:208px;overflow:auto;display:flex;flex-direction:column;gap:2px}
+#tree button{width:100%;display:flex;gap:10px;align-items:baseline;text-align:left;min-height:36px;padding:6px 8px;border-radius:8px}
+#tree button:hover{background:var(--bg)}
+#tree .g{color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums;width:44px;flex:none}
+#tree .n{font-style:italic}#tree .c{color:var(--mute);font-size:12px;margin-left:auto;white-space:nowrap}
+#tree li.now button{background:var(--bg);font-weight:500}
+.acts{display:flex;gap:8px;margin-top:18px}
+.acts button{flex:1;height:40px;border-radius:20px;border:1.25px solid var(--line);font-size:13px}
+.acts button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#saved{list-style:none;display:flex;flex-direction:column;gap:2px}
+#saved li{display:flex;align-items:center}
+#saved .ld{flex:1;text-align:left;min-height:36px;padding:6px 8px;border-radius:8px}
+#saved .ld:hover{background:var(--bg)}
+#saved .ld span{color:var(--mute);font-size:12px;margin-left:6px}
+#saved .rm{width:36px;height:36px;color:var(--mute);border-radius:50%;font-size:18px}
+#savedWrap:not(.has){display:none}
+#took{color:var(--mute);font-size:12px;margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}#took:empty{display:none}
 @media(max-width:380px){.pill button{padding:0 8px}#ctl{gap:8px}}
+@media(min-width:900px){
+  :root{--dish:min(calc(100svh - 250px),620px,calc(100vw - 460px))}
+  main{flex-direction:row;align-items:flex-start;justify-content:center;gap:40px;padding-top:12px}
+  #card{width:340px;position:sticky;top:16px;max-height:calc(100svh - 92px);overflow:auto}}
 </style>
 </head>
 <body>
 <header><div class="mark"><i aria-hidden="true"></i><div>Lineage <span>Studio</span></div></div></header>
 <main>
+ <div id="left">
   <div id="dish"><canvas id="cv" aria-label="A living organism in a dish" role="img"></canvas><div id="err">This needs a browser with WebGL 2 and float textures.</div></div>
   <div id="life" class="col">
     <div class="bar" aria-hidden="true"><div class="track"></div><div class="fill"></div><div id="ticks"></div><div class="dot"></div></div>
@@ -65,7 +96,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;gap:18px;paddi
       <svg class="pl" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
       <svg class="pa" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
     </button>
-    <button id="new" class="round" type="button" aria-label="New life" title="New life (N)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button>
+    <button id="new" class="round" type="button" aria-label="New lineage" title="New lineage (N)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button>
     <div class="pill" role="radiogroup" aria-label="Length of a life">
       <button type="button" role="radio" data-len="20" aria-checked="false">20 s</button>
       <button type="button" role="radio" data-len="30" aria-checked="true">30 s</button>
@@ -74,31 +105,55 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;gap:18px;paddi
     </div>
   </div>
   <p id="note" class="col">Slow down to watch each stage. Try a 60 or 90 second life.</p>
-  <section id="card" class="col" aria-live="polite">
-    <h2 id="name">Spira lucens</h2>
-    <p id="meta">Generation 1</p>
-    <p id="desc"></p>
-    <p id="took"></p>
-  </section>
+ </div>
+ <aside id="card" class="col" aria-label="Specimen card">
+  <h2 id="name">Spira lucens</h2>
+  <p id="meta"></p>
+  <p id="desc"></p>
+  <h3>Next generation</h3>
+  <p class="hint">Each spore is a child with one gene changed. Tap a spore, or one below; otherwise the studio chooses.</p>
+  <div id="kids" role="radiogroup" aria-label="Which child lives next"></div>
+  <h3>Lineage</h3>
+  <ol id="tree" aria-label="Family tree, oldest first"></ol>
+  <div class="acts"><button id="save" type="button" aria-pressed="false">Save</button><button id="png" type="button">Export PNG</button></div>
+  <div id="savedWrap"><h3>Saved</h3><ul id="saved"></ul></div>
+  <p id="took"></p>
+ </aside>
 </main>
 <script>
 'use strict';
 const $=s=>document.querySelector(s);
 
-// ---- The life: seven stages as fractions of one life (30, 60 or 90 seconds; every stage stretches evenly) ----
+// ---- The life: seven stages as fractions of one life ----
 const STAGES=[['Seed',0,.05],['Sprouting',.05,.15],['Growing',.15,.45],['Mature',.45,.65],['Aging',.65,.80],['Fading',.80,.95],['Spores',.95,1]];
-// Seconds per stage. 30, 60 and 90 stretch the split evenly; 20 is rebalanced so the fade and the spores keep
-// enough time: Mature and Aging give some up, Growing keeps 6 seconds.
+// Seconds per stage. 30, 60 and 90 stretch the split evenly; 20 is rebalanced so the fade and the spores keep enough time.
 const LENS={20:[1,2,6,3,2.5,4,1.5]};
 const stageSecs=len=>LENS[len]||STAGES.map(s=>(s[2]-s[1])*len);
 const stageAt=u=>{const i=STAGES.findIndex(s=>u<s[2]);return i<0?6:i;};
-function rateAt(u,len){const i=stageAt(u),s=STAGES[i];return(s[2]-s[1])/stageSecs(len)[i];}   // life fraction per second
+function rateAt(u,len){const i=stageAt(u),s=STAGES[i];return(s[2]-s[1])/stageSecs(len)[i];}
 function secsAt(u,len){const sec=stageSecs(len);let t=0;for(let i=0;i<7;i++){const s=STAGES[i];if(u>=s[2])t+=sec[i];else{t+=sec[i]*(u-s[1])/(s[2]-s[1]);break;}}return t;}
 const STEPS=43200;      // simulation steps in one life, whatever its length
 const MAXSTEP=64;       // most steps in one frame; a slower device stretches the life instead of skipping
-const N=512;            // simulation grid
+const N=512;            // simulation grid, the same on every device so a genome looks the same everywhere
 
-// ---- Genome: everything about one organism comes from its seed ----
+// ---- Genes. A genome is 12 digits (base 36) behind a version number: "1" + digits. ----
+const PLANS=[
+  {genus:'Spira', name:'Spiral',  rm:[.33,.40]},
+  {genus:'Gemina',name:'Figure 8',rm:[.37,.41]},
+  {genus:'Cirra', name:'Tendrils',rm:[.38,.42]},
+  {genus:'Ameba', name:'Amoeba',  rm:[.33,.38]},
+  {genus:'Anula', name:'Ring',    rm:[.38,.41]}];
+// feed and kill, how far each may drift, how much aging raises kill, whether stripes can line up, and (F2, K2) the
+// settings it matures into: dots cannot spread from a single seed, so Spots grows as stripes that break up later
+const SPECIES=[
+  {name:'Worms',F:.0545,K:.0620,fj:.003,kj:.0008,age:.0025,an:1,text:'short, wandering worms'},
+  {name:'Maze', F:.0290,K:.0570,fj:.002,kj:.0006,age:.0020,an:1,text:'a dense maze'},
+  {name:'Spots',F:.0380,K:.0610,fj:.002,kj:.0005,age:.0010,an:0,F2:.0367,K2:.0649,text:'stripes that break into dots as it matures'},
+  {name:'Net',  F:.0390,K:.0580,fj:.002,kj:.0005,age:.0015,an:0,text:'a mesh with round holes'}];
+const MATS=['Free','Rings','Sunburst','Swirl'];
+const MAT_TEXT=['','that settle into rings','that line up in rays','that turn into a swirl'];
+const DEATHS=['Dissolve','Age out','Bleach'];
+const DEATH_TEXT=['dissolves, its marks thinning and blinking out','ages out, un-growing from the tips inward','bleaches to white and crumbles away'];
 const PALS=[
   {ep:'lucens',  ink:[.25,.66,1],  hot:[.85,.96,1],  old:[.62,.71,.77]},
   {ep:'rubra',   ink:[1,.30,.37],  hot:[1,.88,.84],  old:[.79,.64,.60]},
@@ -106,26 +161,48 @@ const PALS=[
   {ep:'viridis', ink:[.27,.89,.60],hot:[.89,1,.94],  old:[.65,.75,.68]},
   {ep:'violacea',ink:[.65,.48,1],  hot:[.94,.90,1],  old:[.70,.66,.77]},
   {ep:'rosea',   ink:[1,.44,.78],  hot:[1,.89,.96],  old:[.78,.65,.72]}];
-const ARMS=['','','','three','four','five','six','seven'];
+const ARMS=['three','four','five','six','seven'];
+// gene: name, number of values, how often it mutates
+const GENES=[['body plan',5,.8],['species',4,1.3],['pattern',4,1],['death',3,1],['color',6,2],['arms',5,1.5],['twist',36,1],['lobes',36,1],['size',36,.8],['phase',36,0],['feed',36,.6],['kill',36,.6]];
 function rng(seed){let a=seed>>>0||1;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
-function genome(seed){const r=rng(seed*7919+13),pal=PALS[Math.floor(r()*PALS.length)];
-  const g={seed,pal,arms:3+Math.floor(r()*5),twist:(r()<.5?-1:1)*(.5+r()*1.1),lobe:.32+r()*.3,ph:r()*6.283,
-    Rmax:.33+r()*.07,F:.052+r()*.005,K:.0610+r()*.0012,spores:[]};
-  for(let i=0;i<5;i++){const a=r()*6.283,d=g.Rmax*(.3+r()*.45);g.spores.push(.5+Math.cos(a)*d,.5+Math.sin(a)*d,r()*6.283);}
-  return g;}
+const hashStr=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;};
+const encode=G=>'1'+G.map(d=>d.toString(36)).join('');
+function decodeCode(c){if(!/^1[0-9a-z]{12}$/.test(c||''))return null;const G=[...c.slice(1)].map(x=>parseInt(x,36));return G.every((d,i)=>d<GENES[i][1])?G:null;}
+function fromSeed(seed){const r=rng(seed*7919+13);return GENES.map(g=>Math.floor(r()*g[1]));}
+function mutate(G,r,avoid){const pool=GENES.map((g,i)=>i).filter(i=>GENES[i][2]>0&&!avoid.includes(i)),tot=pool.reduce((s,i)=>s+GENES[i][2],0);
+  let x=r()*tot,gi=pool[0];for(const i of pool){x-=GENES[i][2];if(x<=0){gi=i;break;}}
+  const C=G.slice();C[gi]=(G[gi]+1+Math.floor(r()*(GENES[gi][1]-1)))%GENES[gi][1];return{G:C,gene:gi};}
+function decode(G){const P=PLANS[G[0]],S=SPECIES[G[1]],t=G[6]/35*2-1,sz=G[8]/35;
+  return{G,code:encode(G),plan:G[0],P,species:G[1],S,mat:S.an?G[2]:0,death:G[3],pal:PALS[G[4]],arms:3+G[5],
+    twist:Math.sign(t||1)*(.35+Math.abs(t)*1.25),lobe:.32+G[7]/35*.3,Rm:P.rm[0]+(P.rm[1]-P.rm[0])*sz,ph:G[9]/35*6.283,
+    F:S.F+(G[10]/35-.5)*S.fj,K:S.K+(G[11]/35-.5)*S.kj,name:P.genus+' '+PALS[G[4]].ep};}
+// where a plan plants its seed (one, or two for the ring), and where its spores rest
+function seedPts(g){if(g.plan===4){const rc=g.Rm*.72;return[.5+Math.cos(g.ph)*rc,.5+Math.sin(g.ph)*rc,.5-Math.cos(g.ph)*rc,.5-Math.sin(g.ph)*rc];}return[.5,.5,-1,-1];}
+function sporePts(g){const r=rng(hashStr(g.code)),out=[];
+  for(let i=0;i<3;i++){let x,y,a=g.ph+i*2.094+r()*.8;
+    if(g.plan===4){const rc=g.Rm*.72;x=.5+Math.cos(a)*rc;y=.5+Math.sin(a)*rc;}
+    else if(g.plan===1){const s=i%2?1:-1,d=g.Rm*.45*s,b=r()*6.283,q=g.Rm*.22*r();x=.5+Math.cos(g.ph)*d+Math.cos(b)*q;y=.5+Math.sin(g.ph)*d+Math.sin(b)*q;}
+    else{const d=g.Rm*(g.plan===2?.12+r()*.08:.22+r()*.14);x=.5+Math.cos(a)*d;y=.5+Math.sin(a)*d;}
+    out.push(x,y,r()*6.283);}
+  return out;}
 
-// ---- The schedule: what the genome's life looks like at a point u (0 to 1) in it ----
+// ---- The schedule at a point u (0 to 1) in a life ----
 const sm=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t);};
 function sched(u,g){
-  const grow=sm((u-.05)/.40),age=sm((u-.65)/.15),die=sm((u-.80)/.15);
+  const grow=sm((u-.05)/.40),age=sm((u-.65)/.15),die=Math.min(1,Math.max(0,(u-.8)/.145)),g0=g.plan===4?.05:.035/g.Rm;
+  const bleach=g.death===2;
   return{
-    R:.035+(g.Rmax-.035)*grow,                    // how far the body may reach
-    dk:.0025*age+.0015*die,                       // aging raises the kill rate: the marks thin and break up
-    dR:u>.8?1.1-1.15*Math.min(1,(u-.8)/.145):9,                      // fading: the body shrinks inside its own outline
+    F:g.S.F2?g.F+(g.S.F2-g.S.F)*sm((u-.28)/.16):g.F,K:g.S.K2?g.K+(g.S.K2-g.S.K)*sm((u-.28)/.16):g.K,
+    grow:g0+(1.03-g0)*grow,                       // how far along its growth coordinate the body may reach
+    dk:g.S.age*age,                               // aging raises the kill rate: the marks thin and break up
+    die,
+    dR:1.1-1.15*die,                              // Age out: the edge of what is still alive
     seed:u<.05?3.5/N:0,                           // the seed is held alive until it sprouts
-    pale:.55*age+.45*die,                         // color drains toward the aged tint, then bone
-    glow:1-.3*age-.35*die,
-    fade:1-.45*die,
+    an:g.S.an&&g.mat?.5*sm((u-.08)/.4):0,        // maturity: stripes line up as it grows
+    pale:.55*age+.45*(bleach?sm(die/.4):die),
+    bone:bleach?1:.7,
+    glow:1-.3*age-(bleach?.2:.35)*die,
+    fade:1-(bleach?.25:.45)*die,
     seedA:Math.min(1,u/.015)*(1-sm((u-.06)/.06)),
     sporeA:sm((u-.87)/.07)*(1-sm((u-.985)/.015))};}
 
@@ -133,35 +210,56 @@ function sched(u,g){
 const cv=$('#cv');
 const gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false});
 const okGL=!!gl&&!!gl.getExtension('EXT_color_buffer_float');
-if(!okGL){$('#err').style.display='grid';}
+if(!okGL)$('#err').style.display='grid';
 const VS='#version 300 es\nin vec2 p;out vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}';
 const NOISE='float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),u=fract(p);u=u*u*(3.-2.*u);return mix(mix(hs(i),hs(i+vec2(1,0)),u.x),mix(hs(i+vec2(0,1)),hs(i+1.),u.x),u.y);}';
 
-// One Gray-Scott step. r: feed chemical A, g: B (the marks), b: when this spot first filled in (life fraction + .001).
+// One Gray-Scott step. r: food A, g: B (the marks), b: when this spot first filled in (life fraction + .001).
 const SIM=`#version 300 es
-precision highp float;out vec4 o;uniform sampler2D s;uniform float N,R,lobe,arms,twist,ph,F,K,dk,dR,seedR,u;
+precision highp float;out vec4 o;uniform sampler2D s;
+uniform float N,plan,Rm,arms,twist,lobe,ph,grow,F,K,dk,die,ds,dR,seedR,u,an,dm;uniform vec4 sd;
 ${NOISE}
+const float PI=3.14159265;
+float wrapA(float x){return mod(x+PI,2.*PI)-PI;}
 vec4 at(ivec2 c){return texelFetch(s,clamp(c,ivec2(0),ivec2(int(N)-1)),0);}
+// The body plan: x is how far inside the outline (uv units), y is the growth coordinate (0 at the seed, 1 at the far tips).
+vec2 body(vec2 q){float r=length(q),a=atan(q.y,q.x),n=vn(q*10.+ph)-.5;
+  if(plan<.5){float e=Rm*(1.-lobe*.5*(1.-cos(arms*a+twist*r*12.+ph)))*(1.+.1*n);return vec2(e-r,r/Rm);}
+  if(plan<1.5){vec2 d=vec2(cos(ph),sin(ph))*Rm*.45;float rr=Rm*.55*(1.+.05*cos(arms*2.*a+twist*r*10.))*(1.+.1*n);
+    return vec2(max(rr-length(q-d),rr-length(q+d)),r/Rm);}
+  if(plan<2.5){float aa=a+twist*r*7.+.25*sin(r*28.+ph),k=aa*arms/(2.*PI)+.5,id=mod(floor(k),arms),dd=abs(fract(k)-.5)*2.*PI/arms;
+    float len=Rm*(.7+.3*hs(vec2(id,floor(ph*10.)))),w=Rm*(.055+.075*(1.-r/Rm));
+    return vec2(max(Rm*.24*(1.+.2*n)-r,min(w-r*sin(dd),len-r)),r/Rm);}
+  if(plan<3.5){float e=Rm*(.74+.13*cos(2.*a+ph)+.08*cos(3.*a+2.*ph)+.06*cos(arms*a+3.*ph+twist*r*8.))*(1.+.12*n);return vec2(e-r,r/Rm);}
+  float rc=Rm*.72,hw=Rm*(.15+.03*cos(arms*a+ph))*(1.+.15*n);
+  return vec2(hw-abs(r-rc),min(abs(wrapA(a-ph)),abs(wrapA(a-ph-PI)))/(PI*.5));}
+// Maturity: food spreads faster along u, so stripes line up across it (1 rings, 2 rays, 3 swirl)
+vec2 dirAt(vec2 q){float r=length(q)+1e-4;vec2 o=q/r,t=vec2(-o.y,o.x);return dm<1.5?o:dm<2.5?t:normalize(o+t);}
 void main(){ivec2 c=ivec2(gl_FragCoord.xy);vec4 C=at(c);
-  vec2 l=at(c+ivec2(1,0)).rg+at(c-ivec2(1,0)).rg+at(c+ivec2(0,1)).rg+at(c-ivec2(0,1)).rg;
-  vec2 d=at(c+ivec2(1,1)).rg+at(c-ivec2(1,1)).rg+at(c+ivec2(1,-1)).rg+at(c+ivec2(-1,1)).rg;
-  vec2 lap=.2*l+.05*d-C.rg;
-  vec2 q=(vec2(c)+.5)/N-.5;float r=length(q),a=atan(q.y,q.x);
-  // body plan Spira: a rosette whose lobes twist further round the farther out they reach
-  float lb=lobe*smoothstep(.05,.16,R);
-  float edge=R*(1.-lb*.5*(1.-cos(arms*a+twist*r*12.+ph)))*(1.+.1*(vn(q*10.+ph)-.5));
-  float inside=smoothstep(-3./N,3./N,edge-r);
-  // fading: the body shrinks inside its own outline, its edge crumbling unevenly
-  float sh=r/max(edge,1e-3)+.14*(vn(q*16.+ph)-.5);
-  float kk=K+dk+.06*(1.-inside)+.014*smoothstep(dR-.05,dR+.05,sh),ff=F;
-  float A=C.r,B=C.g,rx=A*B*B;A+=lap.r+ff*(1.-A)-rx;B+=.5*lap.g+rx-(kk+ff)*B;
-  if(r<seedR)B=1.;
+  vec2 e1=at(c+ivec2(1,0)).rg,e2=at(c-ivec2(1,0)).rg,e3=at(c+ivec2(0,1)).rg,e4=at(c-ivec2(0,1)).rg;
+  vec2 c1=at(c+ivec2(1,1)).rg,c2=at(c-ivec2(1,1)).rg,c3=at(c+ivec2(1,-1)).rg,c4=at(c+ivec2(-1,1)).rg;
+  vec2 lap=.2*(e1+e2+e3+e4)+.05*(c1+c2+c3+c4)-C.rg;
+  vec2 q=(vec2(c)+.5)/N-.5;
+  if(an>0.){vec2 dx=e1+e2-2.*C.rg,dy=e3+e4-2.*C.rg,dxy=(c1+c2-c3-c4)*.25,w=dirAt(q);
+    vec2 lu=w.x*w.x*dx+2.*w.x*w.y*dxy+w.y*w.y*dy,ln=dx+dy-lu;lap.r=mix(lap.r,.2*(1.9*lu.r+.1*ln.r),an);}
+  vec2 b=body(q);
+  float inside=smoothstep(-3./N,3./N,b.x)*smoothstep(-.025,.025,grow-b.y);
+  // a faint, fixed unevenness in the tissue, so patterns that start out uniform (Net) can break up
+  float kk=K+dk+.06*(1.-inside)+.0016*(vn(q*48.+ph)-.5);
+  // gentle deaths, by progress die (0 to 1)
+  if(die>0.){
+    if(ds<.5)kk+=.004*die+.02*smoothstep(1.-1.25*die-.06,1.-1.25*die+.06,vn(q*9.+ph));
+    else if(ds<1.5)kk+=.014*smoothstep(dR-.05,dR+.05,b.y+.14*(vn(q*16.+ph)-.5));
+    else{float cr=(die-.35)/.6*1.1;if(cr>0.)kk+=.03*(1.-smoothstep(cr-.05,cr+.05,vn(q*38.+ph)));}
+    kk+=.03*smoothstep(.93,.99,die);}
+  float A=C.r,B=C.g,rx=A*B*B;A+=lap.r+F*(1.-A)-rx;B+=.5*lap.g+rx-(kk+F)*B;
+  vec2 p=q+.5;if(length(p-sd.xy)<seedR||(sd.z>=0.&&length(p-sd.zw)<seedR))B=1.;
   float bt=C.b;if(B>.25&&bt<=0.)bt=u+.001;if(B<.05)bt=0.;
   o=vec4(clamp(A,0.,1.),clamp(B,0.,1.),bt,1.);}`;
 
 // Shade: the marks as glowing tubes; young tissue runs hot at the tips, then settles into the body color.
 const SHADE=`#version 300 es
-precision highp float;in vec2 v;out vec4 o;uniform sampler2D s;uniform float N,u,pale,fade;uniform vec3 ink,hot,old;
+precision highp float;in vec2 v;out vec4 o;uniform sampler2D s;uniform float N,u,pale,fade,bone;uniform vec3 ink,hot,old;
 ${NOISE}
 vec4 fld(vec2 uv){vec2 p=uv*N-.5,f=fract(p);ivec2 i=ivec2(floor(p)),m=ivec2(int(N)-1);
   vec4 a=texelFetch(s,clamp(i,ivec2(0),m),0),b=texelFetch(s,clamp(i+ivec2(1,0),ivec2(0),m),0),
@@ -170,7 +268,7 @@ vec4 fld(vec2 uv){vec2 p=uv*N-.5,f=fract(p);ivec2 i=ivec2(floor(p)),m=ivec2(int(
 void main(){vec4 t=fld(v);float B=t.g;
   float young=t.b>0.?1.-clamp((u-t.b)/.06,0.,1.):0.;
   vec3 col=mix(ink,hot,young*.85);
-  col=mix(col,old,clamp(pale/.55,0.,1.)*.8);col=mix(col,vec3(.91,.89,.85),clamp((pale-.55)/.45,0.,1.)*.7);
+  col=mix(col,old,clamp(pale/.55,0.,1.)*.8);col=mix(col,vec3(.91,.89,.85),clamp((pale-.55)/.45,0.,1.)*bone);
   float band=smoothstep(.06,.11,B)*(1.-smoothstep(.17,.25,B));
   band*=.75+.25*smoothstep(.15,.3,vn(v*90.));
   float core=1.-clamp(abs(B-.135)/.045,0.,1.);
@@ -178,7 +276,6 @@ void main(){vec4 t=fld(v);float B=t.g;
   vec3 e=col*(band+fill)+vec3(1.,.98,.95)*core*band*.35*(1.-pale*.6);
   o=vec4(e*fade,1.);}`;
 
-// Downsample (4 bilinear taps) and a 9-tap blur, both at a quarter of the drawing size, for the glow
 const DOWN=`#version 300 es
 precision highp float;in vec2 v;out vec4 o;uniform sampler2D s;uniform vec2 px;
 void main(){o=.25*(texture(s,v+px*vec2(-1,-1))+texture(s,v+px*vec2(1,-1))+texture(s,v+px*vec2(-1,1))+texture(s,v+px*vec2(1,1)));}`;
@@ -189,19 +286,22 @@ void main(){vec4 c=texture(s,v)*.227;
 
 // Composite: the dish, the marks, their glow, the seed's pulse and the spores, cut to a round dish
 const COMP=`#version 300 es
-precision highp float;in vec2 v;out vec4 o;uniform sampler2D T,G;uniform float glow,seedA,sporeA,now,D;uniform vec3 ink,hot;uniform vec3 sp[5];
+precision highp float;in vec2 v;out vec4 o;uniform sampler2D T,G;uniform float glow,seedA,sporeA,now,D,sel;uniform vec3 ink,hot;uniform vec3 sp[3];uniform vec4 sd;
+float pt(vec2 c,float a,float b){vec2 d=v-c;float dd=dot(d,d);return .9*exp(-dd/a)+.25*exp(-dd/b);}
 void main(){vec2 q=v-.5;float r=length(q);
   float px=1./D,mask=1.-smoothstep(.485-px,.485+px,r);
   vec3 dish=vec3(.035,.04,.05)+vec3(.025,.028,.032)*(1.-smoothstep(0.,.5,r));
   dish+=vec3(.08)*(1.-smoothstep(0.,2.5*px,abs(r-.478)));
   vec3 c=dish+texture(T,v).rgb+texture(G,v).rgb*glow*1.6;
   float pulse=.75+.25*sin(now*3.);
-  c+=mix(ink,hot,.6)*seedA*pulse*(.9*exp(-r*r/.00012)+.25*exp(-r*r/.0012));
-  for(int i=0;i<5;i++){vec2 d=v-sp[i].xy;float dd=dot(d,d),pp=.7+.3*sin(now*2.2+sp[i].z);
-    c+=mix(ink,hot,.55)*sporeA*pp*(1.6*exp(-dd/.000035)+.45*exp(-dd/.0006));}
+  float s=pt(sd.xy,.00012,.0012);if(sd.z>=0.)s+=pt(sd.zw,.00012,.0012);
+  c+=mix(ink,hot,.6)*seedA*pulse*s;
+  for(int i=0;i<3;i++){vec2 d=v-sp[i].xy;float dd=dot(d,d),pp=.7+.3*sin(now*2.2+sp[i].z),on=float(i)==sel?1.:0.;
+    c+=mix(ink,hot,.55)*sporeA*pp*(1.6*exp(-dd/.000035)+.45*exp(-dd/.0006));
+    c+=vec3(.9)*sporeA*on*exp(-pow(sqrt(dd)-.022,2.)/.000006)*.8;}
   o=vec4(c*mask,mask);}`;
 
-let P={},quad;
+let P={};
 function compile(fs){const mk=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;};
   const p=gl.createProgram();gl.attachShader(p,mk(gl.VERTEX_SHADER,VS));gl.attachShader(p,mk(gl.FRAGMENT_SHADER,fs));gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);
   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
@@ -213,9 +313,9 @@ function mkTex(w,h,float){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
   return{t,fb,w,h};}
-const sim=[],buf={};let cur=0,D=0;
+const sim=[],buf={};let cur=0,D=0,quality=1;
 function initGL(){P={sim:compile(SIM),shade:compile(SHADE),down:compile(DOWN),blur:compile(BLUR),comp:compile(COMP)};
-  quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const q=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,q);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
   sim[0]=mkTex(N,N,true);sim[1]=mkTex(N,N,true);}
 function sizeBuffers(){const css=cv.clientWidth||300,want=Math.min(1024,Math.round(css*Math.min(devicePixelRatio||1,3)*quality));
@@ -226,42 +326,84 @@ const draw=()=>gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
 function clearSim(){for(const s of sim){gl.bindFramebuffer(gl.FRAMEBUFFER,s.fb);gl.clearColor(1,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);}}
 
 // ---- State ----
-const st={g:null,done:0,want:0,len:30,playing:true,shown:-1,lived:0,lenAt:30,mixed:false};
-let quality=1;
+const st={g:null,gen:1,tree:[],kids:[],sel:0,picked:false,spores:[],seeds:[],done:0,want:0,len:30,playing:true,shown:-1,lived:0,lenAt:30,mixed:false};
 
-function runSteps(n){while(n>64){runSteps(64);n-=64;}if(n<=0)return;const S=P.sim,g=st.g,k=sched(st.done/STEPS,g);
-  gl.useProgram(S.p);gl.viewport(0,0,N,N);gl.activeTexture(gl.TEXTURE0);
-  gl.uniform1i(S.u.s,0);gl.uniform1f(S.u.N,N);gl.uniform1f(S.u.R,k.R);gl.uniform1f(S.u.lobe,g.lobe);gl.uniform1f(S.u.arms,g.arms);
-  gl.uniform1f(S.u.twist,g.twist);gl.uniform1f(S.u.ph,g.ph);gl.uniform1f(S.u.F,g.F);gl.uniform1f(S.u.K,g.K);
-  gl.uniform1f(S.u.dk,k.dk);gl.uniform1f(S.u.dR,k.dR);gl.uniform1f(S.u.seedR,k.seed);
-  for(let i=0;i<n;i++){gl.uniform1f(S.u.u,st.done/STEPS);gl.bindFramebuffer(gl.FRAMEBUFFER,sim[1-cur].fb);gl.bindTexture(gl.TEXTURE_2D,sim[cur].t);draw();cur^=1;st.done++;}}
+function runSteps(n){while(n>64){runSteps(64);n-=64;}if(n<=0)return;const S=P.sim,g=st.g,k=sched(st.done/STEPS,g),U=S.u;
+  gl.useProgram(S.p);gl.viewport(0,0,N,N);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(U.s,0);
+  const f={N,plan:g.plan,Rm:g.Rm,arms:g.arms,twist:g.twist,lobe:g.lobe,ph:g.ph,grow:k.grow,F:k.F,K:k.K,dk:k.dk,die:k.die,ds:g.death,dR:k.dR,seedR:k.seed,an:k.an,dm:g.mat};
+  for(const n in f)gl.uniform1f(U[n],f[n]);gl.uniform4fv(U.sd,st.seeds);
+  for(let i=0;i<n;i++){gl.uniform1f(U.u,st.done/STEPS);gl.bindFramebuffer(gl.FRAMEBUFFER,sim[1-cur].fb);gl.bindTexture(gl.TEXTURE_2D,sim[cur].t);draw();cur^=1;st.done++;}}
 
 function render(now){sizeBuffers();const g=st.g,u=Math.min(1,st.done/STEPS),k=sched(u,g),p=g.pal;
-  // marks into T
   let S=P.shade;gl.useProgram(S.p);gl.bindFramebuffer(gl.FRAMEBUFFER,buf.T.fb);gl.viewport(0,0,D,D);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,sim[cur].t);gl.uniform1i(S.u.s,0);gl.uniform1f(S.u.N,N);gl.uniform1f(S.u.u,u);
-  gl.uniform1f(S.u.pale,k.pale);gl.uniform1f(S.u.fade,k.fade);gl.uniform3fv(S.u.ink,p.ink);gl.uniform3fv(S.u.hot,p.hot);gl.uniform3fv(S.u.old,p.old);draw();
-  // glow
+  gl.uniform1f(S.u.pale,k.pale);gl.uniform1f(S.u.fade,k.fade);gl.uniform1f(S.u.bone,k.bone);gl.uniform3fv(S.u.ink,p.ink);gl.uniform3fv(S.u.hot,p.hot);gl.uniform3fv(S.u.old,p.old);draw();
   const G1=buf.G1,G2=buf.G2;S=P.down;gl.useProgram(S.p);gl.bindFramebuffer(gl.FRAMEBUFFER,G1.fb);gl.viewport(0,0,G1.w,G1.h);
   gl.bindTexture(gl.TEXTURE_2D,buf.T.t);gl.uniform1i(S.u.s,0);gl.uniform2f(S.u.px,1/D,1/D);draw();
   S=P.blur;gl.useProgram(S.p);gl.uniform1i(S.u.s,0);
   for(let i=0;i<2;i++){gl.bindFramebuffer(gl.FRAMEBUFFER,G2.fb);gl.bindTexture(gl.TEXTURE_2D,G1.t);gl.uniform2f(S.u.dir,(1+i)/G1.w,0);draw();
     gl.bindFramebuffer(gl.FRAMEBUFFER,G1.fb);gl.bindTexture(gl.TEXTURE_2D,G2.t);gl.uniform2f(S.u.dir,0,(1+i)/G1.h);draw();}
-  // to the screen
   S=P.comp;gl.useProgram(S.p);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,D,D);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,buf.T.t);gl.uniform1i(S.u.T,0);
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,G1.t);gl.uniform1i(S.u.G,1);gl.activeTexture(gl.TEXTURE0);
-  gl.uniform1f(S.u.glow,k.glow);gl.uniform1f(S.u.seedA,k.seedA);gl.uniform1f(S.u.sporeA,k.sporeA);gl.uniform1f(S.u.now,now/1000);gl.uniform1f(S.u.D,D);
-  gl.uniform3fv(S.u.ink,p.ink);gl.uniform3fv(S.u.hot,p.hot);gl.uniform3fv(S.u.sp,g.spores);
+  gl.uniform1f(S.u.glow,k.glow);gl.uniform1f(S.u.seedA,k.seedA);gl.uniform1f(S.u.sporeA,k.sporeA);gl.uniform1f(S.u.now,now/1000);gl.uniform1f(S.u.D,D);gl.uniform1f(S.u.sel,st.sel);
+  gl.uniform3fv(S.u.ink,p.ink);gl.uniform3fv(S.u.hot,p.hot);gl.uniform3fv(S.u.sp,st.spores);gl.uniform4fv(S.u.sd,st.seeds);
   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);draw();}
 
-// ---- UI ----
+// ---- Lives and lineages ----
 const hex=c=>'#'+c.map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('');
-function newLife(seed){st.lived=0;st.lenAt=st.len;st.mixed=false;st.g=genome(seed==null?1+Math.floor(Math.random()*99999):seed);st.done=0;st.want=0;st.shown=-1;clearSim();
-  const g=st.g;document.documentElement.style.setProperty('--acc',hex(g.pal.ink));
-  $('#name').textContent='Spira '+g.pal.ep;
-  $('#meta').textContent=`Generation 1 · ${ARMS[g.arms]} arms · seed ${g.seed}`;
-  $('#desc').textContent=`A spiral rosette with ${ARMS[g.arms]} lobes that twist ${g.twist>0?'counterclockwise':'clockwise'} as they reach out. It grows from a single seed, matures, fades gently and leaves spores.`;}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function startLife(G,gen,changed){
+  const g=decode(G);st.g=g;st.gen=gen;st.done=0;st.want=0;st.shown=-1;st.lived=0;st.lenAt=st.len;st.mixed=false;clearSim();
+  st.seeds=seedPts(g);st.spores=sporePts(g);
+  // three children, each with a different gene changed
+  const r=rng(hashStr(g.code+':'+gen)),avoid=[];st.kids=[];
+  for(let i=0;i<3;i++){const m=mutate(G,r,avoid);avoid.push(m.gene);st.kids.push(m);}
+  st.sel=Math.floor(r()*3);st.picked=false;
+  if(changed!==undefined)st.tree.push({G,gen,changed});
+  document.documentElement.style.setProperty('--acc',hex(g.pal.ink));
+  try{history.replaceState(null,'','#'+g.code+(gen>1?'.'+gen:''));}catch(e){}
+  renderCard();}
+function newLineage(G,gen){st.tree=[];startLife(G||fromSeed(1+Math.floor(Math.random()*99999)),gen||1,-1);}
+function nextGen(){const k=st.kids[st.sel];startLife(k.G,st.gen+1,k.gene);}
+function relive(i){const t=st.tree[i];st.tree=st.tree.slice(0,i);startLife(t.G,t.gen,t.changed);setPlaying(true);}
+function pick(i){st.sel=i;st.picked=true;renderKids();}
+
+function renderKids(){$('#kids').innerHTML=st.kids.map((k,i)=>{const c=decode(k.G);
+  return`<button type="button" role="radio" class="kid" aria-checked="${i===st.sel}" data-i="${i}" style="color:${hex(c.pal.ink)}"><i></i><span style="color:var(--ink)"><b>${esc(c.name)}</b><span>${GENES[k.gene][0]} changed · ${c.P.name}, ${c.S.name.toLowerCase()}</span></span>${i===st.sel&&!st.picked?'<em>Studio’s pick</em>':''}</button>`;}).join('');}
+function renderTree(){const t=st.tree;$('#tree').innerHTML=t.map((x,i)=>{const c=decode(x.G);
+  return`<li class="${i===t.length-1?'now':''}"><button type="button" data-i="${i}"${i===t.length-1?' aria-current="true"':''}><span class="g">Gen ${x.gen}</span><span class="n">${esc(c.name)}</span><span class="c">${x.changed<0?'first':GENES[x.changed][0]}</span></button></li>`;}).join('');
+  const el=$('#tree');el.scrollTop=el.scrollHeight;}
+function renderCard(){const g=st.g;
+  $('#name').textContent=g.name;
+  $('#meta').textContent=`Generation ${st.gen} · ${g.P.name} · ${g.S.name}${g.mat?' · '+MATS[g.mat]:''} · ${DEATHS[g.death]}`;
+  const plan=[`A spiral rosette with ${ARMS[g.arms-3]} lobes that twist ${g.twist>0?'counterclockwise':'clockwise'} as they reach out.`,
+    'A figure 8 of two linked lobes.',`A small core with ${ARMS[g.arms-3]} wavy tendrils.`,'A soft, uneven body like an amoeba.','A ring that grows both ways around from two seeds.'][g.plan];
+  $('#desc').textContent=`${plan} Its tissue forms ${g.S.text}${g.mat?' '+MAT_TEXT[g.mat]:''}. When it dies it ${DEATH_TEXT[g.death]}, leaving three spores.`;
+  renderKids();renderTree();renderSaved();}
+
+// ---- Saved organisms and export ----
+const SKEY='lineage.saved';
+const loadSaved=()=>{try{return JSON.parse(localStorage.getItem(SKEY))||[];}catch(e){return[];}};
+const storeSaved=a=>{try{localStorage.setItem(SKEY,JSON.stringify(a));}catch(e){}};
+function renderSaved(){const a=loadSaved(),on=a.some(x=>x.code===st.g.code);
+  const b=$('#save');b.setAttribute('aria-pressed',on);b.textContent=on?'Saved':'Save';
+  $('#savedWrap').classList.toggle('has',a.length>0);
+  $('#saved').innerHTML=a.map((x,i)=>`<li><button type="button" class="ld" data-i="${i}"><i>${esc(x.name)}</i><span>Gen ${x.gen}</span></button><button type="button" class="rm" data-i="${i}" aria-label="Remove ${esc(x.name)}">×</button></li>`).join('');}
+$('#save').onclick=()=>{let a=loadSaved();const c=st.g.code;
+  a=a.some(x=>x.code===c)?a.filter(x=>x.code!==c):[{code:c,gen:st.gen,name:st.g.name}].concat(a).slice(0,40);storeSaved(a);renderSaved();};
+$('#saved').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=loadSaved(),x=a[+b.dataset.i];if(!x)return;
+  if(b.classList.contains('rm')){a.splice(+b.dataset.i,1);storeSaved(a);renderSaved();return;}
+  const G=decodeCode(x.code);if(G){newLineage(G,x.gen);setPlaying(true);}};
+$('#png').onclick=()=>{render(performance.now());const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle='#0d0f12';x.fillRect(0,0,W,H);x.drawImage(cv,60,90,960,960);
+  x.fillStyle='#ecebe7';x.font='italic 700 46px Manrope, Inter, sans-serif';x.fillText(st.g.name,64,1150);
+  x.fillStyle='#9d9b96';x.font='26px Inter, sans-serif';const u=Math.min(1,st.done/STEPS);
+  x.fillText(`Generation ${st.gen} · ${st.g.P.name} · ${st.g.S.name} · ${STAGES[stageAt(u)][0]}`,64,1200);
+  x.fillText('Lineage Studio',64,1290);
+  const a=document.createElement('a');a.download=`${st.g.name.toLowerCase().replace(/ /g,'-')}-gen${st.gen}.png`;a.href=c.toDataURL('image/png');a.click();};
+
+// ---- Controls ----
 function updateLabels(){const u=Math.min(1,st.done/STEPS),i=stageAt(u),w=secsAt(u,st.len),s=Math.floor(w+1e-6),key=i+':'+s+':'+st.len;
   const pct=(w/st.len*100).toFixed(2)+'%';$('#life .fill').style.width=pct;$('#life .dot').style.left=pct;
   if(key===st.shown)return;st.shown=key;$('#stage').textContent=STAGES[i][0];$('#secs').textContent=`${s} s of ${st.len}`;}
@@ -269,12 +411,20 @@ function drawTicks(){let t=0;const sec=stageSecs(st.len);$('#ticks').innerHTML=s
 drawTicks();
 function setPlaying(on){st.playing=on;const b=$('#play');b.classList.toggle('on',on);b.setAttribute('aria-label',on?'Pause':'Play');b.title=on?'Pause (space)':'Play (space)';}
 $('#play').onclick=()=>setPlaying(!st.playing);
-$('#new').onclick=()=>{newLife();setPlaying(true);};
+$('#new').onclick=()=>{newLineage();setPlaying(true);};
+$('#kids').onclick=e=>{const b=e.target.closest('.kid');if(b)pick(+b.dataset.i);};
+$('#tree').onclick=e=>{const b=e.target.closest('button');if(b)relive(+b.dataset.i);};
 document.querySelectorAll('.pill button').forEach(b=>b.onclick=()=>{st.len=+b.dataset.len;
-  document.querySelectorAll('.pill button').forEach(x=>x.setAttribute('aria-checked',x===b));st.shown=-1;drawTicks();if(st.done>0&&st.len!==st.lenAt)st.mixed=true;
-  if(st.len>30)dismissNote();});
+  document.querySelectorAll('.pill button').forEach(x=>x.setAttribute('aria-checked',x===b));st.shown=-1;drawTicks();
+  if(st.done>0&&st.len!==st.lenAt)st.mixed=true;if(st.len>30)dismissNote();});
+// tapping a spore picks that child
+function sporeAt(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=1-(e.clientY-r.top)/r.height;let best=-1,bd=.07;
+  for(let i=0;i<3;i++){const d=Math.hypot(x-st.spores[i*3],y-st.spores[i*3+1]);if(d<bd){bd=d;best=i;}}return best;}
+const sporesOut=()=>st.g&&sched(Math.min(1,st.done/STEPS),st.g).sporeA>.05;
+cv.addEventListener('pointerdown',e=>{if(!sporesOut())return;const i=sporeAt(e);if(i>=0)pick(i);});
+cv.addEventListener('pointermove',e=>cv.classList.toggle('pick',sporesOut()&&sporeAt(e)>=0));
 addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;
-  if(e.code==='Space'){e.preventDefault();setPlaying(!st.playing);}else if(e.key==='n'||e.key==='N'){newLife();setPlaying(true);}});
+  if(e.code==='Space'){e.preventDefault();setPlaying(!st.playing);}else if(e.key==='n'||e.key==='N'){newLineage();setPlaying(true);}});
 const NOTE='lineage.noted';
 function dismissNote(){$('#note').classList.add('gone');try{localStorage.setItem(NOTE,'1');}catch(e){}}
 try{if(localStorage.getItem(NOTE))$('#note').style.display='none';}catch(e){}
@@ -286,14 +436,14 @@ function frame(now){requestAnimationFrame(frame);const raw=last?now-last:16,dt=M
   if(st.done>=STEPS){lives++;if(lives===1)dismissNote();
     // how long the life really took here: a device that cannot keep up stretches it
     if(!st.mixed)$('#took').textContent=`Last life took ${(st.lived/1000).toFixed(1)} s on this device (set to ${st.lenAt} s).`;
-    newLife();}
+    nextGen();}
   render(now);updateLabels();
-  // quality tier: draw smaller if frames stay slow
-  slow=dt>30?slow+1:Math.max(0,slow-1);if(slow>90&&quality>.6){quality-=.2;slow=0;}}
-if(okGL){try{initGL();const q=new URLSearchParams(location.search);newLife(q.has('seed')?+q.get('seed'):null);requestAnimationFrame(frame);}
+  slow=dt>40?slow+1:Math.max(0,slow-1);if(slow>90&&quality>.6){quality-=.2;slow=0;}}
+if(okGL){try{initGL();const q=new URLSearchParams(location.search),h=location.hash.slice(1).split('.'),G=decodeCode(h[0]);
+    if(G)newLineage(G,Math.max(1,+h[1]||1));else newLineage(q.has('seed')?fromSeed(+q.get('seed')):null);requestAnimationFrame(frame);}
   catch(e){console.error(e);$('#err').style.display='grid';}}
 // for testing: run the life forward to a point u without drawing
-window.lineage={st,sched,STEPS,skip(u){runSteps(Math.max(0,Math.round(u*STEPS)-st.done));st.want=st.done;},newLife,setPlaying};
+window.lineage={st,sched,STEPS,decode,fromSeed,skip(u){runSteps(Math.max(0,Math.round(u*STEPS)-st.done));st.want=st.done;},newLineage,setPlaying,nextGen};
 </script>
 </body>
 </html>
