@@ -23,7 +23,7 @@ header{height:60px;display:flex;align-items:center;padding:0 clamp(16px,2.4vw,32
 main{flex:1;display:flex;flex-direction:column;align-items:center;gap:18px;padding:4px 16px 32px}
 #left{display:flex;flex-direction:column;align-items:center;gap:18px}
 #dish{width:var(--dish);min-width:260px;aspect-ratio:1;position:relative}
-#cv{width:100%;height:100%;display:block;touch-action:manipulation}
+#cv{width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none}
 #cv.pick{cursor:pointer}
 #err{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;color:var(--mute);border-radius:50%;background:var(--panel)}
 .col{width:var(--dish);min-width:260px}
@@ -64,8 +64,10 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;gap:18px;paddi
 #tree .g{color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums;width:44px;flex:none}
 #tree .n{font-style:italic}#tree .c{color:var(--mute);font-size:12px;margin-left:auto;white-space:nowrap}
 #tree li.now button{background:var(--bg);font-weight:500}
-.acts{display:flex;gap:8px;margin-top:18px}
-.acts button{flex:1;height:40px;border-radius:20px;border:1.25px solid var(--line);font-size:13px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+#vmsg{font-size:12px;color:var(--mute);margin-top:8px}#vmsg:empty{display:none}
+#tools{font-size:12.5px;color:var(--mute);margin-top:-8px}
+.acts button{height:40px;border-radius:20px;border:1.25px solid var(--line);font-size:13px}
 .acts button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #saved{list-style:none;display:flex;flex-direction:column;gap:2px}
 #saved li{display:flex;align-items:center}
@@ -105,6 +107,7 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;gap:18px;paddi
     </div>
   </div>
   <p id="note" class="col">Slow down to watch each stage. Try a 60 or 90 second life.</p>
+  <p id="tools" class="col">Tap to plant · drag to feed · hold to wound</p>
  </div>
  <aside id="card" class="col" aria-label="Specimen card">
   <h2 id="name">Spira lucens</h2>
@@ -115,7 +118,8 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;gap:18px;paddi
   <div id="kids" role="radiogroup" aria-label="Which child lives next"></div>
   <h3>Lineage</h3>
   <ol id="tree" aria-label="Family tree, oldest first"></ol>
-  <div class="acts"><button id="save" type="button" aria-pressed="false">Save</button><button id="png" type="button">Export PNG</button></div>
+  <div class="acts"><button id="save" type="button" aria-pressed="false">Save</button><button id="png" type="button">Picture</button><button id="plate" type="button">Plate</button><button id="vid" type="button">Video</button></div>
+  <p id="vmsg" aria-live="polite"></p>
   <div id="savedWrap"><h3>Saved</h3><ul id="saved"></ul></div>
   <p id="took"></p>
  </aside>
@@ -217,7 +221,7 @@ const NOISE='float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5
 // One Gray-Scott step. r: food A, g: B (the marks), b: when this spot first filled in (life fraction + .001).
 const SIM=`#version 300 es
 precision highp float;out vec4 o;uniform sampler2D s;
-uniform float N,plan,Rm,arms,twist,lobe,ph,grow,F,K,dk,die,ds,dR,seedR,u,an,dm;uniform vec4 sd;
+uniform sampler2D env;uniform float N,plan,Rm,arms,twist,lobe,ph,grow,F,K,dk,die,ds,dR,seedR,u,an,dm;uniform vec4 sd;
 ${NOISE}
 const float PI=3.14159265;
 float wrapA(float x){return mod(x+PI,2.*PI)-PI;}
@@ -244,16 +248,18 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy);vec4 C=at(c);
     vec2 lu=w.x*w.x*dx+2.*w.x*w.y*dxy+w.y*w.y*dy,ln=dx+dy-lu;lap.r=mix(lap.r,.2*(1.9*lu.r+.1*ln.r),an);}
   vec2 b=body(q);
   float inside=smoothstep(-3./N,3./N,b.x)*smoothstep(-.025,.025,grow-b.y);
+  // touch: r food a finger laid down, g wounds (they heal as g fades), b where a spore was planted, a its seed
+  vec4 E=texture(env,q+.5);inside=max(inside,max(E.b,smoothstep(.2,.45,E.r)));
   // a faint, fixed unevenness in the tissue, so patterns that start out uniform (Net) can break up
-  float kk=K+dk+.06*(1.-inside)+.0016*(vn(q*48.+ph)-.5);
+  float kk=K+dk+.06*(1.-inside)+.0016*(vn(q*48.+ph)-.5)+.09*E.g,ff=F+.006*E.r;
   // gentle deaths, by progress die (0 to 1)
   if(die>0.){
     if(ds<.5)kk+=.004*die+.02*smoothstep(1.-1.25*die-.06,1.-1.25*die+.06,vn(q*9.+ph));
     else if(ds<1.5)kk+=.014*smoothstep(dR-.05,dR+.05,b.y+.14*(vn(q*16.+ph)-.5));
     else{float cr=(die-.35)/.6*1.1;if(cr>0.)kk+=.03*(1.-smoothstep(cr-.05,cr+.05,vn(q*38.+ph)));}
     kk+=.03*smoothstep(.93,.99,die);}
-  float A=C.r,B=C.g,rx=A*B*B;A+=lap.r+F*(1.-A)-rx;B+=.5*lap.g+rx-(kk+F)*B;
-  vec2 p=q+.5;if(length(p-sd.xy)<seedR||(sd.z>=0.&&length(p-sd.zw)<seedR))B=1.;
+  float A=C.r,B=C.g,rx=A*B*B;A+=lap.r+ff*(1.-A)-rx;B+=.5*lap.g+rx-(kk+ff)*B;
+  vec2 p=q+.5;if(length(p-sd.xy)<seedR||(sd.z>=0.&&length(p-sd.zw)<seedR)||E.a>.5)B=1.;
   float bt=C.b;if(B>.25&&bt<=0.)bt=u+.001;if(B<.05)bt=0.;
   o=vec4(clamp(A,0.,1.),clamp(B,0.,1.),bt,1.);}`;
 
@@ -276,6 +282,13 @@ void main(){vec4 t=fld(v);float B=t.g;
   vec3 e=col*(band+fill)+vec3(1.,.98,.95)*core*band*.35*(1.-pale*.6);
   o=vec4(e*fade,1.);}`;
 
+// Touch field (128 square): fades what fingers laid down and adds this frame's brushes (x, y, radius; kind, strength)
+const ENV=`#version 300 es
+precision highp float;in vec2 v;out vec4 o;uniform sampler2D e;uniform vec4 br[8],bt[8],dk;uniform int n;
+void main(){vec4 c=texture(e,v)*dk;
+  for(int i=0;i<8;i++){if(i>=n)break;float d=length(v-br[i].xy),f=1.-smoothstep(br[i].z*.45,br[i].z,d),s=bt[i].y;
+    if(bt[i].x<.5)c.r=min(1.,c.r+f*s);else if(bt[i].x<1.5)c.g=min(1.,c.g+f*s);else{c.b=max(c.b,f);c.a=max(c.a,step(d,br[i].z*.3));}}
+  o=c;}`;
 const DOWN=`#version 300 es
 precision highp float;in vec2 v;out vec4 o;uniform sampler2D s;uniform vec2 px;
 void main(){o=.25*(texture(s,v+px*vec2(-1,-1))+texture(s,v+px*vec2(1,-1))+texture(s,v+px*vec2(-1,1))+texture(s,v+px*vec2(1,1)));}`;
@@ -286,13 +299,14 @@ void main(){vec4 c=texture(s,v)*.227;
 
 // Composite: the dish, the marks, their glow, the seed's pulse and the spores, cut to a round dish
 const COMP=`#version 300 es
-precision highp float;in vec2 v;out vec4 o;uniform sampler2D T,G;uniform float glow,seedA,sporeA,now,D,sel;uniform vec3 ink,hot;uniform vec3 sp[3];uniform vec4 sd;
+precision highp float;in vec2 v;out vec4 o;uniform sampler2D T,G,E;uniform float glow,seedA,sporeA,now,D,sel;uniform vec3 ink,hot;uniform vec3 sp[3];uniform vec4 sd;
 float pt(vec2 c,float a,float b){vec2 d=v-c;float dd=dot(d,d);return .9*exp(-dd/a)+.25*exp(-dd/b);}
 void main(){vec2 q=v-.5;float r=length(q);
   float px=1./D,mask=1.-smoothstep(.485-px,.485+px,r);
   vec3 dish=vec3(.035,.04,.05)+vec3(.025,.028,.032)*(1.-smoothstep(0.,.5,r));
   dish+=vec3(.08)*(1.-smoothstep(0.,2.5*px,abs(r-.478)));
-  vec3 c=dish+texture(T,v).rgb+texture(G,v).rgb*glow*1.6;
+  vec4 en=texture(E,v);
+  vec3 c=dish*(1.-.35*en.g)+mix(ink,hot,.3)*en.r*.09+texture(T,v).rgb*(1.-.3*en.g)+texture(G,v).rgb*glow*1.6;
   float pulse=.75+.25*sin(now*3.);
   float s=pt(sd.xy,.00012,.0012);if(sd.z>=0.)s+=pt(sd.zw,.00012,.0012);
   c+=mix(ink,hot,.6)*seedA*pulse*s;
@@ -308,30 +322,39 @@ function compile(fs){const mk=(t,src)=>{const s=gl.createShader(t);gl.shaderSour
   const u={},n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name.replace('[0]','')]=gl.getUniformLocation(p,a.name);}
   return{p,u};}
 function mkTex(w,h,float){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
-  if(float)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,w,h,0,gl.RGBA,gl.FLOAT,null);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
-  const f=float?gl.NEAREST:gl.LINEAR;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,f);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,f);
+  if(float==='h')gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,w,h,0,gl.RGBA,gl.HALF_FLOAT,null);
+  else if(float)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,w,h,0,gl.RGBA,gl.FLOAT,null);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  const f=float===true?gl.NEAREST:gl.LINEAR;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,f);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,f);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
   return{t,fb,w,h};}
-const sim=[],buf={};let cur=0,D=0,quality=1;
-function initGL(){P={sim:compile(SIM),shade:compile(SHADE),down:compile(DOWN),blur:compile(BLUR),comp:compile(COMP)};
+const sim=[],env=[],buf={};let cur=0,ec=0,D=0,quality=1,forceD=0;
+function initGL(){P={sim:compile(SIM),shade:compile(SHADE),down:compile(DOWN),blur:compile(BLUR),comp:compile(COMP),env:compile(ENV)};
   const q=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,q);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-  sim[0]=mkTex(N,N,true);sim[1]=mkTex(N,N,true);}
-function sizeBuffers(){const css=cv.clientWidth||300,want=Math.min(1024,Math.round(css*Math.min(devicePixelRatio||1,3)*quality));
+  sim[0]=mkTex(N,N,true);sim[1]=mkTex(N,N,true);env[0]=mkTex(128,128,'h');env[1]=mkTex(128,128,'h');}
+function sizeBuffers(){const css=cv.clientWidth||300,want=forceD||Math.min(1024,Math.round(css*Math.min(devicePixelRatio||1,3)*quality));
   if(want===D)return;D=want;cv.width=cv.height=D;
   for(const k of['T','G1','G2'])if(buf[k]){gl.deleteTexture(buf[k].t);gl.deleteFramebuffer(buf[k].fb);}
   buf.T=mkTex(D,D,false);const q=Math.max(64,D>>2);buf.G1=mkTex(q,q,false);buf.G2=mkTex(q,q,false);}
 const draw=()=>gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-function clearSim(){for(const s of sim){gl.bindFramebuffer(gl.FRAMEBUFFER,s.fb);gl.clearColor(1,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);}}
+function clearSim(){for(const s of sim){gl.bindFramebuffer(gl.FRAMEBUFFER,s.fb);gl.clearColor(1,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);}
+  for(const s of env){gl.bindFramebuffer(gl.FRAMEBUFFER,s.fb);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);}st.br=[];}
+// one pass of the touch field; food fades over about 9 s and wounds close over about 1 s, then the tissue regrows into them, only while the life runs
+function envPass(dt,playing){const b=st.br.splice(0,8);if(!b.length&&!playing)return;const S=P.env,A=new Float32Array(32),B=new Float32Array(32);
+  b.forEach((x,i)=>{A.set([x.x,x.y,x.r,0],i*4);B.set([x.t,x.s,0,0],i*4);});
+  gl.useProgram(S.p);gl.viewport(0,0,128,128);gl.bindFramebuffer(gl.FRAMEBUFFER,env[1-ec].fb);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,env[ec].t);
+  gl.uniform1i(S.u.e,0);gl.uniform4fv(S.u.br,A);gl.uniform4fv(S.u.bt,B);gl.uniform1i(S.u.n,b.length);
+  gl.uniform4f(S.u.dk,playing?Math.exp(-dt/9):1,playing?Math.exp(-dt/1.2):1,1,playing?.6:1);draw();ec^=1;}
 
 // ---- State ----
-const st={g:null,gen:1,tree:[],kids:[],sel:0,picked:false,spores:[],seeds:[],done:0,want:0,len:30,playing:true,shown:-1,lived:0,lenAt:30,mixed:false};
+const st={br:[],shots:[],lastPlate:null,g:null,gen:1,tree:[],kids:[],sel:0,picked:false,spores:[],seeds:[],done:0,want:0,len:30,playing:true,shown:-1,lived:0,lenAt:30,mixed:false};
 
 function runSteps(n){while(n>64){runSteps(64);n-=64;}if(n<=0)return;const S=P.sim,g=st.g,k=sched(st.done/STEPS,g),U=S.u;
   gl.useProgram(S.p);gl.viewport(0,0,N,N);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(U.s,0);
   const f={N,plan:g.plan,Rm:g.Rm,arms:g.arms,twist:g.twist,lobe:g.lobe,ph:g.ph,grow:k.grow,F:k.F,K:k.K,dk:k.dk,die:k.die,ds:g.death,dR:k.dR,seedR:k.seed,an:k.an,dm:g.mat};
   for(const n in f)gl.uniform1f(U[n],f[n]);gl.uniform4fv(U.sd,st.seeds);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,env[ec].t);gl.uniform1i(U.env,1);gl.activeTexture(gl.TEXTURE0);
   for(let i=0;i<n;i++){gl.uniform1f(U.u,st.done/STEPS);gl.bindFramebuffer(gl.FRAMEBUFFER,sim[1-cur].fb);gl.bindTexture(gl.TEXTURE_2D,sim[cur].t);draw();cur^=1;st.done++;}}
 
 function render(now){sizeBuffers();const g=st.g,u=Math.min(1,st.done/STEPS),k=sched(u,g),p=g.pal;
@@ -345,7 +368,8 @@ function render(now){sizeBuffers();const g=st.g,u=Math.min(1,st.done/STEPS),k=sc
     gl.bindFramebuffer(gl.FRAMEBUFFER,G1.fb);gl.bindTexture(gl.TEXTURE_2D,G2.t);gl.uniform2f(S.u.dir,0,(1+i)/G1.h);draw();}
   S=P.comp;gl.useProgram(S.p);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,D,D);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,buf.T.t);gl.uniform1i(S.u.T,0);
-  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,G1.t);gl.uniform1i(S.u.G,1);gl.activeTexture(gl.TEXTURE0);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,G1.t);gl.uniform1i(S.u.G,1);
+  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,env[ec].t);gl.uniform1i(S.u.E,2);gl.activeTexture(gl.TEXTURE0);
   gl.uniform1f(S.u.glow,k.glow);gl.uniform1f(S.u.seedA,k.seedA);gl.uniform1f(S.u.sporeA,k.sporeA);gl.uniform1f(S.u.now,now/1000);gl.uniform1f(S.u.D,D);gl.uniform1f(S.u.sel,st.sel);
   gl.uniform3fv(S.u.ink,p.ink);gl.uniform3fv(S.u.hot,p.hot);gl.uniform3fv(S.u.sp,st.spores);gl.uniform4fv(S.u.sd,st.seeds);
   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);draw();}
@@ -355,7 +379,7 @@ const hex=c=>'#'+c.map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function startLife(G,gen,changed){
   const g=decode(G);st.g=g;st.gen=gen;st.done=0;st.want=0;st.shown=-1;st.lived=0;st.lenAt=st.len;st.mixed=false;clearSim();
-  st.seeds=seedPts(g);st.spores=sporePts(g);
+  st.seeds=seedPts(g);st.spores=sporePts(g);st.shots=[];
   // three children, each with a different gene changed
   const r=rng(hashStr(g.code+':'+gen)),avoid=[];st.kids=[];
   for(let i=0;i<3;i++){const m=mutate(G,r,avoid);avoid.push(m.gene);st.kids.push(m);}
@@ -395,13 +419,68 @@ $('#save').onclick=()=>{let a=loadSaved();const c=st.g.code;
 $('#saved').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=loadSaved(),x=a[+b.dataset.i];if(!x)return;
   if(b.classList.contains('rm')){a.splice(+b.dataset.i,1);storeSaved(a);renderSaved();return;}
   const G=decodeCode(x.code);if(G){newLineage(G,x.gen);setPlaying(true);}};
-$('#png').onclick=()=>{render(performance.now());const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+$('#png').onclick=()=>{render(performance.now());/* a picture of this moment */const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   x.fillStyle='#0d0f12';x.fillRect(0,0,W,H);x.drawImage(cv,60,90,960,960);
   x.fillStyle='#ecebe7';x.font='italic 700 46px Manrope, Inter, sans-serif';x.fillText(st.g.name,64,1150);
   x.fillStyle='#9d9b96';x.font='26px Inter, sans-serif';const u=Math.min(1,st.done/STEPS);
   x.fillText(`Generation ${st.gen} · ${st.g.P.name} · ${st.g.S.name} · ${STAGES[stageAt(u)][0]}`,64,1200);
   x.fillText('Lineage Studio',64,1290);
-  const a=document.createElement('a');a.download=`${st.g.name.toLowerCase().replace(/ /g,'-')}-gen${st.gen}.png`;a.href=c.toDataURL('image/png');a.click();};
+  download(c.toDataURL('image/png'),fileName(st.g,st.gen,'png'));};
+
+// ---- Plates and video ----
+// six moments of a life, captured as it passes them, for a naturalist's plate
+const SHOTS=[['Sprouting',.12],['Growing',.3],['Mature',.55],['Aging',.72],['Fading',.86],['Spores',.965]];
+function snap(){const u=st.done/STEPS;SHOTS.forEach((s,i)=>{if(st.shots[i]||u<s[1])return;
+  const c=document.createElement('canvas');c.width=c.height=480;c.getContext('2d').drawImage(cv,0,0,480,480);st.shots[i]={c,t:secsAt(u,st.len)};});}
+function wrap(x,t,X,Y,w,lh){let line='';for(const word of t.split(' ')){const tr=line?line+' '+word:word;if(x.measureText(tr).width>w&&line){x.fillText(line,X,Y);Y+=lh;line=word;}else line=tr;}if(line)x.fillText(line,X,Y);}
+const metaOf=(g,gen)=>`Generation ${gen} · ${g.P.name} · ${g.S.name}${g.mat?' · '+MATS[g.mat]:''} · ${DEATHS[g.death]}`;
+function download(href,name){const a=document.createElement('a');a.download=name;a.href=href;a.click();}
+const fileName=(g,gen,ext)=>`${g.name.toLowerCase().replace(/ /g,'-')}-gen${gen}.${ext}`;
+$('#plate').onclick=()=>{const L=st.shots.filter(Boolean).length===6||!st.lastPlate?{g:st.g,gen:st.gen,shots:st.shots,desc:$('#desc').textContent}:st.lastPlate;
+  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle='#0d0f12';x.fillRect(0,0,W,H);x.fillStyle='#ecebe7';x.font='italic 700 56px Manrope, Inter, sans-serif';x.fillText(L.g.name,60,112);
+  x.fillStyle='#9d9b96';x.font='26px Inter, sans-serif';x.fillText(metaOf(L.g,L.gen),60,158);
+  const sz=313,gap=20;SHOTS.forEach((s,i)=>{const X=60+(i%3)*(sz+gap),Y=210+Math.floor(i/3)*(sz+76),sh=L.shots[i];
+    if(sh)x.drawImage(sh.c,X,Y,sz,sz);else{x.strokeStyle='#2c2c30';x.lineWidth=2;x.beginPath();x.arc(X+sz/2,Y+sz/2,sz*.485,0,7);x.stroke();}
+    x.fillStyle='#ecebe7';x.font='500 24px Inter, sans-serif';x.fillText(s[0],X+8,Y+sz+34);
+    x.fillStyle='#9d9b96';x.font='22px Inter, sans-serif';x.fillText(sh?Math.round(sh.t)+' s':'still to come',X+sz-x.measureText(sh?Math.round(sh.t)+' s':'still to come').width-8,Y+sz+34);});
+  x.fillStyle='#c9c7c2';x.font='24px Inter, sans-serif';wrap(x,L.desc,60,1050,960,36);
+  x.fillStyle='#9d9b96';x.font='22px Inter, sans-serif';x.fillText('Lineage Studio',60,1300);const code=L.g.code;x.fillText(code,W-60-x.measureText(code).width,1300);
+  download(c.toDataURL('image/png'),fileName(L.g,L.gen,'plate.png'));};
+// Video: the current organism's whole life from its seed, rendered frame by frame (so it is smooth on any device)
+let rec=null,muxP=null;const nap=ms=>new Promise(r=>setTimeout(r,ms));
+const loadMux=()=>muxP||(muxP=new Promise((res,rej)=>{const e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.1/build/mp4-muxer.min.js';
+  e.onload=()=>window.Mp4Muxer?res(window.Mp4Muxer):rej(new Error('The video library is missing.'));e.onerror=()=>{muxP=null;rej(new Error('Could not load the video library. Check your connection.'));};document.head.appendChild(e);}));
+async function pickCodec(cfg){for(const codec of['avc1.640033','avc1.64002A','avc1.640028','avc1.4D0033','avc1.42003E']){try{const r=await VideoEncoder.isConfigSupported({...cfg,codec});if(r.supported)return codec;}catch(e){}}return null;}
+function uAt(t,len){const sec=stageSecs(len);let a=0;for(let i=0;i<7;i++){if(t<a+sec[i])return STAGES[i][1]+(t-a)/sec[i]*(STAGES[i][2]-STAGES[i][1]);a+=sec[i];}return 1;}
+const vmsg=m=>{$('#vmsg').textContent=m;};
+async function recordVideo(){if(rec){rec.stop=true;return;}
+  if(typeof VideoEncoder==='undefined'||typeof VideoFrame==='undefined'){vmsg('This browser cannot make video. Try a current Chrome, Edge or Safari.');return;}
+  const W=1080,H=1350,fps=30,cfg={width:W,height:H,bitrate:5e6,framerate:fps},btn=$('#vid'),was=st.playing,len=st.len;
+  rec={stop:false};setPlaying(false);vmsg('Loading the video encoder…');let err=null;
+  try{const M=await loadMux(),codec=await pickCodec(cfg);if(!codec)throw new Error('This browser cannot encode H.264 video at this size.');
+    const mux=new M.Muxer({target:new M.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H,frameRate:fps},fastStart:'in-memory'});
+    const enc=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:e=>{err=e;}});enc.configure({...cfg,codec,avc:{format:'avc'}});
+    const oc=document.createElement('canvas');oc.width=W;oc.height=H;const x=oc.getContext('2d');
+    const g0=st.g,gen=st.gen;startLife(g0.G,gen);forceD=960;vmsg(`Rendering ${len} seconds of life…`);
+    const total=Math.round(len*fps)+fps;
+    for(let i=0;i<total&&!rec.stop&&!err;i++){const t=i/fps;
+      runSteps(Math.min(STEPS-1,Math.round(uAt(t,len)*STEPS))-st.done);render(t*1000);snap();
+      const u=st.done/STEPS;x.fillStyle='#0d0f12';x.fillRect(0,0,W,H);x.drawImage(cv,60,170,960,960);
+      x.fillStyle='#ecebe7';x.font='italic 700 54px Manrope, Inter, sans-serif';x.fillText(g0.name,60,98);
+      x.fillStyle='#9d9b96';x.font='26px Inter, sans-serif';x.fillText(metaOf(g0,gen),60,140);
+      x.fillStyle='#ecebe7';x.font='500 30px Inter, sans-serif';x.fillText(STAGES[stageAt(u)][0],60,1200);
+      x.fillStyle='#9d9b96';const sl=`${Math.min(len,Math.floor(t))} s of ${len}`;x.fillText(sl,W-60-x.measureText(sl).width,1200);
+      x.font='22px Inter, sans-serif';x.fillText('Lineage Studio',60,1300);
+      const vf=new VideoFrame(oc,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});enc.encode(vf,{keyFrame:i%60===0});vf.close();
+      while(enc.encodeQueueSize>4)await nap(4);
+      if(i%15===0){btn.textContent=`Stop · ${Math.round(i/total*100)}%`;await nap(0);}}
+    await enc.flush();if(err)throw err;mux.finalize();
+    if(rec.stop)vmsg('Video stopped.');else{const url=URL.createObjectURL(new Blob([mux.target.buffer],{type:'video/mp4'}));
+      download(url,fileName(g0,gen,'mp4'));setTimeout(()=>URL.revokeObjectURL(url),60000);vmsg(`Saved ${fileName(g0,gen,'mp4')}, ${len + 1} seconds.`);}
+  }catch(e){vmsg(e.message||String(e));}
+  finally{forceD=0;rec=null;btn.textContent='Video';setPlaying(was);}}
+$('#vid').onclick=recordVideo;
 
 // ---- Controls ----
 function updateLabels(){const u=Math.min(1,st.done/STEPS),i=stageAt(u),w=secsAt(u,st.len),s=Math.floor(w+1e-6),key=i+':'+s+':'+st.len;
@@ -411,7 +490,7 @@ function drawTicks(){let t=0;const sec=stageSecs(st.len);$('#ticks').innerHTML=s
 drawTicks();
 function setPlaying(on){st.playing=on;const b=$('#play');b.classList.toggle('on',on);b.setAttribute('aria-label',on?'Pause':'Play');b.title=on?'Pause (space)':'Play (space)';}
 $('#play').onclick=()=>setPlaying(!st.playing);
-$('#new').onclick=()=>{newLineage();setPlaying(true);};
+$('#new').onclick=()=>{if(rec)return;newLineage();setPlaying(true);};
 $('#kids').onclick=e=>{const b=e.target.closest('.kid');if(b)pick(+b.dataset.i);};
 $('#tree').onclick=e=>{const b=e.target.closest('button');if(b)relive(+b.dataset.i);};
 document.querySelectorAll('.pill button').forEach(b=>b.onclick=()=>{st.len=+b.dataset.len;
@@ -421,10 +500,20 @@ document.querySelectorAll('.pill button').forEach(b=>b.onclick=()=>{st.len=+b.da
 function sporeAt(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=1-(e.clientY-r.top)/r.height;let best=-1,bd=.07;
   for(let i=0;i<3;i++){const d=Math.hypot(x-st.spores[i*3],y-st.spores[i*3+1]);if(d<bd){bd=d;best=i;}}return best;}
 const sporesOut=()=>st.g&&sched(Math.min(1,st.done/STEPS),st.g).sporeA>.05;
-cv.addEventListener('pointerdown',e=>{if(!sporesOut())return;const i=sporeAt(e);if(i>=0)pick(i);});
-cv.addEventListener('pointermove',e=>cv.classList.toggle('pick',sporesOut()&&sporeAt(e)>=0));
+// Touch: a tap plants a spore (or picks a spore at the end of a life), a drag lays down food, a press and hold wounds
+const T={id:null,x0:0,y0:0,t0:0,mode:null,p:null,timer:0};
+const uvOf=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,1-(e.clientY-r.top)/r.height];};
+function brush(p,t,r,s){if(Math.hypot(p[0]-.5,p[1]-.5)>.47)return;st.br.push({x:p[0],y:p[1],r,t,s});if(st.br.length>24)st.br.splice(0,st.br.length-24);}
+cv.addEventListener('pointerdown',e=>{if(T.id!==null||rec)return;T.id=e.pointerId;try{cv.setPointerCapture(e.pointerId);}catch(x){}
+  T.x0=e.clientX;T.y0=e.clientY;T.t0=performance.now();T.mode=null;T.p=uvOf(e);clearInterval(T.timer);
+  T.timer=setInterval(()=>{if(T.mode===null&&performance.now()-T.t0>420)T.mode='wound';if(T.mode==='wound')brush(T.p,1,.05,.3);},60);});
+cv.addEventListener('pointermove',e=>{if(T.id!==e.pointerId){cv.classList.toggle('pick',sporesOut()&&sporeAt(e)>=0);return;}
+  T.p=uvOf(e);if(T.mode===null&&Math.hypot(e.clientX-T.x0,e.clientY-T.y0)>8)T.mode='feed';if(T.mode==='feed')brush(T.p,0,.05,.22);});
+function endTouch(e,ok){if(T.id!==e.pointerId)return;clearInterval(T.timer);
+  if(ok&&T.mode===null){const i=sporesOut()?sporeAt(e):-1;if(i>=0)pick(i);else brush(uvOf(e),2,.07,1);}T.id=null;}
+cv.addEventListener('pointerup',e=>endTouch(e,true));cv.addEventListener('pointercancel',e=>endTouch(e,false));
 addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;
-  if(e.code==='Space'){e.preventDefault();setPlaying(!st.playing);}else if(e.key==='n'||e.key==='N'){newLineage();setPlaying(true);}});
+  if(e.code==='Space'){e.preventDefault();setPlaying(!st.playing);}else if((e.key==='n'||e.key==='N')&&!rec){newLineage();setPlaying(true);}});
 const NOTE='lineage.noted';
 function dismissNote(){$('#note').classList.add('gone');try{localStorage.setItem(NOTE,'1');}catch(e){}}
 try{if(localStorage.getItem(NOTE))$('#note').style.display='none';}catch(e){}
@@ -433,11 +522,12 @@ try{if(localStorage.getItem(NOTE))$('#note').style.display='none';}catch(e){}
 let last=0,slow=0,lives=0;
 function frame(now){requestAnimationFrame(frame);const raw=last?now-last:16,dt=Math.min(100,raw);last=now;
   if(st.playing&&!document.hidden){st.lived+=Math.min(raw,250);st.want=Math.min(st.want+dt/1000*rateAt(st.done/STEPS,st.len)*STEPS,st.done+MAXSTEP);runSteps(Math.floor(st.want)-st.done);}
-  if(st.done>=STEPS){lives++;if(lives===1)dismissNote();
+  envPass(dt/1000,st.playing&&!document.hidden);
+  if(st.done>=STEPS){lives++;st.lastPlate={g:st.g,gen:st.gen,shots:st.shots,desc:$('#desc').textContent};if(lives===1)dismissNote();
     // how long the life really took here: a device that cannot keep up stretches it
     if(!st.mixed)$('#took').textContent=`Last life took ${(st.lived/1000).toFixed(1)} s on this device (set to ${st.lenAt} s).`;
     nextGen();}
-  render(now);updateLabels();
+  render(now);snap();updateLabels();
   slow=dt>40?slow+1:Math.max(0,slow-1);if(slow>90&&quality>.6){quality-=.2;slow=0;}}
 if(okGL){try{initGL();const q=new URLSearchParams(location.search),h=location.hash.slice(1).split('.'),G=decodeCode(h[0]);
     if(G)newLineage(G,Math.max(1,+h[1]||1));else newLineage(q.has('seed')?fromSeed(+q.get('seed')):null);requestAnimationFrame(frame);}
