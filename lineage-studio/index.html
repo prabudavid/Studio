@@ -65,8 +65,14 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;gap:18px;paddi
 #tree .n{font-style:italic}#tree .c{color:var(--mute);font-size:12px;margin-left:auto;white-space:nowrap}
 #tree li.now button{background:var(--bg);font-weight:500}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:18px}
+/* Save, Picture, Plate and Video are held for the next phase */
+.acts,#vmsg,#savedWrap{display:none!important}
 #vmsg{font-size:12px;color:var(--mute);margin-top:8px}#vmsg:empty{display:none}
 #tools{font-size:12.5px;color:var(--mute);margin-top:-8px}
+#ecorow{display:flex;align-items:center;gap:10px;margin-top:-6px}
+#eco{height:32px;padding:0 14px;border:1.25px solid var(--line);border-radius:16px;font-size:13px;flex:none}
+#eco[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#ecoInfo{font-size:12.5px;color:var(--mute);min-width:0}#ecoInfo i{color:var(--ink);font-style:italic}
 .acts button{height:40px;border-radius:20px;border:1.25px solid var(--line);font-size:13px}
 .acts button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #saved{list-style:none;display:flex;flex-direction:column;gap:2px}
@@ -100,14 +106,15 @@ main{flex:1;display:flex;flex-direction:column;align-items:center;gap:18px;paddi
     </button>
     <button id="new" class="round" type="button" aria-label="New lineage" title="New lineage (N)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button>
     <div class="pill" role="radiogroup" aria-label="Length of a life">
-      <button type="button" role="radio" data-len="20" aria-checked="false">20 s</button>
-      <button type="button" role="radio" data-len="30" aria-checked="true">30 s</button>
+      <button type="button" role="radio" data-len="20" aria-checked="true">20 s</button>
+      <button type="button" role="radio" data-len="30" aria-checked="false">30 s</button>
       <button type="button" role="radio" data-len="60" aria-checked="false">60 s</button>
       <button type="button" role="radio" data-len="90" aria-checked="false">90 s</button>
     </div>
   </div>
   <p id="note" class="col">Slow down to watch each stage. Try a 60 or 90 second life.</p>
   <p id="tools" class="col">Tap to plant · drag to feed · hold to wound</p>
+  <div id="ecorow" class="col"><button id="eco" type="button" aria-pressed="false">Share the dish</button><p id="ecoInfo" aria-live="polite"></p></div>
  </div>
  <aside id="card" class="col" aria-label="Specimen card">
   <h2 id="name">Spira lucens</h2>
@@ -146,14 +153,27 @@ const PLANS=[
   {genus:'Gemina',name:'Figure 8',rm:[.37,.41]},
   {genus:'Cirra', name:'Tendrils',rm:[.38,.42]},
   {genus:'Ameba', name:'Amoeba',  rm:[.33,.38]},
-  {genus:'Anula', name:'Ring',    rm:[.38,.41]}];
+  {genus:'Anula', name:'Ring',    rm:[.38,.41]},
+  // from Morphogen's shapes
+  {genus:'Vena',  name:'Veined leaf',  rm:[.40,.44]},
+  {genus:'Helix', name:'Spiral arm',   rm:[.38,.43]},
+  {genus:'Taenia',name:'Ribbon',       rm:[.40,.44]},
+  {genus:'Rima',  name:'Cracks',       rm:[.38,.42]},
+  {genus:'Divisa',name:'Dividing cell',rm:[.33,.37]},
+  {genus:'Lunula',name:'Crescent',     rm:[.38,.42]},
+  {genus:'Insula',name:'Archipelago',  rm:[.36,.40]},
+  {genus:'Orbis', name:'Double ring',  rm:[.40,.44]},
+  {genus:'Ora',   name:'Coastline',    rm:[.32,.36]},
+  {genus:'Crena', name:'Scalloped',    rm:[.36,.40]}];
 // feed and kill, how far each may drift, how much aging raises kill, whether stripes can line up, and (F2, K2) the
 // settings it matures into: dots cannot spread from a single seed, so Spots grows as stripes that break up later
 const SPECIES=[
   {name:'Worms',F:.0545,K:.0620,fj:.003,kj:.0008,age:.0025,an:1,text:'short, wandering worms'},
   {name:'Maze', F:.0290,K:.0570,fj:.002,kj:.0006,age:.0020,an:1,text:'a dense maze'},
   {name:'Spots',F:.0380,K:.0610,fj:.002,kj:.0005,age:.0010,an:0,F2:.0367,K2:.0649,text:'stripes that break into dots as it matures'},
-  {name:'Net',  F:.0390,K:.0580,fj:.002,kj:.0005,age:.0015,an:0,text:'a mesh with round holes'}];
+  {name:'Net',  F:.0390,K:.0580,fj:.002,kj:.0005,age:.0015,an:0,text:'a mesh with round holes'},
+  {name:'Ripples',F:.0370,K:.0600,fj:.0015,kj:.0004,age:.0015,an:1,text:'rippling bands'},
+  {name:'Threads',F:.0340,K:.0618,fj:.0012,kj:.0003,age:.0010,an:0,text:'fine, branching threads'}];
 const MATS=['Free','Rings','Sunburst','Swirl'];
 const MAT_TEXT=['','that settle into rings','that line up in rays','that turn into a swirl'];
 const DEATHS=['Dissolve','Age out','Bleach'];
@@ -164,10 +184,17 @@ const PALS=[
   {ep:'aurea',   ink:[1,.76,.24],  hot:[1,.96,.85],  old:[.78,.71,.56]},
   {ep:'viridis', ink:[.27,.89,.60],hot:[.89,1,.94],  old:[.65,.75,.68]},
   {ep:'violacea',ink:[.65,.48,1],  hot:[.94,.90,1],  old:[.70,.66,.77]},
-  {ep:'rosea',   ink:[1,.44,.78],  hot:[1,.89,.96],  old:[.78,.65,.72]}];
+  {ep:'rosea',   ink:[1,.44,.78],  hot:[1,.89,.96],  old:[.78,.65,.72]},
+  // Morphogen's palettes, each with its own dish; Kale, Ink and Clay are dark ink on a light dish (alt: their color on a dark dish)
+  {ep:'corallina',   ink:[1,.56,.44],  hot:[1,.9,.85],   old:[.78,.62,.56], dish:[.045,.12,.16]},
+  {ep:'florens',     ink:[.96,.71,.82],hot:[1,.95,.97],  old:[.8,.66,.72],  dish:[.09,.066,.1]},
+  {ep:'flavida',     ink:[.87,.9,.54], hot:[.98,1,.88],  old:[.72,.74,.58], dish:[.11,.122,.098]},
+  {ep:'oleracea',    ink:[.18,.29,.14],hot:[.36,.54,.25],old:[.45,.5,.38],  dish:[.925,.933,.89], light:1,alt:[.45,.72,.32],acc:[.36,.54,.25]},
+  {ep:'atramentaria',ink:[.11,.11,.12],hot:[.47,.45,.42],old:[.55,.53,.5],  dish:[.953,.941,.914],light:1,alt:[.8,.8,.78],acc:[.47,.45,.42]},
+  {ep:'argillacea',  ink:[.54,.23,.13],hot:[.75,.42,.26],old:[.6,.45,.38],  dish:[.937,.894,.824],light:1,alt:[.88,.5,.32],acc:[.75,.42,.26]}];
 const ARMS=['three','four','five','six','seven'];
 // gene: name, number of values, how often it mutates
-const GENES=[['body plan',5,.8],['species',4,1.3],['pattern',4,1],['death',3,1],['color',6,2],['arms',5,1.5],['twist',36,1],['lobes',36,1],['size',36,.8],['phase',36,0],['feed',36,.6],['kill',36,.6]];
+const GENES=[['body plan',15,.8],['species',6,1.3],['pattern',4,1],['death',3,1],['color',12,2],['arms',5,1.5],['twist',36,1],['lobes',36,1],['size',36,.8],['phase',36,0],['feed',36,.6],['kill',36,.6]];
 function rng(seed){let a=seed>>>0||1;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const hashStr=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;};
 const encode=G=>'1'+G.map(d=>d.toString(36)).join('');
@@ -180,20 +207,40 @@ function decode(G){const P=PLANS[G[0]],S=SPECIES[G[1]],t=G[6]/35*2-1,sz=G[8]/35;
   return{G,code:encode(G),plan:G[0],P,species:G[1],S,mat:S.an?G[2]:0,death:G[3],pal:PALS[G[4]],arms:3+G[5],
     twist:Math.sign(t||1)*(.35+Math.abs(t)*1.25),lobe:.32+G[7]/35*.3,Rm:P.rm[0]+(P.rm[1]-P.rm[0])*sz,ph:G[9]/35*6.283,
     F:S.F+(G[10]/35-.5)*S.fj,K:S.K+(G[11]/35-.5)*S.kj,name:P.genus+' '+PALS[G[4]].ep};}
+// in a shared dish each body is smaller and sits to one side (0 left, 1 right)
+const place=(g,shared,side)=>shared?{...g,Rm:g.Rm*.67,cx:side?.16:-.16,cy:side?-.03:.03}:{...g,cx:0,cy:0};
 // where a plan plants its seed (one, or two for the ring), and where its spores rest
-function seedPts(g){if(g.plan===4){const rc=g.Rm*.72;return[.5+Math.cos(g.ph)*rc,.5+Math.sin(g.ph)*rc,.5-Math.cos(g.ph)*rc,.5-Math.sin(g.ph)*rc];}return[.5,.5,-1,-1];}
-function sporePts(g){const r=rng(hashStr(g.code)),out=[];
+// points well inside a Morphogen-shaped body (uv); the first is where it is seeded (Double ring: the first two)
+const cellsOf=(n,R,ph)=>[...Array(n)].map((_,i)=>{const rr=R*.86*Math.sqrt((i+.5)/n)*(1+.12*Math.sin(i*2.3+ph*3)),a=i*2.39996+ph+.35*Math.sin(i*1.7+ph*5);return[rr*Math.cos(a),rr*Math.sin(a)];});
+function anchors(g){const R=g.Rm,X=.5+g.cx,Y=.5+g.cy,c=Math.cos(g.ph),s=Math.sin(g.ph),W=(lx,ly)=>[X+lx*c-ly*s,Y+lx*s+ly*c],P=[],ls=(g.lobe-.32)/.3;
+  if(g.plan===5){const L=R*1.8;for(const t of[.03,.3,.55,.8]){const x=-L/2+t*L;P.push(W(x,.1*g.twist*x*x/R));}}
+  else if(g.plan===6){const tm=(1.3+(g.arms-3)*.3)*6.2832,b=R*.95/tm,d=Math.sign(g.twist);P.push([X,Y]);for(const f of[.45,.65,.85]){const th=f*tm,a=d*(th+g.ph);P.push([X+Math.cos(a)*b*th,Y+Math.sin(a)*b*th]);}}
+  else if(g.plan===7){const L=R*.95,fr=(.8+(g.arms-3)*.35)*Math.PI/L,A=R*(.12+.3*ls);for(const x of[0,-.5*L,.5*L,.25*L])P.push(W(x,A*Math.sin(x*fr+g.twist)));}
+  else if(g.plan===8){const C=cellsOf(g.arms*2+2,R,g.ph),M=[];
+    for(let i=0;i<C.length;i++)for(let j=i+1;j<C.length;j++){const m=[(C[i][0]+C[j][0])/2,(C[i][1]+C[j][1])/2],d=Math.hypot(m[0]-C[i][0],m[1]-C[i][1]);
+      if(C.every((k,n)=>n===i||n===j||Math.hypot(m[0]-k[0],m[1]-k[1])>d+R*.02))M.push(m);}
+    M.sort((a,b)=>Math.hypot(...a)-Math.hypot(...b));P.push(...[M[0],...M.filter(m=>Math.hypot(...m)>R*.35).slice(0,3)].map(m=>[X+m[0],Y+m[1]]));}
+  else if(g.plan===9){const r0=R*.52,r1=R*(.38+.12*ls),r2=R*.3,x1=(r0+r1)*.88,x2=x1+(r1+r2)*.88,three=g.arms>5.5,off=(three?x2:x1)/2;
+    P.push(W(-off,0),W(x1-off,R*.06*g.twist),three?W(x2-off,-R*.05*g.twist):W(-off+r0*.4,r0*.3),W(-off-r0*.35,-r0*.3));}
+  else if(g.plan===10){const rc=R*.7,h=Math.PI-(.35+1.1*ls);for(const f of[0,.4,-.4,.7]){const a=g.ph+Math.PI+f*h;P.push([X+Math.cos(a)*rc,Y+Math.sin(a)*rc]);}}
+  else if(g.plan===11){const L=R*.82,bw=g.twist*R*.22,n=g.arms;for(let i=0;i<n;i++){const t=i/(n-1),x=-L+2*L*t;P.push(W(x,bw*(1-x*x/(L*L))));}}
+  else if(g.plan===12){const R1=R*.86,R2=R1*(.45+.2*ls);for(const[r,a]of[[R1,g.ph],[R2,g.ph+Math.PI],[R1,g.ph+2.2],[R1,g.ph-2.2],[R2,g.ph+1.4]])P.push([X+Math.cos(a)*r,Y+Math.sin(a)*r]);}
+  else{P.push([X,Y]);for(let i=0;i<3;i++){const a=g.ph+.5+i*2.094;P.push([X+Math.cos(a)*R*.38,Y+Math.sin(a)*R*.38]);}}
+  return P;}
+function seedPts(g){if(g.plan>=5){const A=anchors(g);return g.plan===12?[...A[0],...A[1]]:[...A[0],-1,-1];}const X=.5+g.cx,Y=.5+g.cy;if(g.plan===4){const rc=g.Rm*.72;return[X+Math.cos(g.ph)*rc,Y+Math.sin(g.ph)*rc,X-Math.cos(g.ph)*rc,Y-Math.sin(g.ph)*rc];}return[X,Y,-1,-1];}
+function sporePts(g){const X=.5+g.cx,Y=.5+g.cy;const r=rng(hashStr(g.code)),out=[];
+  if(g.plan>=5){const A=anchors(g).slice(g.plan===12?2:1);for(let i=0;i<3;i++){const p=A[i%A.length];out.push(p[0]+(r()-.5)*.012,p[1]+(r()-.5)*.012,r()*6.283);}return out;}
   for(let i=0;i<3;i++){let x,y,a=g.ph+i*2.094+r()*.8;
-    if(g.plan===4){const rc=g.Rm*.72;x=.5+Math.cos(a)*rc;y=.5+Math.sin(a)*rc;}
-    else if(g.plan===1){const s=i%2?1:-1,d=g.Rm*.45*s,b=r()*6.283,q=g.Rm*.22*r();x=.5+Math.cos(g.ph)*d+Math.cos(b)*q;y=.5+Math.sin(g.ph)*d+Math.sin(b)*q;}
-    else{const d=g.Rm*(g.plan===2?.12+r()*.08:.22+r()*.14);x=.5+Math.cos(a)*d;y=.5+Math.sin(a)*d;}
+    if(g.plan===4){const rc=g.Rm*.72;x=X+Math.cos(a)*rc;y=Y+Math.sin(a)*rc;}
+    else if(g.plan===1){const s=i%2?1:-1,d=g.Rm*.45*s,b=r()*6.283,q=g.Rm*.22*r();x=X+Math.cos(g.ph)*d+Math.cos(b)*q;y=Y+Math.sin(g.ph)*d+Math.sin(b)*q;}
+    else{const d=g.Rm*(g.plan===2?.12+r()*.08:.22+r()*.14);x=X+Math.cos(a)*d;y=Y+Math.sin(a)*d;}
     out.push(x,y,r()*6.283);}
   return out;}
 
 // ---- The schedule at a point u (0 to 1) in a life ----
 const sm=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t);};
 function sched(u,g){
-  const grow=sm((u-.05)/.40),age=sm((u-.65)/.15),die=Math.min(1,Math.max(0,(u-.8)/.145)),g0=g.plan===4?.05:.035/g.Rm;
+  const grow=sm((u-.05)/.40),age=sm((u-.65)/.15),die=Math.min(1,Math.max(0,(u-.8)/.145)),g0=g.plan===4||g.plan===12?.05:.035/g.Rm;
   const bleach=g.death===2;
   return{
     F:g.S.F2?g.F+(g.S.F2-g.S.F)*sm((u-.28)/.16):g.F,K:g.S.K2?g.K+(g.S.K2-g.S.K)*sm((u-.28)/.16):g.K,
@@ -220,14 +267,18 @@ const NOISE='float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5
 
 // One Gray-Scott step. r: food A, g: B (the marks), b: when this spot first filled in (life fraction + .001).
 const SIM=`#version 300 es
-precision highp float;out vec4 o;uniform sampler2D s;
-uniform sampler2D env;uniform float N,plan,Rm,arms,twist,lobe,ph,grow,F,K,dk,die,ds,dR,seedR,u,an,dm;uniform vec4 sd;
+precision highp float;out vec4 o;uniform sampler2D s,env,eco;uniform float N,u,EC,sea;uniform vec2 lt;
+// per organism (0 is the one on the card, 1 its rival): a plan,Rm,arms,twist; b lobe,ph,grow,an; c F,K,dk,die; d ds,dR,seedR,dm; p center x,y, alive
+uniform vec4 Oa[2],Ob[2],Oc[2],Od[2],Op[2],sd[2];
 ${NOISE}
 const float PI=3.14159265;
 float wrapA(float x){return mod(x+PI,2.*PI)-PI;}
 vec4 at(ivec2 c){return texelFetch(s,clamp(c,ivec2(0),ivec2(int(N)-1)),0);}
 // The body plan: x is how far inside the outline (uv units), y is the growth coordinate (0 at the seed, 1 at the far tips).
-vec2 body(vec2 q){float r=length(q),a=atan(q.y,q.x),n=vn(q*10.+ph)-.5;
+vec2 rot(vec2 q,float a){float c=cos(a),s=sin(a);return vec2(c*q.x+s*q.y,-s*q.x+c*q.y);}
+vec2 cellAt(int i,float nc,float Rm,float ph){float fi=float(i),rr=Rm*.86*sqrt((fi+.5)/nc)*(1.+.12*sin(fi*2.3+ph*3.)),a=fi*2.39996+ph+.35*sin(fi*1.7+ph*5.);return rr*vec2(cos(a),sin(a));}
+vec2 body(vec2 q,vec4 oa,vec4 ob){float plan=oa.x,Rm=oa.y,arms=oa.z,twist=oa.w,lobe=ob.x,ph=ob.y;
+  float r=length(q),a=atan(q.y,q.x),n=vn(q*10.+ph)-.5;
   if(plan<.5){float e=Rm*(1.-lobe*.5*(1.-cos(arms*a+twist*r*12.+ph)))*(1.+.1*n);return vec2(e-r,r/Rm);}
   if(plan<1.5){vec2 d=vec2(cos(ph),sin(ph))*Rm*.45;float rr=Rm*.55*(1.+.05*cos(arms*2.*a+twist*r*10.))*(1.+.1*n);
     return vec2(max(rr-length(q-d),rr-length(q+d)),r/Rm);}
@@ -235,52 +286,107 @@ vec2 body(vec2 q){float r=length(q),a=atan(q.y,q.x),n=vn(q*10.+ph)-.5;
     float len=Rm*(.7+.3*hs(vec2(id,floor(ph*10.)))),w=Rm*(.055+.075*(1.-r/Rm));
     return vec2(max(Rm*.24*(1.+.2*n)-r,min(w-r*sin(dd),len-r)),r/Rm);}
   if(plan<3.5){float e=Rm*(.74+.13*cos(2.*a+ph)+.08*cos(3.*a+2.*ph)+.06*cos(arms*a+3.*ph+twist*r*8.))*(1.+.12*n);return vec2(e-r,r/Rm);}
-  float rc=Rm*.72,hw=Rm*(.15+.03*cos(arms*a+ph))*(1.+.15*n);
-  return vec2(hw-abs(r-rc),min(abs(wrapA(a-ph)),abs(wrapA(a-ph-PI)))/(PI*.5));}
+  if(plan<4.5){float rc=Rm*.72,hw=Rm*(.15+.03*cos(arms*a+ph))*(1.+.15*n);
+    return vec2(hw-abs(r-rc),min(abs(wrapA(a-ph)),abs(wrapA(a-ph-PI)))/(PI*.5));}
+  float ls=(lobe-.32)/.3;
+  // Veined leaf: a curved midrib from the base, side veins that sweep forward and taper; grows up the midrib, then out each vein
+  if(plan<5.5){vec2 l=rot(q,ph);float L=Rm*1.8,x0=-L*.5,tm=clamp((l.x-x0)/L,0.,1.),xm=x0+tm*L,best=Rm*(.075-.03*tm)-length(l-vec2(xm,.1*twist*xm*xm/Rm)),gy=tm*.62;int nv=int(arms)+1;
+    for(int i=0;i<8;i++){if(i>=nv)break;float t=.12+.78*(float(i)+.5)/float(nv),sd=mod(float(i),2.)*2.-1.,bx=x0+t*L,an=sd*(.6+lobe*1.1),len=Rm*(.28+.62*sin(PI*(t*.8+.12)))*(.9+.2*hs(vec2(float(i),ph)));
+      vec2 dv=vec2(cos(an),sin(an)),pq=l-vec2(bx,.1*twist*bx*bx/Rm);float sl=clamp(dot(pq,dv),0.,len),dd=Rm*(.058-.025*sl/len)-length(pq-dv*sl);if(dd>best){best=dd;gy=t*.62+.38*sl/len;}}
+    return vec2(best,gy);}
+  // Spiral arm: one band winding out from a small core, widening as it goes
+  if(plan<6.5){float tm=(1.3+(arms-3.)*.3)*2.*PI,b=Rm*.95/tm,aa=mod(sign(twist)*a-ph,2.*PI),k=floor((r/b-aa)/(2.*PI)+.5),best=Rm*.1-r,gy=0.;
+    for(int j=-1;j<=1;j++){float th=aa+2.*PI*(k+float(j));if(th<0.||th>tm)continue;float d=Rm*(.05+.035*th/tm)*(1.+.1*n)-abs(r-b*th);if(d>best){best=d;gy=th/tm;}}
+    return vec2(best,gy);}
+  // Ribbon: a long, tapering band in waves, growing out both ways from the middle
+  if(plan<7.5){vec2 l=rot(q,ph);float L=Rm*.95,fr=(.8+(arms-3.)*.35)*PI/L,A=Rm*(.12+.3*ls),yc=A*sin(l.x*fr+twist),sl=A*fr*cos(l.x*fr+twist),ex=clamp(abs(l.x)/L,0.,1.);
+    return vec2(min((Rm*.105*sqrt(max(0.,1.-pow(ex,4.)))+.004)*(1.+.1*n)-abs(l.y-yc)/sqrt(1.+sl*sl),L-abs(l.x)),abs(l.x)/L);}
+  // Cracks: the walls between uneven cells inside a rim, spreading out from near the middle
+  if(plan<8.5){float nc=arms*2.+2.,d1=9.,d2=9.;for(int i=0;i<16;i++){if(float(i)>=nc)break;float d=length(q-cellAt(i,nc,Rm,ph));if(d<d1){d2=d1;d1=d;}else if(d<d2)d2=d;}
+    float w=Rm*.055*(1.+.15*n);return vec2(min(max(w-(d2-d1)*.5,w-abs(r-Rm*.92)),Rm*.92+w-r),max(0.,r-Rm*.3)/(Rm*.7));}
+  // Dividing cell: two or three round cells joined by pinched waists, growing from the first
+  if(plan<9.5){vec2 l=rot(q,ph);float r0=Rm*.52,r1=Rm*(.38+.12*ls),r2=Rm*.3,x1=(r0+r1)*.88,x2=x1+(r1+r2)*.88,three=arms>5.5?1.:0.,span=three>.5?x2:x1,off=span*.5,s=Rm*.05;
+    float k=exp((r0-length(l-vec2(-off,0.)))/s)+exp((r1-length(l-vec2(x1-off,Rm*.06*twist)))/s)+three*exp((r2-length(l-vec2(x2-off,-Rm*.05*twist)))/s);
+    return vec2(s*log(k)+.006*n,length(l-vec2(-off,0.))/(span+(three>.5?r2:r1)));}
+  // Crescent: a ring with an opening, thick at the back and thin at its two horns; grows from the back toward both horns
+  if(plan<10.5){float rc=Rm*.7,hf=PI-(.35+1.1*ls),ab=abs(wrapA(a-ph-PI)),e=clamp(ab/hf,0.,1.),hw=Rm*(.12+.05*abs(twist))*sqrt(max(0.,1.-e*e*e))+.005;
+    return vec2(min(hw*(1.+.12*n)-abs(r-rc),(hf-ab)*rc),e);}
+  // Archipelago: islands of falling size along a bowed path, joined by a thin bridge; grows from the largest
+  if(plan<11.5){vec2 l=rot(q,ph);float L=Rm*.82,bw=twist*Rm*.22,ex=clamp(l.x,-L,L),best=min(Rm*.05-abs(l.y-bw*(1.-ex*ex/(L*L))),L-abs(l.x));int ni=int(arms);
+    for(int i=0;i<7;i++){if(i>=ni)break;float t=float(i)/float(ni-1),cx=-L+2.*L*t;vec2 d=l-vec2(cx,bw*(1.-cx*cx/(L*L)));float th=atan(d.y,d.x);
+      best=max(best,Rm*(.31-.17*t)*(1.+.2*sin(3.*th+ph+float(i))+.1*sin(5.*th+2.*float(i)))-length(d));}
+    return vec2(best,(l.x+L)/(2.*L));}
+  // Double ring: two rings, one inside the other, each grown both ways around from its own seed
+  if(plan<12.5){float R1=Rm*.86,R2=R1*(.45+.2*ls),hw=Rm*(.08+.015*cos(arms*a+ph))*(1.+.15*n),d1=hw-abs(r-R1),d2=hw-abs(r-R2);
+    return d1>d2?vec2(d1,abs(wrapA(a-ph))/PI):vec2(d2,abs(wrapA(a-ph-PI))/PI);}
+  // Coastline: a filled body with a ragged, many-bayed edge
+  if(plan<13.5){float v=1.;for(int k=1;k<=8;k++){float fk=float(k);v+=(.2+.1*sin(fk*1.7+ph*2.3))*pow(fk,-.95)*sign(sin(fk*2.9+ph*1.3)+.01)*sin(fk*a+fk*ph*.7+fk*fk*.3);}
+    float e=Rm*clamp(v*.8,.3,1.15)*(1.+.05*n);return vec2(e-r,r/e);}
+  // Scalloped: a round body with petal-like scallops, small scallops on the large ones
+  float nn=arms+2.,e=Rm*(.66+.3*abs(cos(nn*(a+ph)*.5))+.07*abs(cos((nn*2.+floor(lobe*5.))*(a+ph*1.7)*.5)))*(1.+.06*n);
+  return vec2(e-r,r/e);}
 // Maturity: food spreads faster along u, so stripes line up across it (1 rings, 2 rays, 3 swirl)
-vec2 dirAt(vec2 q){float r=length(q)+1e-4;vec2 o=q/r,t=vec2(-o.y,o.x);return dm<1.5?o:dm<2.5?t:normalize(o+t);}
-void main(){ivec2 c=ivec2(gl_FragCoord.xy);vec4 C=at(c);
-  vec2 e1=at(c+ivec2(1,0)).rg,e2=at(c-ivec2(1,0)).rg,e3=at(c+ivec2(0,1)).rg,e4=at(c-ivec2(0,1)).rg;
-  vec2 c1=at(c+ivec2(1,1)).rg,c2=at(c-ivec2(1,1)).rg,c3=at(c+ivec2(1,-1)).rg,c4=at(c+ivec2(-1,1)).rg;
-  vec2 lap=.2*(e1+e2+e3+e4)+.05*(c1+c2+c3+c4)-C.rg;
-  vec2 q=(vec2(c)+.5)/N-.5;
-  if(an>0.){vec2 dx=e1+e2-2.*C.rg,dy=e3+e4-2.*C.rg,dxy=(c1+c2-c3-c4)*.25,w=dirAt(q);
-    vec2 lu=w.x*w.x*dx+2.*w.x*w.y*dxy+w.y*w.y*dy,ln=dx+dy-lu;lap.r=mix(lap.r,.2*(1.9*lu.r+.1*ln.r),an);}
-  vec2 b=body(q);
-  float inside=smoothstep(-3./N,3./N,b.x)*smoothstep(-.025,.025,grow-b.y);
+vec2 dirAt(vec2 q,float dm){float r=length(q)+1e-4;vec2 o=q/r,t=vec2(-o.y,o.x);return dm<1.5?o:dm<2.5?t:normalize(o+t);}
+// one organism here: how far inside its body (x), its kill rate (y) and its feed rate (z)
+vec3 organism(bool first,vec4 oa,vec4 ob,vec4 oc,vec4 od,vec2 op,vec2 q0,vec4 E){vec2 q=q0-op;
+  // far from a shared body nothing can live, so skip the work
+  if(EC>0.&&length(q)>oa.y*1.25&&E.b+E.r<.01)return vec3(0.,oc.y+.07,oc.x);
+  vec2 b=body(q,oa,ob);float ph=ob.y,die=oc.w,ds=od.x,dR=od.y;
+  float inside=smoothstep(-3./N,3./N,b.x)*smoothstep(-.025,.025,ob.z-b.y);
   // touch: r food a finger laid down, g wounds (they heal as g fades), b where a spore was planted, a its seed
-  vec4 E=texture(env,q+.5);inside=max(inside,max(E.b,smoothstep(.2,.45,E.r)));
+  if(first)inside=max(inside,max(E.b,smoothstep(.2,.45,E.r)));
   // a faint, fixed unevenness in the tissue, so patterns that start out uniform (Net) can break up
-  float kk=K+dk+.06*(1.-inside)+.0016*(vn(q*48.+ph)-.5)+.09*E.g,ff=F+.006*E.r;
+  float kk=oc.y+oc.z+.06*(1.-inside)+.0016*(vn(q*48.+ph)-.5)+.09*E.g;
   // gentle deaths, by progress die (0 to 1)
   if(die>0.){
     if(ds<.5)kk+=.004*die+.02*smoothstep(1.-1.25*die-.06,1.-1.25*die+.06,vn(q*9.+ph));
     else if(ds<1.5)kk+=.014*smoothstep(dR-.05,dR+.05,b.y+.14*(vn(q*16.+ph)-.5));
     else{float cr=(die-.35)/.6*1.1;if(cr>0.)kk+=.03*(1.-smoothstep(cr-.05,cr+.05,vn(q*38.+ph)));}
     kk+=.03*smoothstep(.93,.99,die);}
-  float A=C.r,B=C.g,rx=A*B*B;A+=lap.r+ff*(1.-A)-rx;B+=.5*lap.g+rx-(kk+ff)*B;
-  vec2 p=q+.5;if(length(p-sd.xy)<seedR||(sd.z>=0.&&length(p-sd.zw)<seedR)||E.a>.5)B=1.;
+  return vec3(inside,kk,oc.x+.006*E.r);}
+void main(){ivec2 c=ivec2(gl_FragCoord.xy);vec4 C=at(c);
+  vec4 e1=at(c+ivec2(1,0)),e2=at(c-ivec2(1,0)),e3=at(c+ivec2(0,1)),e4=at(c-ivec2(0,1));
+  vec4 c1=at(c+ivec2(1,1)),c2=at(c-ivec2(1,1)),c3=at(c+ivec2(1,-1)),c4=at(c+ivec2(-1,1));
+  vec4 lap=.2*(e1+e2+e3+e4)+.05*(c1+c2+c3+c4)-C;
+  vec2 q=(vec2(c)+.5)/N-.5;vec4 E=texture(env,q+.5);
+  bool two=Op[1].z>.5;vec3 m=organism(true,Oa[0],Ob[0],Oc[0],Od[0],Op[0].xy,q,E),w=vec3(0.,1.,Oc[0].x);if(two)w=organism(false,Oa[1],Ob[1],Oc[1],Od[1],Op[1].xy,q,E);
+  float an=Ob[0].w*(EC>0.?m.x:1.);
+  if(an>0.){float dx=e1.r+e2.r-2.*C.r,dy=e3.r+e4.r-2.*C.r,dxy=(c1.r+c2.r-c3.r-c4.r)*.25;vec2 d=dirAt(q-Op[0].xy,Od[0].w);
+    float lu=d.x*d.x*dx+2.*d.x*d.y*dxy+d.y*d.y*dy,ln=dx+dy-lu;lap.r=mix(lap.r,.2*(1.9*lu+.1*ln),an);}
+  // the ecosystem: soil that tissue uses up and remains enrich, light that circles the dish, seasons; each gives way where the other is thick
+  float dF=0.;
+  if(EC>0.){float soil=texture(eco,q+.5).r,lit=.5+.5*dot(normalize(q+1e-5),lt)*smoothstep(0.,.25,length(q)),dK=.0015*max(0.,-sea);
+    dF=.003*(soil-1.)+.0008*sea+.0015*(lit-.5);m.y+=dK+.035*smoothstep(.08,.25,C.a);w.y+=dK+.035*smoothstep(.08,.25,C.g);}
+  float f1=m.z+dF,f2=w.z+dF,fa=two?mix(f1,f2,w.x/(m.x+w.x+1e-3)):f1;
+  float A=C.r,B=C.g,Rv=C.a,rx=A*B*B,ry=A*Rv*Rv;
+  A+=lap.r+fa*(1.-A)-rx-ry;B+=.5*lap.g+rx-(m.y+f1)*B;Rv=two?Rv+.5*lap.a+ry-(w.y+f2)*Rv:0.;
+  vec2 p=q+.5;
+  if(length(p-sd[0].xy)<Od[0].z||(sd[0].z>=0.&&length(p-sd[0].zw)<Od[0].z)||E.a>.5)B=1.;
+  if(two&&(length(p-sd[1].xy)<Od[1].z||(sd[1].z>=0.&&length(p-sd[1].zw)<Od[1].z)))Rv=1.;
   float bt=C.b;if(B>.25&&bt<=0.)bt=u+.001;if(B<.05)bt=0.;
-  o=vec4(clamp(A,0.,1.),clamp(B,0.,1.),bt,1.);}`;
+  o=vec4(clamp(A,0.,1.),clamp(B,0.,1.),bt,clamp(Rv,0.,1.));}`;
 
 // Shade: the marks as glowing tubes; young tissue runs hot at the tips, then settles into the body color.
 const SHADE=`#version 300 es
-precision highp float;in vec2 v;out vec4 o;uniform sampler2D s;uniform float N,u,pale,fade,bone;uniform vec3 ink,hot,old;
+precision highp float;in vec2 v;out vec4 o;uniform sampler2D s;uniform float N,u,pale,fade,bone,EC,pale2,fade2,bone2,LT;uniform vec3 ink,hot,old,ink2,old2;
 ${NOISE}
 vec4 fld(vec2 uv){vec2 p=uv*N-.5,f=fract(p);ivec2 i=ivec2(floor(p)),m=ivec2(int(N)-1);
   vec4 a=texelFetch(s,clamp(i,ivec2(0),m),0),b=texelFetch(s,clamp(i+ivec2(1,0),ivec2(0),m),0),
        c=texelFetch(s,clamp(i+ivec2(0,1),ivec2(0),m),0),d=texelFetch(s,clamp(i+ivec2(1,1),ivec2(0),m),0);
   return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
+// a tube of tissue: color (premultiplied) and how much it covers; on a light dish the core goes a shade darker instead of lighter
+vec4 tube(float B,vec3 col,float pale){float band=smoothstep(.06,.11,B)*(1.-smoothstep(.17,.25,B));
+  band*=.75+.25*smoothstep(.15,.3,vn(v*90.));
+  float core=1.-clamp(abs(B-.135)/.045,0.,1.),fill=smoothstep(.2,.32,B)*.16;
+  vec3 hi=LT>0.?-col*.45:vec3(1.,.98,.95);
+  return vec4(col*(band+fill)+hi*core*band*.35*(1.-pale*.6),clamp(band+fill,0.,1.));}
 void main(){vec4 t=fld(v);float B=t.g;
   float young=t.b>0.?1.-clamp((u-t.b)/.06,0.,1.):0.;
   vec3 col=mix(ink,hot,young*.85);
   col=mix(col,old,clamp(pale/.55,0.,1.)*.8);col=mix(col,vec3(.91,.89,.85),clamp((pale-.55)/.45,0.,1.)*bone);
-  float band=smoothstep(.06,.11,B)*(1.-smoothstep(.17,.25,B));
-  band*=.75+.25*smoothstep(.15,.3,vn(v*90.));
-  float core=1.-clamp(abs(B-.135)/.045,0.,1.);
-  float fill=smoothstep(.2,.32,B)*.16;
-  vec3 e=col*(band+fill)+vec3(1.,.98,.95)*core*band*.35*(1.-pale*.6);
-  o=vec4(e*fade,1.);}`;
+  vec4 e=tube(B,col,pale)*fade;
+  if(EC>0.){vec3 c2=mix(ink2,old2,clamp(pale2/.55,0.,1.)*.8);c2=mix(c2,vec3(.91,.89,.85),clamp((pale2-.55)/.45,0.,1.)*bone2);e+=tube(t.a,c2,pale2)*fade2;}
+  o=vec4(e.rgb,min(1.,e.a));}`;
 
 // Touch field (128 square): fades what fingers laid down and adds this frame's brushes (x, y, radius; kind, strength)
 const ENV=`#version 300 es
@@ -289,6 +395,15 @@ void main(){vec4 c=texture(e,v)*dk;
   for(int i=0;i<8;i++){if(i>=n)break;float d=length(v-br[i].xy),f=1.-smoothstep(br[i].z*.45,br[i].z,d),s=bt[i].y;
     if(bt[i].x<.5)c.r=min(1.,c.r+f*s);else if(bt[i].x<1.5)c.g=min(1.,c.g+f*s);else{c.b=max(c.b,f);c.a=max(c.a,step(d,br[i].z*.3));}}
   o=c;}`;
+// Soil (128 square): living tissue uses it up, dying tissue leaves remains that enrich it, and it slowly returns to normal
+const ECO=`#version 300 es
+precision highp float;in vec2 v;out vec4 o;uniform sampler2D e,s;uniform float N,dt,d1,d2;
+void main(){float soil=texture(e,v).r;ivec2 p=ivec2(v*N);vec2 B=vec2(0);
+  for(int j=0;j<4;j++)B+=texelFetch(s,clamp(p+ivec2(j&1,j>>1)*2-1,ivec2(0),ivec2(int(N)-1)),0).ga*.25;
+  soil-=dt*.06*smoothstep(.08,.25,B.x+B.y)*max(0.,soil-.45);
+  soil+=dt*.35*(d1*smoothstep(.04,.2,B.x)+d2*smoothstep(.04,.2,B.y));
+  soil+=dt*.04*(1.-soil);
+  o=vec4(clamp(soil,.45,1.7),0,0,1);}`;
 const DOWN=`#version 300 es
 precision highp float;in vec2 v;out vec4 o;uniform sampler2D s;uniform vec2 px;
 void main(){o=.25*(texture(s,v+px*vec2(-1,-1))+texture(s,v+px*vec2(1,-1))+texture(s,v+px*vec2(-1,1))+texture(s,v+px*vec2(1,1)));}`;
@@ -299,20 +414,27 @@ void main(){vec4 c=texture(s,v)*.227;
 
 // Composite: the dish, the marks, their glow, the seed's pulse and the spores, cut to a round dish
 const COMP=`#version 300 es
-precision highp float;in vec2 v;out vec4 o;uniform sampler2D T,G,E;uniform float glow,seedA,sporeA,now,D,sel;uniform vec3 ink,hot;uniform vec3 sp[3];uniform vec4 sd;
+precision highp float;in vec2 v;out vec4 o;uniform sampler2D T,G,E,Sl;uniform float glow,seedA,sporeA,now,D,sel,EC,LT;uniform vec3 dc;uniform vec2 lt;uniform vec3 ink,hot;uniform vec3 sp[3];uniform vec4 sd;
+// glows add light on a dark dish; on a light dish they lay down ink
+vec3 put(vec3 c,vec3 col,float a){return LT>0.?mix(c,col*.85,clamp(a,0.,1.)):c+col*a;}
 float pt(vec2 c,float a,float b){vec2 d=v-c;float dd=dot(d,d);return .9*exp(-dd/a)+.25*exp(-dd/b);}
 void main(){vec2 q=v-.5;float r=length(q);
   float px=1./D,mask=1.-smoothstep(.485-px,.485+px,r);
-  vec3 dish=vec3(.035,.04,.05)+vec3(.025,.028,.032)*(1.-smoothstep(0.,.5,r));
-  dish+=vec3(.08)*(1.-smoothstep(0.,2.5*px,abs(r-.478)));
-  vec4 en=texture(E,v);
-  vec3 c=dish*(1.-.35*en.g)+mix(ink,hot,.3)*en.r*.09+texture(T,v).rgb*(1.-.3*en.g)+texture(G,v).rgb*glow*1.6;
+  vec3 dish=dc*(LT>0.?.94+.06*(1.-smoothstep(0.,.5,r)):1.+.7*(1.-smoothstep(0.,.5,r)));
+  dish+=vec3(LT>0.?-.12:.08)*(1.-smoothstep(0.,2.5*px,abs(r-.478)));
+  vec4 en=texture(E,v);float lit=.5;
+  if(EC>0.){float so=texture(Sl,v).r;lit=.5+.5*dot(normalize(q+1e-5),lt)*smoothstep(0.,.25,r);
+    dish=LT>0.?dish*(.88+.12*min(so,1.))-vec3(.03,.05,.08)*max(0.,so-1.)+vec3(.02)*lit:dish*(.7+.3*min(so,1.))+vec3(.06,.04,.012)*max(0.,so-1.)+vec3(.022,.02,.016)*lit;}
+  vec4 tt=texture(T,v),gg=texture(G,v);
+  vec3 c=LT>0.?(dish*(1.-.35*en.g)*(1.-tt.a)+tt.rgb)*(1.-.22*gg.a*(1.-tt.a)*glow):dish*(1.-.35*en.g)+tt.rgb*(1.-.3*en.g)+gg.rgb*glow*1.6;
+  c=put(c,mix(ink,hot,.3),en.r*(LT>0.?.18:.09));
+  c*=1.+EC*.35*(lit-.5);
   float pulse=.75+.25*sin(now*3.);
   float s=pt(sd.xy,.00012,.0012);if(sd.z>=0.)s+=pt(sd.zw,.00012,.0012);
-  c+=mix(ink,hot,.6)*seedA*pulse*s;
+  c=put(c,mix(ink,hot,.6),seedA*pulse*s);
   for(int i=0;i<3;i++){vec2 d=v-sp[i].xy;float dd=dot(d,d),pp=.7+.3*sin(now*2.2+sp[i].z),on=float(i)==sel?1.:0.;
-    c+=mix(ink,hot,.55)*sporeA*pp*(1.6*exp(-dd/.000035)+.45*exp(-dd/.0006));
-    c+=vec3(.9)*sporeA*on*exp(-pow(sqrt(dd)-.022,2.)/.000006)*.8;}
+    c=put(c,mix(ink,hot,.55),sporeA*pp*(1.6*exp(-dd/.000035)+.45*exp(-dd/.0006)));
+    c=put(c,vec3(LT>0.?.12:.9),sporeA*on*exp(-pow(sqrt(dd)-.022,2.)/.000006)*.8);}
   o=vec4(c*mask,mask);}`;
 
 let P={};
@@ -328,18 +450,30 @@ function mkTex(w,h,float){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
   return{t,fb,w,h};}
-const sim=[],env=[],buf={};let cur=0,ec=0,D=0,quality=1,forceD=0;
-function initGL(){P={sim:compile(SIM),shade:compile(SHADE),down:compile(DOWN),blur:compile(BLUR),comp:compile(COMP),env:compile(ENV)};
+const sim=[],env=[],eco=[],buf={};let cur=0,ec=0,xc=0,D=0,quality=1,forceD=0;
+function initGL(){P={sim:compile(SIM),shade:compile(SHADE),down:compile(DOWN),blur:compile(BLUR),comp:compile(COMP),env:compile(ENV),eco:compile(ECO)};
   const q=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,q);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-  sim[0]=mkTex(N,N,true);sim[1]=mkTex(N,N,true);env[0]=mkTex(128,128,'h');env[1]=mkTex(128,128,'h');}
+  sim[0]=mkTex(N,N,true);sim[1]=mkTex(N,N,true);env[0]=mkTex(128,128,'h');env[1]=mkTex(128,128,'h');eco[0]=mkTex(128,128,'h');eco[1]=mkTex(128,128,'h');clearEco();}
 function sizeBuffers(){const css=cv.clientWidth||300,want=forceD||Math.min(1024,Math.round(css*Math.min(devicePixelRatio||1,3)*quality));
   if(want===D)return;D=want;cv.width=cv.height=D;
   for(const k of['T','G1','G2'])if(buf[k]){gl.deleteTexture(buf[k].t);gl.deleteFramebuffer(buf[k].fb);}
   buf.T=mkTex(D,D,false);const q=Math.max(64,D>>2);buf.G1=mkTex(q,q,false);buf.G2=mkTex(q,q,false);}
 const draw=()=>gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-function clearSim(){for(const s of sim){gl.bindFramebuffer(gl.FRAMEBUFFER,s.fb);gl.clearColor(1,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);}
+// a full clear empties the dish; otherwise only this organism's marks go, and its rival and the food stay
+function clearSim(full){if(!full)gl.colorMask(false,true,true,false);
+  for(const s of sim){gl.bindFramebuffer(gl.FRAMEBUFFER,s.fb);gl.clearColor(1,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);}gl.colorMask(true,true,true,true);
   for(const s of env){gl.bindFramebuffer(gl.FRAMEBUFFER,s.fb);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);}st.br=[];}
+function clearEco(){for(const s of eco){gl.bindFramebuffer(gl.FRAMEBUFFER,s.fb);gl.clearColor(1,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);}}
+function clearRival(){gl.colorMask(false,false,false,true);for(const s of sim){gl.bindFramebuffer(gl.FRAMEBUFFER,s.fb);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);}gl.colorMask(true,true,true,true);}
+function ecoPass(dt){const S=P.eco,R=st.r;gl.useProgram(S.p);gl.viewport(0,0,128,128);gl.bindFramebuffer(gl.FRAMEBUFFER,eco[1-xc].fb);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,sim[cur].t);gl.uniform1i(S.u.s,1);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,eco[xc].t);gl.uniform1i(S.u.e,0);
+  gl.uniform1f(S.u.N,N);gl.uniform1f(S.u.dt,dt);gl.uniform1f(S.u.d1,sched(Math.min(1,st.done/STEPS),st.g).die);
+  gl.uniform1f(S.u.d2,R&&R.done>=0?sched(Math.min(1,R.done/STEPS),R.g).die:0);draw();xc^=1;}
+// a year is two lives; the light goes once around the dish each life
+const SEASONS=['Spring','Summer','Autumn','Winter'];
+const yearAt=()=>(st.tot/(2*STEPS))%1,ecoSea=()=>Math.sin(yearAt()*6.2832),seasonName=()=>SEASONS[Math.floor(((yearAt()+.125)%1)*4)];
+const ecoLight=()=>{const a=st.tot/STEPS*6.2832;return[Math.cos(a),Math.sin(a)];};
 // one pass of the touch field; food fades over about 9 s and wounds close over about 1 s, then the tissue regrows into them, only while the life runs
 function envPass(dt,playing){const b=st.br.splice(0,8);if(!b.length&&!playing)return;const S=P.env,A=new Float32Array(32),B=new Float32Array(32);
   b.forEach((x,i)=>{A.set([x.x,x.y,x.r,0],i*4);B.set([x.t,x.s,0,0],i*4);});
@@ -348,19 +482,24 @@ function envPass(dt,playing){const b=st.br.splice(0,8);if(!b.length&&!playing)re
   gl.uniform4f(S.u.dk,playing?Math.exp(-dt/9):1,playing?Math.exp(-dt/1.2):1,1,playing?.6:1);draw();ec^=1;}
 
 // ---- State ----
-const st={br:[],shots:[],lastPlate:null,g:null,gen:1,tree:[],kids:[],sel:0,picked:false,spores:[],seeds:[],done:0,want:0,len:30,playing:true,shown:-1,lived:0,lenAt:30,mixed:false};
+const st={eco:false,r:null,tot:0,ecoShown:'',br:[],shots:[],lastPlate:null,g:null,gen:1,tree:[],kids:[],sel:0,picked:false,spores:[],seeds:[],done:0,want:0,len:20,playing:true,shown:-1,lived:0,lenAt:20,mixed:false};
 
-function runSteps(n){while(n>64){runSteps(64);n-=64;}if(n<=0)return;const S=P.sim,g=st.g,k=sched(st.done/STEPS,g),U=S.u;
-  gl.useProgram(S.p);gl.viewport(0,0,N,N);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(U.s,0);
-  const f={N,plan:g.plan,Rm:g.Rm,arms:g.arms,twist:g.twist,lobe:g.lobe,ph:g.ph,grow:k.grow,F:k.F,K:k.K,dk:k.dk,die:k.die,ds:g.death,dR:k.dR,seedR:k.seed,an:k.an,dm:g.mat};
-  for(const n in f)gl.uniform1f(U[n],f[n]);gl.uniform4fv(U.sd,st.seeds);
-  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,env[ec].t);gl.uniform1i(U.env,1);gl.activeTexture(gl.TEXTURE0);
-  for(let i=0;i<n;i++){gl.uniform1f(U.u,st.done/STEPS);gl.bindFramebuffer(gl.FRAMEBUFFER,sim[1-cur].fb);gl.bindTexture(gl.TEXTURE_2D,sim[cur].t);draw();cur^=1;st.done++;}}
+function runSteps(n){while(n>64){runSteps(64);n-=64;}if(n<=0)return;const S=P.sim,U=S.u,g=st.g,k=sched(st.done/STEPS,g),Rv=st.eco?st.r:null,on=!!Rv&&Rv.done>=0,rg=Rv?Rv.g:g,rk=sched(on?Math.min(1,Rv.done/STEPS):0,rg);
+  gl.useProgram(S.p);gl.viewport(0,0,N,N);
+  const o=(g,k,a)=>[[g.plan,g.Rm,g.arms,g.twist],[g.lobe,g.ph,k.grow,k.an],[k.F,k.K,k.dk,k.die],[g.death,k.dR,k.seed,g.mat],[g.cx,g.cy,a,0]],A=o(g,k,1),B=o(rg,rk,on?1:0);
+  ['Oa','Ob','Oc','Od','Op'].forEach((nm,i)=>gl.uniform4fv(U[nm],A[i].concat(B[i])));
+  gl.uniform4fv(U.sd,st.seeds.concat(Rv?Rv.seeds:[-9,-9,-1,-1]));gl.uniform1f(U.N,N);gl.uniform1f(U.EC,st.eco?1:0);gl.uniform1f(U.sea,ecoSea());gl.uniform2fv(U.lt,ecoLight());
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,env[ec].t);gl.uniform1i(U.env,1);
+  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,eco[xc].t);gl.uniform1i(U.eco,2);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(U.s,0);
+  for(let i=0;i<n;i++){gl.uniform1f(U.u,st.done/STEPS);gl.bindFramebuffer(gl.FRAMEBUFFER,sim[1-cur].fb);gl.bindTexture(gl.TEXTURE_2D,sim[cur].t);draw();cur^=1;st.done++;st.tot++;if(Rv)Rv.done++;}
+  if(Rv&&Rv.done>=STEPS)rivalNext();}
 
 function render(now){sizeBuffers();const g=st.g,u=Math.min(1,st.done/STEPS),k=sched(u,g),p=g.pal;
   let S=P.shade;gl.useProgram(S.p);gl.bindFramebuffer(gl.FRAMEBUFFER,buf.T.fb);gl.viewport(0,0,D,D);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,sim[cur].t);gl.uniform1i(S.u.s,0);gl.uniform1f(S.u.N,N);gl.uniform1f(S.u.u,u);
-  gl.uniform1f(S.u.pale,k.pale);gl.uniform1f(S.u.fade,k.fade);gl.uniform1f(S.u.bone,k.bone);gl.uniform3fv(S.u.ink,p.ink);gl.uniform3fv(S.u.hot,p.hot);gl.uniform3fv(S.u.old,p.old);draw();
+  gl.uniform1f(S.u.pale,k.pale);gl.uniform1f(S.u.fade,k.fade);gl.uniform1f(S.u.bone,k.bone);gl.uniform3fv(S.u.ink,p.ink);gl.uniform3fv(S.u.hot,p.hot);gl.uniform3fv(S.u.old,p.old);gl.uniform1f(S.u.LT,p.light?1:0);
+  const Rv=st.eco&&st.r&&st.r.done>=0?st.r:null,k2=Rv?sched(Math.min(1,Rv.done/STEPS),Rv.g):null;gl.uniform1f(S.u.EC,Rv?1:0);
+  if(Rv){gl.uniform1f(S.u.pale2,k2.pale);gl.uniform1f(S.u.fade2,k2.fade);gl.uniform1f(S.u.bone2,k2.bone);const q2=Rv.g.pal,dk=q2.light&&!p.light;gl.uniform3fv(S.u.ink2,dk?q2.alt:q2.ink);gl.uniform3fv(S.u.old2,dk?q2.alt.map(x=>x*.8):q2.old);}draw();
   const G1=buf.G1,G2=buf.G2;S=P.down;gl.useProgram(S.p);gl.bindFramebuffer(gl.FRAMEBUFFER,G1.fb);gl.viewport(0,0,G1.w,G1.h);
   gl.bindTexture(gl.TEXTURE_2D,buf.T.t);gl.uniform1i(S.u.s,0);gl.uniform2f(S.u.px,1/D,1/D);draw();
   S=P.blur;gl.useProgram(S.p);gl.uniform1i(S.u.s,0);
@@ -369,32 +508,41 @@ function render(now){sizeBuffers();const g=st.g,u=Math.min(1,st.done/STEPS),k=sc
   S=P.comp;gl.useProgram(S.p);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,D,D);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,buf.T.t);gl.uniform1i(S.u.T,0);
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,G1.t);gl.uniform1i(S.u.G,1);
-  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,env[ec].t);gl.uniform1i(S.u.E,2);gl.activeTexture(gl.TEXTURE0);
+  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,env[ec].t);gl.uniform1i(S.u.E,2);
+  gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,eco[xc].t);gl.uniform1i(S.u.Sl,3);gl.activeTexture(gl.TEXTURE0);gl.uniform1f(S.u.EC,st.eco?1:0);gl.uniform2fv(S.u.lt,ecoLight());
   gl.uniform1f(S.u.glow,k.glow);gl.uniform1f(S.u.seedA,k.seedA);gl.uniform1f(S.u.sporeA,k.sporeA);gl.uniform1f(S.u.now,now/1000);gl.uniform1f(S.u.D,D);gl.uniform1f(S.u.sel,st.sel);
-  gl.uniform3fv(S.u.ink,p.ink);gl.uniform3fv(S.u.hot,p.hot);gl.uniform3fv(S.u.sp,st.spores);gl.uniform4fv(S.u.sd,st.seeds);
+  gl.uniform3fv(S.u.ink,p.ink);gl.uniform3fv(S.u.hot,p.hot);gl.uniform1f(S.u.LT,p.light?1:0);gl.uniform3fv(S.u.dc,p.dish||[.035,.04,.05]);gl.uniform3fv(S.u.sp,st.spores);gl.uniform4fv(S.u.sd,st.seeds);
   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);draw();}
 
 // ---- Lives and lineages ----
 const hex=c=>'#'+c.map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function startLife(G,gen,changed){
-  const g=decode(G);st.g=g;st.gen=gen;st.done=0;st.want=0;st.shown=-1;st.lived=0;st.lenAt=st.len;st.mixed=false;clearSim();
+// mode 'full' starts a fresh dish (a new rival too), 'replay' empties it but keeps the rival; otherwise, sharing a dish, the rival and soil carry on
+function startLife(G,gen,changed,mode){
+  const g=place(decode(G),st.eco,0);st.g=g;st.gen=gen;st.done=0;st.want=0;st.shown=-1;st.lived=0;st.lenAt=st.len;st.mixed=false;
+  if(!st.eco||mode){clearSim(true);st.tot=0;if(st.eco){clearEco();const keep=mode==='replay'&&st.r;newRival(keep?st.r.G:fromSeed(1+Math.floor(Math.random()*99999)),keep?st.r.gen:1,-Math.round(.45*STEPS));}else st.r=null;}
+  else clearSim(false);
   st.seeds=seedPts(g);st.spores=sporePts(g);st.shots=[];
   // three children, each with a different gene changed
   const r=rng(hashStr(g.code+':'+gen)),avoid=[];st.kids=[];
   for(let i=0;i<3;i++){const m=mutate(G,r,avoid);avoid.push(m.gene);st.kids.push(m);}
   st.sel=Math.floor(r()*3);st.picked=false;
   if(changed!==undefined)st.tree.push({G,gen,changed});
-  document.documentElement.style.setProperty('--acc',hex(g.pal.ink));
+  document.documentElement.style.setProperty('--acc',hex(g.pal.acc||g.pal.ink));
   try{history.replaceState(null,'','#'+g.code+(gen>1?'.'+gen:''));}catch(e){}
   renderCard();}
-function newLineage(G,gen){st.tree=[];startLife(G||fromSeed(1+Math.floor(Math.random()*99999)),gen||1,-1);}
+function newLineage(G,gen){st.tree=[];startLife(G||fromSeed(1+Math.floor(Math.random()*99999)),gen||1,-1,'full');}
+// the rival lives its own lineage beside this one, born about halfway through this life; its spores pick themselves
+function newRival(G,gen,done){if(G[4]===st.g.G[4]){G=G.slice();G[4]=(G[4]+3)%PALS.length;}const g=place(decode(G),true,1);st.r={G,gen,g,done,seeds:seedPts(g)};st.ecoShown='';}
+function rivalNext(){const R=st.r,m=mutate(R.G,rng(hashStr(R.g.code+':r'+R.gen)),[]);clearRival();newRival(m.G,R.gen+1,0);}
+function setEco(on){if(rec)return;st.eco=on;const b=$('#eco');b.setAttribute('aria-pressed',on);b.textContent=on?'Sharing the dish':'Share the dish';
+  $('#ecoInfo').textContent='';st.ecoShown='';startLife(st.g.G,st.gen,undefined,'full');setPlaying(true);}
 function nextGen(){const k=st.kids[st.sel];startLife(k.G,st.gen+1,k.gene);}
 function relive(i){const t=st.tree[i];st.tree=st.tree.slice(0,i);startLife(t.G,t.gen,t.changed);setPlaying(true);}
 function pick(i){st.sel=i;st.picked=true;renderKids();}
 
 function renderKids(){$('#kids').innerHTML=st.kids.map((k,i)=>{const c=decode(k.G);
-  return`<button type="button" role="radio" class="kid" aria-checked="${i===st.sel}" data-i="${i}" style="color:${hex(c.pal.ink)}"><i></i><span style="color:var(--ink)"><b>${esc(c.name)}</b><span>${GENES[k.gene][0]} changed · ${c.P.name}, ${c.S.name.toLowerCase()}</span></span>${i===st.sel&&!st.picked?'<em>Studio’s pick</em>':''}</button>`;}).join('');}
+  return`<button type="button" role="radio" class="kid" aria-checked="${i===st.sel}" data-i="${i}" style="color:${hex(c.pal.acc||c.pal.ink)}"><i></i><span style="color:var(--ink)"><b>${esc(c.name)}</b><span>${GENES[k.gene][0]} changed · ${c.P.name}, ${c.S.name.toLowerCase()}</span></span>${i===st.sel&&!st.picked?'<em>Studio’s pick</em>':''}</button>`;}).join('');}
 function renderTree(){const t=st.tree;$('#tree').innerHTML=t.map((x,i)=>{const c=decode(x.G);
   return`<li class="${i===t.length-1?'now':''}"><button type="button" data-i="${i}"${i===t.length-1?' aria-current="true"':''}><span class="g">Gen ${x.gen}</span><span class="n">${esc(c.name)}</span><span class="c">${x.changed<0?'first':GENES[x.changed][0]}</span></button></li>`;}).join('');
   const el=$('#tree');el.scrollTop=el.scrollHeight;}
@@ -402,7 +550,17 @@ function renderCard(){const g=st.g;
   $('#name').textContent=g.name;
   $('#meta').textContent=`Generation ${st.gen} · ${g.P.name} · ${g.S.name}${g.mat?' · '+MATS[g.mat]:''} · ${DEATHS[g.death]}`;
   const plan=[`A spiral rosette with ${ARMS[g.arms-3]} lobes that twist ${g.twist>0?'counterclockwise':'clockwise'} as they reach out.`,
-    'A figure 8 of two linked lobes.',`A small core with ${ARMS[g.arms-3]} wavy tendrils.`,'A soft, uneven body like an amoeba.','A ring that grows both ways around from two seeds.'][g.plan];
+    'A figure 8 of two linked lobes.',`A small core with ${ARMS[g.arms-3]} wavy tendrils.`,'A soft, uneven body like an amoeba.','A ring that grows both ways around from two seeds.',
+    `A leaf: a ${g.twist>0?'gently curved':'curved'} midrib with ${g.arms+1} side veins that sweep forward.`,
+    `A single arm that winds outward ${g.twist>0?'counterclockwise':'clockwise'} in ${(1.3+(g.arms-3)*.3).toFixed(1)} turns.`,
+    'A long ribbon that swims in waves, growing out both ways from the middle.',
+    `A net of ${g.arms*2+2} uneven cells whose walls crack outward from near the middle.`,
+    `A cell dividing into ${g.arms>5?'three':'two'}, joined by pinched waists.`,
+    'A crescent that grows both ways from its back toward two thin horns.',
+    `A chain of ${g.arms} islands, largest first, joined by a thin bridge.`,
+    'Two rings, one inside the other, each grown from its own seed.',
+    'A filled body with a ragged, many-bayed coastline.',
+    `A round body with ${g.arms+2} scalloped petals.`][g.plan];
   $('#desc').textContent=`${plan} Its tissue forms ${g.S.text}${g.mat?' '+MAT_TEXT[g.mat]:''}. When it dies it ${DEATH_TEXT[g.death]}, leaving three spores.`;
   renderKids();renderTree();renderSaved();}
 
@@ -462,10 +620,10 @@ async function recordVideo(){if(rec){rec.stop=true;return;}
     const mux=new M.Muxer({target:new M.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H,frameRate:fps},fastStart:'in-memory'});
     const enc=new VideoEncoder({output:(c,m)=>mux.addVideoChunk(c,m),error:e=>{err=e;}});enc.configure({...cfg,codec,avc:{format:'avc'}});
     const oc=document.createElement('canvas');oc.width=W;oc.height=H;const x=oc.getContext('2d');
-    const g0=st.g,gen=st.gen;startLife(g0.G,gen);forceD=960;vmsg(`Rendering ${len} seconds of life…`);
+    const g0=st.g,gen=st.gen;startLife(g0.G,gen,undefined,'replay');forceD=960;vmsg(`Rendering ${len} seconds of life…`);
     const total=Math.round(len*fps)+fps;
     for(let i=0;i<total&&!rec.stop&&!err;i++){const t=i/fps;
-      runSteps(Math.min(STEPS-1,Math.round(uAt(t,len)*STEPS))-st.done);render(t*1000);snap();
+      runSteps(Math.min(STEPS-1,Math.round(uAt(t,len)*STEPS))-st.done);if(st.eco)ecoPass(1/fps);render(t*1000);snap();
       const u=st.done/STEPS;x.fillStyle='#0d0f12';x.fillRect(0,0,W,H);x.drawImage(cv,60,170,960,960);
       x.fillStyle='#ecebe7';x.font='italic 700 54px Manrope, Inter, sans-serif';x.fillText(g0.name,60,98);
       x.fillStyle='#9d9b96';x.font='26px Inter, sans-serif';x.fillText(metaOf(g0,gen),60,140);
@@ -485,11 +643,14 @@ $('#vid').onclick=recordVideo;
 // ---- Controls ----
 function updateLabels(){const u=Math.min(1,st.done/STEPS),i=stageAt(u),w=secsAt(u,st.len),s=Math.floor(w+1e-6),key=i+':'+s+':'+st.len;
   const pct=(w/st.len*100).toFixed(2)+'%';$('#life .fill').style.width=pct;$('#life .dot').style.left=pct;
+  if(st.eco){const Rv=st.r,born=Rv&&Rv.done>=0,sn=seasonName(),rs=born?STAGES[stageAt(Math.min(1,Rv.done/STEPS))][0].toLowerCase():'',k2=sn+rs+(Rv?Rv.g.code:'');
+    if(k2!==st.ecoShown){st.ecoShown=k2;$('#ecoInfo').innerHTML=born?`${sn} · beside <i>${esc(Rv.g.name)}</i>, gen ${Rv.gen}, ${rs}`:`${sn} · a rival arrives midway`;}}
   if(key===st.shown)return;st.shown=key;$('#stage').textContent=STAGES[i][0];$('#secs').textContent=`${s} s of ${st.len}`;}
 function drawTicks(){let t=0;const sec=stageSecs(st.len);$('#ticks').innerHTML=sec.slice(0,6).map(x=>`<div class="tick" style="left:${(t+=x)/st.len*100}%"></div>`).join('');}
 drawTicks();
 function setPlaying(on){st.playing=on;const b=$('#play');b.classList.toggle('on',on);b.setAttribute('aria-label',on?'Pause':'Play');b.title=on?'Pause (space)':'Play (space)';}
 $('#play').onclick=()=>setPlaying(!st.playing);
+$('#eco').onclick=()=>setEco(!st.eco);
 $('#new').onclick=()=>{if(rec)return;newLineage();setPlaying(true);};
 $('#kids').onclick=e=>{const b=e.target.closest('.kid');if(b)pick(+b.dataset.i);};
 $('#tree').onclick=e=>{const b=e.target.closest('button');if(b)relive(+b.dataset.i);};
@@ -519,21 +680,26 @@ function dismissNote(){$('#note').classList.add('gone');try{localStorage.setItem
 try{if(localStorage.getItem(NOTE))$('#note').style.display='none';}catch(e){}
 
 // ---- Frame loop ----
-let last=0,slow=0,lives=0;
+let last=0,slow=0,fast=0,need=240,raised=0,lives=0;
 function frame(now){requestAnimationFrame(frame);const raw=last?now-last:16,dt=Math.min(100,raw);last=now;
   if(st.playing&&!document.hidden){st.lived+=Math.min(raw,250);st.want=Math.min(st.want+dt/1000*rateAt(st.done/STEPS,st.len)*STEPS,st.done+MAXSTEP);runSteps(Math.floor(st.want)-st.done);}
   envPass(dt/1000,st.playing&&!document.hidden);
+  if(st.eco&&st.playing&&!document.hidden)ecoPass(dt/1000);
   if(st.done>=STEPS){lives++;st.lastPlate={g:st.g,gen:st.gen,shots:st.shots,desc:$('#desc').textContent};if(lives===1)dismissNote();
     // how long the life really took here: a device that cannot keep up stretches it
     if(!st.mixed)$('#took').textContent=`Last life took ${(st.lived/1000).toFixed(1)} s on this device (set to ${st.lenAt} s).`;
     nextGen();}
   render(now);snap();updateLabels();
-  slow=dt>40?slow+1:Math.max(0,slow-1);if(slow>90&&quality>.6){quality-=.2;slow=0;}}
+  // resolution follows the device: drop a step after sustained slow frames (never below .75),
+  // and win it back after a run of fast ones; each failed recovery waits twice as long next time
+  if(!document.hidden&&raw<250){slow=dt>40?slow+1:Math.max(0,slow-1);fast=dt<24?fast+1:0;
+    if(slow>90&&quality>.75){quality=Math.max(.75,quality-.125);slow=fast=0;if(raised)need=Math.min(need*2,3600);raised=0;}
+    else if(fast>need&&quality<1){quality=Math.min(1,quality+.125);slow=fast=0;raised=1;}}}
 if(okGL){try{initGL();const q=new URLSearchParams(location.search),h=location.hash.slice(1).split('.'),G=decodeCode(h[0]);
     if(G)newLineage(G,Math.max(1,+h[1]||1));else newLineage(q.has('seed')?fromSeed(+q.get('seed')):null);requestAnimationFrame(frame);}
   catch(e){console.error(e);$('#err').style.display='grid';}}
 // for testing: run the life forward to a point u without drawing
-window.lineage={st,sched,STEPS,decode,fromSeed,skip(u){runSteps(Math.max(0,Math.round(u*STEPS)-st.done));st.want=st.done;},newLineage,setPlaying,nextGen};
+window.lineage={st,sched,STEPS,decode,fromSeed,skip(u){runSteps(Math.max(0,Math.round(u*STEPS)-st.done));st.want=st.done;},newLineage,setPlaying,nextGen,setEco,ecoPass,runSteps,render,snap};
 </script>
 </body>
 </html>
