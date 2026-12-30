@@ -501,7 +501,7 @@ function patOf(si){const S=SPECIES[si],r=L.r;return{si,F:(S.F2||S.F)+(r()-.5)*S.
 // start a seed (a random one if none is given); its code fixes the order its patterns arrive in
 function newBody(given){clearAll();const G=given?given.slice():fromSeed(1+Math.floor(Math.random()*99999));
   if(!given)G[4]=SHAPECOL[G[0]];G[8]=Math.max(G[8],24);const g=decode(G);L.g=g;L.seeds=seedPts(g);
-  L.r=rng(hashStr(g.code));if(location.hash!=='#'+g.code)history.replaceState(null,'','#'+g.code);
+  L.r=rng(hashStr(g.code));
   L.td={ph:'creep',t0:34,dur:55,lvl:0,l0:0};L.fillA=LOOK.fill?1:0;L.tideA=LOOK.fill==2?1:0;L.T=0;L.want=0;L.regen=null;L.hd=0;L.hist=[];L.nextProbe=0;L.p0=patOf(G[1]===2?5:G[1]);   // Spots would turn the whole dish to dots; the drifting dot patches carry the dots instead
   L.p1=null;L.wave=null;L.next=34;L.n=1;L.br=[];
   document.documentElement.style.setProperty('--acc',hex(g.pal.acc||g.pal.ink));$('#shapeSel').value=G[0];showPal();drawSaved();
@@ -596,7 +596,7 @@ $('#prevShape').onclick=()=>setShape(L.g.plan-1);$('#nextShape').onclick=()=>set
   b.style.background=css(p.dish||[.035,.04,.05]);b.append(dot);b.onclick=()=>setPal(i);$(el).append(b);}));
 function showPal(){document.querySelectorAll('#colors .pals button').forEach(b=>b.setAttribute('aria-checked',+b.dataset.i===L.g.G[4]));}
 function setPal(i){if(!L.g||L.g.G[4]===i)return;const G=L.g.G.slice();G[4]=i;const g=decode(G);
-  L.g={...L.g,G:g.G,code:g.code,pal:g.pal,name:g.name};history.replaceState(null,'','#'+g.code);
+  L.g={...L.g,G:g.G,code:g.code,pal:g.pal,name:g.name};
   document.documentElement.style.setProperty('--acc',hex(g.pal.acc||g.pal.ink));showPal();drawSaved();
   seedLine(L.g);}
 // look: Scale and Pace pills, the Glow slider
@@ -617,8 +617,8 @@ function setFull(on){document.body.classList.toggle('fs',on);D=0;const b=$('#fsx
 $('#fsx').onclick=()=>setFull(!document.body.classList.contains('fs'));
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('fs'))setFull(false);});
 $('#link').onclick=async()=>{
-  try{await navigator.clipboard.writeText(location.href);say('Link copied. It opens this seed, with the same patterns in the same order.');}
-  catch(e){say('Copy this link: '+location.href);}};
+  const url=location.origin+location.pathname+'#'+L.g.code;try{await navigator.clipboard.writeText(url);say('Link copied. It opens this seed, with the same patterns in the same order.');}
+  catch(e){say('Copy this link: '+url);}};
 addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;if(e.code==='Space'){e.preventDefault();setPlaying(!L.playing);}
   else if(e.key==='n'||e.key==='N'){newBody();setPlaying(true);}else if(e.key==='s'||e.key==='S')toggleSave();else if(e.key==='ArrowLeft')setShape(L.g.plan-1);else if(e.key==='ArrowRight')setShape(L.g.plan+1);else if(e.key==='c'||e.key==='C')setPanel($('#panel').hidden);else if(e.key==='f'||e.key==='F')setFull(!document.body.classList.contains('fs'));
   else if(e.key==='Escape'&&document.body.classList.contains('fs'))setFull(false);});
@@ -675,8 +675,11 @@ function endTouch(e){if(Tch.id!==e.pointerId)return;clearInterval(Tch.timer);if(
 cv.addEventListener('pointerup',endTouch);cv.addEventListener('pointercancel',endTouch);
 
 // ----------------------------------- Start -----------------------------------
-addEventListener('hashchange',()=>{const G=decodeCode(location.hash.slice(1));if(G&&(!L.g||encode(G)!==L.g.code)){newBody(G);setPlaying(true);}});
-if(okGL){try{initGL();clearAll();newBody(decodeCode(location.hash.slice(1)));requestAnimationFrame(frame);}catch(e){console.error(e);$('#err').style.display='grid';}}else $('#err').style.display='grid';
+// a true random start: the seed is never kept in the address bar, so a visit or a reload grows a new random seed.
+// A copied link carries its seed after #; it opens that seed once, then the # is cleared.
+function takeHash(){const G=decodeCode(location.hash.slice(1));if(location.hash)history.replaceState(null,'',location.pathname+location.search);return G;}
+addEventListener('hashchange',()=>{const G=takeHash();if(G&&(!L.g||encode(G)!==L.g.code)){newBody(G);setPlaying(true);}});
+if(okGL){try{initGL();clearAll();newBody(takeHash());requestAnimationFrame(frame);}catch(e){console.error(e);$('#err').style.display='grid';}}else $('#err').style.display='grid';
 // for testing
 window.flow={setNeg:v=>CYNEG=v,setWash:v=>WASH=v,probe,watch,setPal,setShape,envPass,L,runSteps,lifeTick,render,newBody,setPlaying,setFull,state};
 </script>
