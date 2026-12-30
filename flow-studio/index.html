@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Flow Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e7e5e0;--ink:#1d1d1f;--mute:#6b6b70;--line:#cfccc5;--panel:#f3f1ec;--acc:#3fa7ff;
+  --dish:min(calc(100vw - 48px),calc(100svh - 150px),780px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100svh;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+header{height:56px;display:flex;align-items:center;gap:10px;padding:0 clamp(16px,2.4vw,32px)}
+.mark{display:flex;align-items:center;gap:10px;font:700 17px/1 Manrope,Inter,sans-serif;letter-spacing:-.01em}
+.mark span{font-weight:500;color:var(--mute)}
+.mark i{width:14px;height:14px;border-radius:50%;border:2.5px solid var(--acc);box-shadow:0 0 8px var(--acc);transition:border-color .8s,box-shadow .8s}
+.tag{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);border:1px solid var(--line);border-radius:10px;padding:2px 8px}
+main{flex:1;display:grid;grid-template-columns:var(--dish);gap:28px;justify-content:center;align-items:start;padding:4px 24px 32px}
+#stage{display:flex;flex-direction:column;gap:12px;width:var(--dish);min-width:260px}
+#bar{display:flex;flex-direction:column;gap:10px}
+.brow{display:flex;align-items:center;gap:10px}.brow .sp{flex:1}
+#bar #fillPill{margin-left:0}
+#panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px 6px;font-size:12.5px;color:var(--mute)}
+#seedHd{display:flex;align-items:center;gap:10px;padding-bottom:12px}#seedLine{flex:1;font-size:13.5px;color:var(--ink)}#seedLine i{font-style:italic}#seedLine span{display:block;color:var(--mute);font-size:12px}
+#seedHd .sm{width:32px;height:32px;font-size:13px;color:var(--mute)}#seedHd .sm svg{width:15px;height:15px}#seedHd .sm:hover{color:var(--ink)}
+#panel[hidden]{display:none}body.panel main{grid-template-columns:var(--dish) 316px}body.panel{--dish:min(calc(100vw - 392px),calc(100svh - 150px),780px)}
+#panelBtn[aria-expanded=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#panel .pill{flex-wrap:nowrap}#panel .pill button{white-space:nowrap}
+.sec{border-top:1px solid var(--line);padding:12px 0}
+.sec h2{font:500 12px/1 Inter,sans-serif;color:var(--ink);margin-bottom:10px}
+.prow{display:flex;align-items:center;gap:10px;margin:8px 0}.prow>span:first-child{width:44px;flex:none}
+#panel .pill{margin-left:0}#panel .pill button{padding:0 11px;height:32px}
+#news,#hint{position:absolute;z-index:4;color:#eee;background:rgba(10,12,14,.62);border-radius:12px;font-size:12.5px;line-height:1.4;pointer-events:none;opacity:0;transition:opacity .6s}
+#news{top:12px;left:12px;max-width:calc(100% - 70px);padding:7px 11px}#news.show,#hint.show{opacity:1}
+#news .code{color:#aaa;white-space:nowrap;margin-left:4px}#news i{font-style:italic}#news b{font-weight:500}
+#hint{bottom:14px;left:50%;transform:translateX(-50%);padding:7px 14px;white-space:nowrap}
+#dish{width:var(--dish);min-width:260px;aspect-ratio:1;position:relative}
+#cv{width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none}
+.round{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1.25px solid var(--line);flex:none}
+.round svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.round.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.round.primary svg{fill:currentColor;stroke:none}
+#play .pa,#play.on .pl{display:none}#play.on .pa{display:block}
+.pill{margin-left:auto;display:flex;border:1.25px solid var(--line);border-radius:22px;padding:3px;gap:2px}
+.pill button{height:36px;padding:0 14px;border-radius:18px;color:var(--mute);font-size:13px}
+.pill button[aria-checked=true]{background:var(--ink);color:var(--bg)}
+#shapes{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mute)}#shapes .step{width:36px;height:36px}#shapes .step svg{width:16px;height:16px}
+#shapeSel{height:36px;min-width:150px;padding:0 30px 0 14px;border:1.25px solid var(--line);border-radius:18px;background:transparent;color:var(--ink);font:inherit;font-size:13px;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat;cursor:pointer}
+#colors .pals{display:flex;gap:7px}
+#colors .pals button{width:34px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+#colors .pals button i{width:9px;height:9px;border-radius:50%}
+#colors .pals button[aria-checked=true]{outline:1.5px solid var(--ink);outline-offset:3px}
+#glow,#dots{flex:1;min-width:0;accent-color:var(--acc);cursor:pointer}
+#fsx{position:absolute;top:10px;right:10px;width:34px;height:34px;z-index:5;color:#ddd;border-color:rgba(255,255,255,.14);background:rgba(10,12,14,.45);opacity:.75;transition:opacity .2s}#fsx:hover,#fsx:focus-visible{opacity:1}#fsx svg{width:16px;height:16px}#fsx .in,body.fs #fsx .out{display:none}body.fs #fsx .in{display:block}
+#save[aria-pressed=true]{color:var(--acc);border-color:var(--acc)}#save[aria-pressed=true] svg{fill:currentColor}
+#saved{border-top:1px solid var(--line);padding:12px 0}#saved[hidden]{display:none}
+#saved .hd{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}#saved .hd b{font-weight:500;color:var(--ink)}
+#saved .clr{margin-left:auto;font-size:12px;color:var(--mute)}#saved .clr:hover{color:var(--ink)}
+#savedList{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:flex;align-items:center;border:1px solid var(--line);border-radius:999px;font-size:12px}
+.chip .go{padding:6px 4px 6px 11px;color:var(--ink)}.chip .go span{color:var(--mute);margin-left:5px}
+.chip .x{width:26px;height:26px;border-radius:50%;color:var(--mute);font-size:15px;line-height:1}.chip .x:hover{color:var(--ink)}
+.chip[aria-current=true]{border-color:var(--acc)}.chip[aria-current=true] .go{color:var(--acc)}
+/* full screen: the dish alone, as large as the screen allows */
+body.fs{background:#050607}
+body.fs header,body.fs #panel{display:none}
+body.fs main{padding:0;display:block}
+body.fs #dish{position:fixed;inset:0;margin:auto;width:min(100vw,100svh);height:min(100vw,100svh);min-width:0}
+body.fs #fsx{width:44px;height:44px;opacity:1;position:fixed;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));z-index:5;color:#ddd;border-color:#444;background:rgba(10,12,14,.6)}
+/* in full screen the stage bar floats over the art and shows for a few seconds after the pointer moves */
+body.fs #bar{--ink:#eee;--bg:#111;--line:#444;--mute:#aaa;color:var(--ink);position:fixed;z-index:6;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(640px,calc(100vw - 24px));padding:12px 14px;border-radius:20px;background:rgba(10,12,14,.72);opacity:0;pointer-events:none;transition:opacity .35s}
+body.fs.peek #bar{opacity:1;pointer-events:auto}body.fs #shapeSel{color-scheme:dark}
+#err{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;color:var(--mute);border-radius:24px;background:var(--panel)}
+@media(max-width:900px){:root,body.panel{--dish:min(calc(100vw - 32px),720px)}main,body.panel main{grid-template-columns:var(--dish);padding:4px 16px 32px;gap:18px}#panel{width:var(--dish);min-width:260px}}
+@media(max-width:480px){#shapes .step{display:none}#shapeSel{min-width:0;width:124px}#colors .pals{gap:6px}#colors .pals button{width:26px;height:22px}#colors .pals button i{width:8px;height:8px}}
+@media(max-width:400px){.pill button{padding:0 9px}.brow{gap:6px}.round{width:40px;height:40px}}
+</style>
+</head>
+<body>
+<header><div class="mark"><i></i>Flow <span>Studio</span></div></header>
+<main>
+ <div id="stage">
+ <div id="dish"><canvas id="cv" role="img" aria-label="A living pattern filling a square dish"></canvas>
+  <button id="fsx" class="round" type="button" aria-label="Full screen" title="Full screen (F)"><svg class="out" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg><svg class="in" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5v6h6M13 11l7-7M11 19v-6H5M11 13l-7 7"/></svg></button>
+  <p id="news" aria-live="polite"></p>
+  <p id="hint" aria-hidden="true">Tap to plant dots · Drag to stir · Hold to magnify and reseed</p>
+  <div id="err">This page needs WebGL 2 with floating-point textures.</div></div>
+ <div id="bar">
+  <div class="brow"><button id="play" class="round primary on" type="button" aria-label="Pause" title="Pause (space)">
+   <svg class="pl" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>
+   <svg class="pa" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+  </button>
+  <button id="new" class="round" type="button" aria-label="New seed" title="New seed (N)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button>
+  <button id="save" class="round" type="button" aria-pressed="false" aria-label="Save this seed" title="Save this seed (S)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg></button>
+  
+   <button id="panelBtn" class="round" type="button" aria-expanded="false" aria-controls="panel" aria-label="Show controls" title="Controls (C)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+   <span class="sp"></span>
+   <div id="shapes"><button id="prevShape" class="round step" type="button" aria-label="Previous shape" title="Previous shape (←)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <select id="shapeSel" aria-label="Shape"></select>
+  <button id="nextShape" class="round step" type="button" aria-label="Next shape" title="Next shape (→)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  </div>
+  
+ </div>
+ </div>
+ <aside id="panel" aria-label="Controls" hidden>
+  <div id="seedHd"><p id="seedLine"></p><button id="link" class="round sm" type="button" aria-label="Copy link to this seed" title="Copy link to this seed"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button><button id="help" class="round sm" type="button" aria-label="Show touch hints" title="Touch hints">?</button></div>
+  <section class="sec" aria-label="Growth"><h2>Growth</h2>
+   <div class="prow"><span class="pill" id="fillPill" style="width:auto" role="radiogroup" aria-label="Growth">
+   <button type="button" role="radio" data-v="0" title="The grown form stays the subject on open space">Form</button>
+   <button type="button" role="radio" data-v="1" title="After it grows, the pattern slowly spreads to fill the dish and stays">Fill</button>
+   <button type="button" role="radio" data-v="2" title="Fills the dish, then fades back to the form as a smoky negative, rests, and fills again">Form and fill</button></span></div>
+  </section>
+  <section class="sec" aria-label="Color"><h2>Color</h2>
+   <div id="colors" role="radiogroup" aria-label="Color">
+    <div class="prow"><span>Neon</span><span class="pals" id="palNeon"></span></div>
+    <div class="prow"><span>Ink</span><span class="pals" id="palInk"></span></div>
+   </div>
+   <label class="prow"><span>Glow</span><input id="glow" type="range" min="0" max="100" value="0" aria-label="Glow"></label>
+  </section>
+  <section class="sec" aria-label="Texture"><h2>Texture</h2>
+   <div class="prow"><span>Scale</span><span class="pill" id="scalePill" role="radiogroup" aria-label="Scale">
+   <button type="button" role="radio" data-v="1.8" title="Fine: small, tightly packed marks">Fine</button>
+   <button type="button" role="radio" data-v="1" title="Medium marks">Medium</button>
+   <button type="button" role="radio" data-v="0.55" title="Bold: large, broad marks">Bold</button></span></div>
+   <label class="prow" title="How much of the dish turns to round dots (none to about 30%)"><span>Dots</span><input id="dots" type="range" min="0" max="30" value="7" aria-label="Dots"></label>
+   <div class="prow"><span>Pace</span><span class="pill" id="pacePill" role="radiogroup" aria-label="Pace">
+   <button type="button" role="radio" data-v="0.55" title="Calm: slow current and slow changes">Calm</button>
+   <button type="button" role="radio" data-v="1" title="Normal pace">Normal</button>
+   <button type="button" role="radio" data-v="1.5" title="Lively: faster current and quicker changes">Lively</button></span></div>
+  </section>
+  <section id="saved" hidden aria-label="Saved seeds"><div class="hd"><b>Saved seeds</b><span id="savedCount"></span><button id="savedClear" class="clr" type="button">Clear all</button></div><div id="savedList"></div></section>
+ </aside>
+</main>
+<script>
+"use strict";
+// ================================ Flow Studio ================================
+// One shape grows from its seed, rests at full size, then swells to fill a square dish. A slow current carries a
+// Gray-Scott reaction-diffusion pattern, and new patterns sweep in from a point. The page has these parts, in order:
+//   Settings · Genome (the 13-character seed code) · Shaders · GPU · Simulation · Renderer · Life · Frame loop ·
+//   Controls · Saved seeds · Touch · Start
+// Life is today's timing and safety net (regrowth, washout break-up, the photo-negative hold); the Director replaces it next.
+
+const $=s=>document.querySelector(s);
+const sm=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t);};
+const hex=c=>'#'+c.map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('');
+const css=c=>`rgb(${c.map(v=>Math.round(v*255)).join(',')})`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ---------------------------------- Settings ----------------------------------
+const N=512;        // simulation grid
+const SPS=1080;     // simulation steps in one second (Morphogen's pace: change reads as growth, not churn)
+const MAXSTEP=96;   // most steps in a frame; a slower device slows the flow instead of skipping
+const EVERY=45;     // seconds between new patterns
+const SPREAD=30;    // seconds a new pattern takes to emerge, in scattered patches, across the form
+const HOLD=14;      // seconds the grown form rests at full size before it swells to fill the dish
+const CYCLE=24;     // seconds for the breath: the chemistry leans toward dots and back to stripes, a little, place by place
+let CYNEG=.55;      // how far the breath leans toward stripes (kept gentle: past about 1, marks swell and merge into a bright sheet)
+let WASH=.3;        // washout break-up on (>=0) or off (<0), for testing
+
+// ----------------------------------- Genome -----------------------------------
+// A seed is a 13-character code: '1' and 12 genes in base 36. The same codes as Lineage and the old Flow page.
+const PLANS=[
+  {genus:'Spira', name:'Spiral',       rm:[.33,.40]},
+  {genus:'Gemina',name:'Figure 8',     rm:[.37,.41]},
+  {genus:'Cirra', name:'Tendrils',     rm:[.38,.42]},
+  {genus:'Ameba', name:'Amoeba',       rm:[.33,.38]},
+  {genus:'Anula', name:'Ring',         rm:[.38,.41]},
+  {genus:'Vena',  name:'Veined leaf',  rm:[.40,.44]},
+  {genus:'Helix', name:'Spiral arm',   rm:[.38,.43]},
+  {genus:'Taenia',name:'Ribbon',       rm:[.40,.44]},
+  {genus:'Rima',  name:'Cracks',       rm:[.38,.42]},
+  {genus:'Divisa',name:'Dividing cell',rm:[.33,.37]},
+  {genus:'Lunula',name:'Crescent',     rm:[.38,.42]},
+  {genus:'Insula',name:'Archipelago',  rm:[.36,.40]},
+  {genus:'Orbis', name:'Double ring',  rm:[.40,.44]},
+  {genus:'Ora',   name:'Coastline',    rm:[.32,.36]},
+  {genus:'Crena', name:'Scalloped',    rm:[.36,.40]}];
+// patterns: feed and kill, how far each may drift, whether stripes line up with the current, and (F2, K2) what Spots
+// settles into (dots cannot spread from a single seed, so Spots arrives as stripes that break up)
+const SPECIES=[
+  {name:'Worms',  F:.0545,K:.0620,fj:.003, kj:.0008,an:1,text:'short, wandering worms'},
+  {name:'Maze',   F:.0290,K:.0570,fj:.002, kj:.0006,an:1,text:'a dense maze'},
+  {name:'Spots',  F:.0380,K:.0610,fj:.002, kj:.0005,an:0,F2:.0367,K2:.0649,text:'stripes that break into dots as it matures'},
+  {name:'Net',    F:.0390,K:.0580,fj:.002, kj:.0005,an:0,text:'a mesh with round holes'},
+  {name:'Ripples',F:.0370,K:.0600,fj:.0015,kj:.0004,an:1,text:'rippling bands'},
+  {name:'Threads',F:.0340,K:.0618,fj:.0012,kj:.0003,an:0,text:'fine, branching threads'}];
+// colors: ink (the marks), hot (new tissue), dish; light ones are ink on paper
+const PALS=[
+  {ep:'lucens',  ink:[.25,.66,1],  hot:[.85,.96,1]},
+  {ep:'rubra',   ink:[1,.30,.37],  hot:[1,.88,.84]},
+  {ep:'aurea',   ink:[1,.76,.24],  hot:[1,.96,.85]},
+  {ep:'viridis', ink:[.27,.89,.60],hot:[.89,1,.94]},
+  {ep:'violacea',ink:[.65,.48,1],  hot:[.94,.90,1]},
+  {ep:'rosea',   ink:[1,.44,.78],  hot:[1,.89,.96]},
+  {ep:'corallina',   ink:[1,.56,.44],  hot:[1,.9,.85],   dish:[.045,.12,.16]},
+  {ep:'florens',     ink:[.96,.71,.82],hot:[1,.95,.97],  dish:[.09,.066,.1]},
+  {ep:'flavida',     ink:[.87,.9,.54], hot:[.98,1,.88],  dish:[.11,.122,.098]},
+  {ep:'oleracea',    ink:[.18,.29,.14],hot:[.36,.54,.25],dish:[.925,.933,.89], light:1,acc:[.36,.54,.25]},
+  {ep:'atramentaria',ink:[.11,.11,.12],hot:[.47,.45,.42],dish:[.953,.941,.914],light:1,acc:[.47,.45,.42]},
+  {ep:'argillacea',  ink:[.54,.23,.13],hot:[.75,.42,.26],dish:[.937,.894,.824],light:1,acc:[.75,.42,.26]},
+  {ep:'indigotica',  ink:[.12,.19,.44],hot:[.3,.43,.78], dish:[.945,.941,.925],light:1,acc:[.3,.43,.78]}];
+const NEON=[0,1,5,2,3],INK=[10,12,9,11];
+const CNAME={0:'Blue',1:'Red',5:'Pink',2:'Gold',3:'Green',10:'Ink',12:'Indigo',9:'Kale',11:'Clay'};
+// each shape's own neon, so neighbors in the Shape list never share one (Ring red, Tendrils pink)
+const SHAPECOL=[0,2,5,3,1,3,0,5,2,1,0,3,5,2,1];
+// genes and how many values each takes: plan, pattern, (two Lineage-only genes), color, arms, twist, lobes, size, phase, (two more)
+const GENES=[15,6,4,3,PALS.length,5,36,36,36,36,36,36];
+function rng(seed){let a=seed>>>0||1;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const hashStr=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;};
+const encode=G=>'1'+G.map(d=>d.toString(36)).join('');
+function decodeCode(c){if(!/^1[0-9a-z]{12}$/.test(c||''))return null;const G=[...c.slice(1)].map(x=>parseInt(x,36));return G.every((d,i)=>d<GENES[i])?G:null;}
+function fromSeed(seed){const r=rng(seed*7919+13);return GENES.map(n=>Math.floor(r()*n));}
+function decode(G){const P=PLANS[G[0]],t=G[6]/35*2-1,sz=G[8]/35;
+  return{G,code:encode(G),plan:G[0],P,species:G[1],pal:PALS[G[4]],arms:3+G[5],
+    twist:Math.sign(t||1)*(.35+Math.abs(t)*1.25),lobe:.32+G[7]/35*.3,Rm:P.rm[0]+(P.rm[1]-P.rm[0])*sz,ph:G[9]/35*6.283,
+    name:P.genus+' '+PALS[G[4]].ep};}
+// where a shape plants its seed (uv; two points for the rings)
+const cellsOf=(n,R,ph)=>[...Array(n)].map((_,i)=>{const rr=R*.86*Math.sqrt((i+.5)/n)*(1+.12*Math.sin(i*2.3+ph*3)),a=i*2.39996+ph+.35*Math.sin(i*1.7+ph*5);return[rr*Math.cos(a),rr*Math.sin(a)];});
+function anchors(g){const R=g.Rm,X=.5,Y=.5,c=Math.cos(g.ph),s=Math.sin(g.ph),W=(lx,ly)=>[X+lx*c-ly*s,Y+lx*s+ly*c],P=[],ls=(g.lobe-.32)/.3;
+  if(g.plan===5){const L=R*1.8;for(const t of[.03,.3,.55,.8]){const x=-L/2+t*L;P.push(W(x,.1*g.twist*x*x/R));}}
+  else if(g.plan===6){const tm=(1.3+(g.arms-3)*.3)*6.2832,b=R*.95/tm,d=Math.sign(g.twist);P.push([X,Y]);for(const f of[.45,.65,.85]){const th=f*tm,a=d*(th+g.ph);P.push([X+Math.cos(a)*b*th,Y+Math.sin(a)*b*th]);}}
+  else if(g.plan===7){const L=R*.95,fr=(.8+(g.arms-3)*.35)*Math.PI/L,A=R*(.12+.3*ls);for(const x of[0,-.5*L,.5*L,.25*L])P.push(W(x,A*Math.sin(x*fr+g.twist)));}
+  else if(g.plan===8){const C=cellsOf(g.arms*2+2,R,g.ph),M=[];
+    for(let i=0;i<C.length;i++)for(let j=i+1;j<C.length;j++){const m=[(C[i][0]+C[j][0])/2,(C[i][1]+C[j][1])/2],d=Math.hypot(m[0]-C[i][0],m[1]-C[i][1]);
+      if(C.every((k,n)=>n===i||n===j||Math.hypot(m[0]-k[0],m[1]-k[1])>d+R*.02))M.push(m);}
+    M.sort((a,b)=>Math.hypot(...a)-Math.hypot(...b));P.push(...[M[0],...M.filter(m=>Math.hypot(...m)>R*.35).slice(0,3)].map(m=>[X+m[0],Y+m[1]]));}
+  else if(g.plan===9){const r0=R*.52,r1=R*(.38+.12*ls),r2=R*.3,x1=(r0+r1)*.88,x2=x1+(r1+r2)*.88,three=g.arms>5.5,off=(three?x2:x1)/2;
+    P.push(W(-off,0),W(x1-off,R*.06*g.twist),three?W(x2-off,-R*.05*g.twist):W(-off+r0*.4,r0*.3),W(-off-r0*.35,-r0*.3));}
+  else if(g.plan===10){const rc=R*.7,h=Math.PI-(.35+1.1*ls);for(const f of[0,.4,-.4,.7]){const a=g.ph+Math.PI+f*h;P.push([X+Math.cos(a)*rc,Y+Math.sin(a)*rc]);}}
+  else if(g.plan===11){const L=R*.82,bw=g.twist*R*.22,n=g.arms;for(let i=0;i<n;i++){const t=i/(n-1),x=-L+2*L*t;P.push(W(x,bw*(1-x*x/(L*L))));}}
+  else if(g.plan===12){const R1=R*.86,R2=R1*(.45+.2*ls);for(const[r,a]of[[R1,g.ph],[R2,g.ph+Math.PI],[R1,g.ph+2.2],[R1,g.ph-2.2],[R2,g.ph+1.4]])P.push([X+Math.cos(a)*r,Y+Math.sin(a)*r]);}
+  else{P.push([X,Y]);for(let i=0;i<3;i++){const a=g.ph+.5+i*2.094;P.push([X+Math.cos(a)*R*.38,Y+Math.sin(a)*R*.38]);}}
+  return P;}
+function seedPts(g){if(g.plan>=5){const A=anchors(g);return g.plan===12?[...A[0],...A[1]]:[...A[0],-1,-1];}
+  if(g.plan===4){const rc=g.Rm*.72;return[.5+Math.cos(g.ph)*rc,.5+Math.sin(g.ph)*rc,.5-Math.cos(g.ph)*rc,.5-Math.sin(g.ph)*rc];}return[.5,.5,-1,-1];}
+
+// the look: scale (reaction rate; slower reactions make broader marks), pace (sim time per second), glow (0 crisp to 1)
+const LOOK={rr:1,pace:1,glow:0,fill:0,dots:7,g3:1};try{const v=JSON.parse(localStorage.getItem('flow-look'))||{};if(!v.g3)v.glow=0;Object.assign(LOOK,v);}catch(e){}
+
+// ---------------------------------- Shaders ----------------------------------
+const VS='#version 300 es\nin vec2 p;out vec2 v;out vec2 v0;void main(){v=p*.5+.5;v0=v;gl_Position=vec4(p,0,1);}';
+const NOISE='float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),u=fract(p);u=u*u*(3.-2.*u);return mix(mix(hs(i),hs(i+vec2(1,0)),u.x),mix(hs(i+vec2(0,1)),hs(i+1.),u.x),u.y);}';
+// Simulation step. The body: one shape that grows slowly from its seed and stays the subject on open space. A faint
+// current leans the tissue, new patterns emerge in scattered patches, and a gentle local breath leans the chemistry
+// between dots and stripes. Sim texture: A, B, birth time, inside the original shape.
+const SIM=`#version 300 es
+precision highp float;out vec4 o;uniform sampler2D s,env,cm;uniform float N,T,swell,flow,ft,SH,CY,RG,RW,RS,RR,HD,RK,DOTLO;
+uniform vec4 Oa,Ob,sd,P0,P1,W,BP;
+${NOISE}
+const float PI=3.14159265;
+float wrapA(float x){return mod(x+PI,2.*PI)-PI;}
+vec4 at(ivec2 c){return texelFetch(s,clamp(c,ivec2(0),ivec2(int(N)-1)),0);}
+// The body plan: x is how far inside the outline (uv units), y is the growth coordinate (0 at the seed, 1 at the far tips).
+vec2 rot(vec2 q,float a){float c=cos(a),s=sin(a);return vec2(c*q.x+s*q.y,-s*q.x+c*q.y);}
+vec2 cellAt(int i,float nc,float Rm,float ph){float fi=float(i),rr=Rm*.86*sqrt((fi+.5)/nc)*(1.+.12*sin(fi*2.3+ph*3.)),a=fi*2.39996+ph+.35*sin(fi*1.7+ph*5.);return rr*vec2(cos(a),sin(a));}
+vec2 body(vec2 q,vec4 oa,vec4 ob){float plan=oa.x,Rm=oa.y,arms=oa.z,twist=oa.w,lobe=ob.x,ph=ob.y;
+  float r=length(q),a=atan(q.y,q.x),n=vn(q*10.+ph)-.5;
+  if(plan<.5){float e=Rm*(1.-lobe*.5*(1.-cos(arms*a+twist*r*12.+ph)))*(1.+.1*n);return vec2(e-r,r/Rm);}
+  if(plan<1.5){vec2 d=vec2(cos(ph),sin(ph))*Rm*.45;float rr=Rm*.55*(1.+.05*cos(arms*2.*a+twist*r*10.))*(1.+.1*n);
+    return vec2(max(rr-length(q-d),rr-length(q+d)),r/Rm);}
+  if(plan<2.5){float aa=a+twist*r*7.+.25*sin(r*28.+ph),k=aa*arms/(2.*PI)+.5,id=mod(floor(k),arms),dd=abs(fract(k)-.5)*2.*PI/arms;
+    float len=Rm*(.7+.3*hs(vec2(id,floor(ph*10.)))),w=Rm*(.055+.075*(1.-r/Rm));
+    return vec2(max(Rm*.24*(1.+.2*n)-r,min(w-r*sin(dd),len-r)),r/Rm);}
+  if(plan<3.5){float e=Rm*(.74+.13*cos(2.*a+ph)+.08*cos(3.*a+2.*ph)+.06*cos(arms*a+3.*ph+twist*r*8.))*(1.+.12*n);return vec2(e-r,r/Rm);}
+  if(plan<4.5){float rc=Rm*.72,hw=Rm*(.15+.03*cos(arms*a+ph))*(1.+.15*n);
+    return vec2(hw-abs(r-rc),min(abs(wrapA(a-ph)),abs(wrapA(a-ph-PI)))/(PI*.5));}
+  float ls=(lobe-.32)/.3;
+  // Veined leaf: a curved midrib from the base, side veins that sweep forward and taper; grows up the midrib, then out each vein
+  if(plan<5.5){vec2 l=rot(q,ph);float L=Rm*1.8,x0=-L*.5,tm=clamp((l.x-x0)/L,0.,1.),xm=x0+tm*L,best=Rm*(.075-.03*tm)-length(l-vec2(xm,.1*twist*xm*xm/Rm)),gy=tm*.62;int nv=int(arms)+1;
+    for(int i=0;i<8;i++){if(i>=nv)break;float t=.12+.78*(float(i)+.5)/float(nv),sd=mod(float(i),2.)*2.-1.,bx=x0+t*L,an=sd*(.6+lobe*1.1),len=Rm*(.28+.62*sin(PI*(t*.8+.12)))*(.9+.2*hs(vec2(float(i),ph)));
+      vec2 dv=vec2(cos(an),sin(an)),pq=l-vec2(bx,.1*twist*bx*bx/Rm);float sl=clamp(dot(pq,dv),0.,len),dd=Rm*(.058-.025*sl/len)-length(pq-dv*sl);if(dd>best){best=dd;gy=t*.62+.38*sl/len;}}
+    return vec2(best,gy);}
+  // Spiral arm: one band winding out from a small core, widening as it goes
+  if(plan<6.5){float tm=(1.3+(arms-3.)*.3)*2.*PI,b=Rm*.95/tm,aa=mod(sign(twist)*a-ph,2.*PI),k=floor((r/b-aa)/(2.*PI)+.5),best=Rm*.12-r,gy=0.;
+    for(int j=-1;j<=1;j++){float th=aa+2.*PI*(k+float(j));if(th<0.||th>tm)continue;float d=Rm*(.085+.05*th/tm)*(1.+.1*n)-abs(r-b*th);if(d>best){best=d;gy=th/tm;}}
+    return vec2(best,gy);}
+  // Ribbon: a long, tapering band in waves, growing out both ways from the middle
+  if(plan<7.5){vec2 l=rot(q,ph);float L=Rm*.95,fr=(.8+(arms-3.)*.35)*PI/L,A=Rm*(.12+.3*ls),yc=A*sin(l.x*fr+twist),sl=A*fr*cos(l.x*fr+twist),ex=clamp(abs(l.x)/L,0.,1.);
+    return vec2(min((Rm*.105*sqrt(max(0.,1.-pow(ex,4.)))+.004)*(1.+.1*n)-abs(l.y-yc)/sqrt(1.+sl*sl),L-abs(l.x)),abs(l.x)/L);}
+  // Cracks: the walls between uneven cells inside a rim, spreading out from near the middle
+  if(plan<8.5){float nc=arms*2.+2.,d1=9.,d2=9.;for(int i=0;i<16;i++){if(float(i)>=nc)break;float d=length(q-cellAt(i,nc,Rm,ph));if(d<d1){d2=d1;d1=d;}else if(d<d2)d2=d;}
+    float w=Rm*.055*(1.+.15*n);return vec2(min(max(w-(d2-d1)*.5,w-abs(r-Rm*.92)),Rm*.92+w-r),max(0.,r-Rm*.3)/(Rm*.7));}
+  // Dividing cell: two or three round cells joined by pinched waists, growing from the first
+  if(plan<9.5){vec2 l=rot(q,ph);float r0=Rm*.52,r1=Rm*(.38+.12*ls),r2=Rm*.3,x1=(r0+r1)*.88,x2=x1+(r1+r2)*.88,three=arms>5.5?1.:0.,span=three>.5?x2:x1,off=span*.5,s=Rm*.05;
+    float k=exp((r0-length(l-vec2(-off,0.)))/s)+exp((r1-length(l-vec2(x1-off,Rm*.06*twist)))/s)+three*exp((r2-length(l-vec2(x2-off,-Rm*.05*twist)))/s);
+    return vec2(s*log(k)+.006*n,length(l-vec2(-off,0.))/(span+(three>.5?r2:r1)));}
+  // Crescent: a ring with an opening, thick at the back and thin at its two horns; grows from the back toward both horns
+  if(plan<10.5){float rc=Rm*.7,hf=PI-(.35+1.1*ls),ab=abs(wrapA(a-ph-PI)),e=clamp(ab/hf,0.,1.),hw=Rm*(.12+.05*abs(twist))*sqrt(max(0.,1.-e*e*e))+.005;
+    return vec2(min(hw*(1.+.12*n)-abs(r-rc),(hf-ab)*rc),e);}
+  // Archipelago: islands of falling size along a bowed path, joined by a thin bridge; grows from the largest
+  if(plan<11.5){vec2 l=rot(q,ph);float L=Rm*.82,bw=twist*Rm*.22,ex=clamp(l.x,-L,L),best=min(Rm*.05-abs(l.y-bw*(1.-ex*ex/(L*L))),L-abs(l.x));int ni=int(arms);
+    for(int i=0;i<7;i++){if(i>=ni)break;float t=float(i)/float(ni-1),cx=-L+2.*L*t;vec2 d=l-vec2(cx,bw*(1.-cx*cx/(L*L)));float th=atan(d.y,d.x);
+      best=max(best,Rm*(.31-.17*t)*(1.+.2*sin(3.*th+ph+float(i))+.1*sin(5.*th+2.*float(i)))-length(d));}
+    return vec2(best,(l.x+L)/(2.*L));}
+  // Double ring: two rings, one inside the other, each grown both ways around from its own seed
+  if(plan<12.5){float R1=Rm*.86,R2=R1*(.45+.2*ls),hw=Rm*(.08+.015*cos(arms*a+ph))*(1.+.15*n),d1=hw-abs(r-R1),d2=hw-abs(r-R2);
+    return d1>d2?vec2(d1,abs(wrapA(a-ph))/PI):vec2(d2,abs(wrapA(a-ph-PI))/PI);}
+  // Coastline: a filled body with a ragged, many-bayed edge
+  if(plan<13.5){float v=1.;for(int k=1;k<=8;k++){float fk=float(k);v+=(.2+.1*sin(fk*1.7+ph*2.3))*pow(fk,-.95)*sign(sin(fk*2.9+ph*1.3)+.01)*sin(fk*a+fk*ph*.7+fk*fk*.3);}
+    float e=Rm*clamp(v*.8,.3,1.15)*(1.+.05*n);return vec2(e-r,r/e);}
+  // Scalloped: a round body with petal-like scallops, small scallops on the large ones
+  float nn=arms+2.,e=Rm*(.66+.3*abs(cos(nn*(a+ph)*.5))+.07*abs(cos((nn*2.+floor(lobe*5.))*(a+ph*1.7)*.5)))*(1.+.06*n);
+  return vec2(e-r,r/e);}
+// Maturity: food spreads faster along u, so stripes line up across it (1 rings, 2 rays, 3 swirl)
+vec2 dirAt(vec2 q,float dm){float r=length(q)+1e-4;vec2 o=q/r,t=vec2(-o.y,o.x);return dm<1.5?o:dm<2.5?t:normalize(o+t);}
+float box(vec2 q,float b,float r){vec2 d=abs(q)-vec2(b-r);return length(max(d,0.))+min(max(d.x,d.y),0.)-r;}
+// the current: curl of slowly changing noise, so it swirls without piling up
+float psi(vec2 q){return vn(q*2.2+vec2(ft,.3*ft))+.45*vn(q*4.6-vec2(.7*ft,ft*1.1)+7.);}
+vec2 vel(vec2 q){float e=.004;return vec2(psi(q+vec2(0,e))-psi(q-vec2(0,e)),psi(q-vec2(e,0))-psi(q+vec2(e,0)))/(2.*e);}
+vec4 bil(vec2 x){vec2 f=fract(x-.5);ivec2 i=ivec2(floor(x-.5));return mix(mix(at(i),at(i+ivec2(1,0)),f.x),mix(at(i+ivec2(0,1)),at(i+ivec2(1,1)),f.x),f.y);}
+void main(){ivec2 c=ivec2(gl_FragCoord.xy);vec2 q=(vec2(c)+.5)/N-.5,p=q+.5;vec4 E=texture(env,p),St=texture(cm,p);
+  vec2 sv=St.xy*(N/2160.)*.32;float sl=length(sv);if(sl>.07)sv*=.07/sl;vec2 v=(vel(q)*flow+sv)*RR;float zs=sqrt(RR);
+  vec4 C=flow>0.?bil(vec2(c)+.5-v):at(c),C0=at(c);
+  vec4 e1=at(c+ivec2(1,0)),e2=at(c-ivec2(1,0)),e3=at(c+ivec2(0,1)),e4=at(c-ivec2(0,1));
+  vec4 c1=at(c+ivec2(1,1)),c2=at(c-ivec2(1,1)),c3=at(c+ivec2(1,-1)),c4=at(c+ivec2(-1,1));
+  vec4 lap=.2*(e1+e2+e3+e4)+.05*(c1+c2+c3+c4)-C0;
+  // inside the shape, swollen by swell, and never past the dish walls
+  vec2 b=body(q,Oa,Ob);float ph=Ob.y;
+  float inside=smoothstep(-3./N,3./N,b.x+swell)*smoothstep(-.025,.025,Ob.z-b.y+swell*4.);
+  inside=max(inside,smoothstep(.15,.4,E.r+E.b))*(1.-smoothstep(-.012,.0,box(q,.49,.04)));
+  // the original shape is remembered: inside it the tissue is a little denser; along its outline the stripes run with the edge
+  float in0=smoothstep(-3./N,3./N,b.x)*smoothstep(-.025,.025,Ob.z-b.y),seam=0.;vec2 nrm=vec2(0.);
+  if(swell>.002&&abs(b.x)<.045){float e=1.5/N;nrm=vec2(body(q+vec2(e,0),Oa,Ob).x-body(q-vec2(e,0),Oa,Ob).x,body(q+vec2(0,e),Oa,Ob).x-body(q-vec2(0,e),Oa,Ob).x);
+    float ln=length(nrm);if(ln>1e-6){nrm/=ln;seam=SH*(1.-smoothstep(.015,.045,abs(b.x)))*smoothstep(-.05,.0,Ob.z-b.y);}}
+  float tip=Ob.z<1.02?smoothstep(-2./N,2./N,b.x)*smoothstep(.07,.0,Ob.z-.015-b.y)*smoothstep(.0,.02,Ob.z-b.y)*step(.55,vn(q*90.+ph)):0.;
+  // the pattern here: the old one, or the new one where its front has passed
+  float d=.45*length(p-W.xy)+.65*vn(p*5.+W.xy*7.),w=W.w*(1.-smoothstep(W.z-.12,W.z+.04,d));
+  vec4 pt=mix(P0,P1,w);float dp=min(1.,E.r*1.3),tp=min(1.,E.b*1.3);
+  // a few small dot patches (about 5-10% of the dish) drift slowly, for variety: clean round dots among the lines
+  float pd=DOTLO>.95?0.:smoothstep(DOTLO,DOTLO+.05,vn(q*4.5+vec2(.004,-.003)*T+7.3));dp=max(dp,.9*pd*smoothstep(20.,30.,T));
+  pt.xy=mix(pt.xy,vec2(.0367,.0649),dp);pt.xy=mix(pt.xy,vec2(.0370,.0600),tp);
+  // a press and hold reseeds: a fresh pattern blooms under the finger, wider the longer it lasts
+  float bl=min(1.,E.g*1.4);pt=mix(pt,BP,bl);
+  float dz=smoothstep(.15,.6,E.r),dots=0.;
+  if(dz>0.){vec2 r=(q+.028*vec2(vn(q*16.)-.5,vn(q*16.+5.)-.5))*185.*zs;dots=smoothstep(.2,1.6,sin(r.x)+sin(.5*r.x+.866*r.y)+sin(-.5*r.x+.866*r.y));}
+  // the breath, fitted to the pattern: dot chemistry sits close to dying, so it leans less that way and further the other,
+  // far enough for dots to swell into the glowing sheet (the photo negative) instead of just joining into stripes
+  float dotness=smoothstep(.0625,.0655,pt.y),cyv=(CY>0.?CY*(1.-.7*dotness):CY*(1.+1.1*dotness))*(.2+1.2*vn(q*2.5+vec2(.031,.023)*T));
+  float kk=pt.y+cyv*(1.-max(RG,RW))-.0015*RG*RK+.003*RW+.007*HD+.009*dz*(1.-dots)+.06*(1.-max(inside,bl))+.0016*(vn(q*48.+ph)-.5),f=pt.x;
+  // stripes line up with the current (or with the comb, where a finger laid one down)
+  float sp=length(v);vec2 cb=St.zw;float cs=length(cb)>.05?.6*tp*inside:0.,an=pt.z*inside*smoothstep(.2,1.5,sp/max(flow*RR,1e-6));
+  if(an>.01||cs>.02||seam>.01){float dx=e1.r+e2.r-2.*C0.r,dy=e3.r+e4.r-2.*C0.r,dxy=(c1.r+c2.r-c3.r-c4.r)*.25;vec2 dd=sp>1e-6?v/sp:vec2(1,0);
+    if(pt.w>.5)dd=vec2(-dd.y,dd.x);
+    vec2 s2=an*(1.-seam)*vec2(dd.x*dd.x-dd.y*dd.y,2.*dd.x*dd.y)+(cs>.02?normalize(cb)*cs*.7:vec2(0.))+seam*.8*vec2(nrm.x*nrm.x-nrm.y*nrm.y,2.*nrm.x*nrm.y);float aa=min(.7,length(s2));
+    if(aa>.005){float th=.5*atan(s2.y,s2.x);dd=vec2(cos(th),sin(th));
+      float lu=dd.x*dd.x*dx+2.*dd.x*dd.y*dxy+dd.y*dd.y*dy,ln=dx+dy-lu;lap.r=mix(lap.r,.2*(1.9*lu+.1*ln),aa);}}
+  float A=C.r,B=C.g,rx=A*B*B;
+  // regrowth: when the pattern is fading, sparks of new tissue light up across the dish
+  float spark=RG>0.?RG*inside*smoothstep(.78+.1*(1.-RK),.86+.1*(1.-RK),vn(q*42.*zs+RS))*(1.-smoothstep(.12,.25,B)):0.;
+  // a washed-out haze is broken up: holes open in it, so the pattern can form again
+  float hole=RW>0.?RW*inside*smoothstep(.55,.7,vn(q*60.*zs+RS)):0.;
+  A+=lap.r+RR*(f*(1.-A)-rx);B+=.5*lap.g+RR*(rx-(kk+f)*B+.03*spark*(1.-B)-.03*hole*B+.004*tip*(1.-B)+.006*dz*dots*(1.-B)+.03*bl*smoothstep(.8,.88,vn(q*42.*zs+floor(T*.7)*3.1))*(1.-B));
+  if(sd.x>=0.&&(length(p-sd.xy)<3.5/N||(sd.z>=0.&&length(p-sd.zw)<3.5/N)))B=1.;
+  if(E.a>.5)B=1.;
+  float bt=C.b;if(B>.25&&bt<=0.)bt=T+.001;if(B<.05)bt=0.;
+  o=vec4(clamp(A,0.,1.),clamp(B,0.,1.),bt,in0*SH);}`;
+// Probe (16 square): per block, r how much is pattern, g its contrast, b faint pattern, a solid pattern
+const PROBE=`#version 300 es
+precision highp float;out vec4 o;uniform sampler2D s;
+void main(){ivec2 c=ivec2(gl_FragCoord.xy)*32;float a=0.,m=0.,m2=0.,vs=0.,st=0.;
+  for(int y=0;y<8;y++)for(int x=0;x<8;x++){float B=texelFetch(s,c+ivec2(x,y)*4+2,0).g;a+=step(.12,B);m+=B;m2+=B*B;vs+=step(.06,B)*step(B,.25);st+=step(.25,B);}
+  m/=64.;o=vec4(a/64.,min(1.,sqrt(max(0.,m2/64.-m*m))*5.),vs/64.,st/64.);}`;
+// Shade: the marks as glowing tubes in the seed's one color; new tissue runs hot, then settles
+const SHADE=`#version 300 es
+precision highp float;in vec2 v;out vec4 o;uniform sampler2D s;uniform float N,T,fade,sh,LT;uniform vec3 ink,hot;uniform vec4 LN;uniform vec2 LF;
+${NOISE}
+vec4 fld(vec2 uv){vec2 p=uv*N-.5,f=fract(p);ivec2 i=ivec2(floor(p)),m=ivec2(int(N)-1);
+  vec4 a=texelFetch(s,clamp(i,ivec2(0),m),0),b=texelFetch(s,clamp(i+ivec2(1,0),ivec2(0),m),0),
+       c=texelFetch(s,clamp(i+ivec2(0,1),ivec2(0),m),0),d=texelFetch(s,clamp(i+ivec2(1,1),ivec2(0),m),0);
+  return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
+void main(){
+  // the magnifier: while a finger holds, a round lens shows the pattern under it enlarged
+  float ld=length(v-LN.xy),lm=LN.w>0.?1.-smoothstep(LN.z*.94,LN.z,ld):0.;vec2 uv=mix(v,LF+(v-LN.xy)/(1.+2.*LN.w),lm);
+  vec4 t=fld(uv);float B=t.g;
+  float young=t.b>0.?1.-clamp((T-t.b)/1.5,0.,1.):0.;
+  vec3 col=mix(ink,hot,young*.85+.14*t.a);
+  float band=smoothstep(.06,.11,B)*(1.-smoothstep(.17,.25,B));band*=smoothstep(.1,.24,vn(uv*70.));
+  float core=1.-clamp(abs(B-.135)/.045,0.,1.),fill=smoothstep(.2,.32,B)*.08;
+  vec3 hi=LT>0.?-col*.45:vec3(1.,.98,.95);
+  vec4 e=vec4(col*(band+fill)+hi*core*band*.35,clamp(band+fill,0.,1.))*fade*(1.-.18*sh+.38*t.a);o=vec4(e.rgb,min(1.,e.a));}`;
+// Touch field (128 square): r dot power (taps), g reseed blooms (holds), b stripe power (drags); each fades at its own pace
+const ENV=`#version 300 es
+precision highp float;in vec2 v;out vec4 o;uniform sampler2D e;uniform vec4 br[8],bt[8],dk;uniform int n;
+void main(){vec4 c=texture(e,v)*dk;
+  for(int i=0;i<8;i++){if(i>=n)break;float f=1.-smoothstep(br[i].z*.4,br[i].z,length(v-br[i].xy)),s=bt[i].y;
+    if(bt[i].x<.5)c.r=min(1.5,c.r+f*s);else if(bt[i].x<1.5)c.g=min(1.,c.g+f*s);else c.b=min(1.5,c.b+f*s);}
+  o=c;}`;
+// Stir field (128 square): xy the push a drag gives the fluid; zw the stripes' direction along the stroke (a doubled angle)
+const COMB=`#version 300 es
+precision highp float;in vec2 v;out vec4 o;uniform sampler2D e;uniform vec4 br[8],bt[8],dk;uniform int n;
+void main(){vec4 c=texture(e,v)*dk;
+  for(int i=0;i<8;i++){if(i>=n)break;if(bt[i].x<1.5)continue;float f=1.-smoothstep(br[i].z*.3,br[i].z,length(v-br[i].xy));vec2 u=bt[i].zw;
+    c.xy=mix(c.xy,u,f*.85);float m=length(u);if(m>.02){float a=2.*atan(u.y,u.x)+3.14159265;c.zw=mix(c.zw,vec2(cos(a),sin(a)),f*.5);}}
+  o=c;}`;
+// Glow: a quarter-size copy, blurred
+const DOWN=`#version 300 es
+precision highp float;in vec2 v;out vec4 o;uniform sampler2D s;uniform vec2 px;
+void main(){o=.25*(texture(s,v+px*vec2(-1,-1))+texture(s,v+px*vec2(1,-1))+texture(s,v+px*vec2(-1,1))+texture(s,v+px*vec2(1,1)));}`;
+const BLUR=`#version 300 es
+precision highp float;in vec2 v;out vec4 o;uniform sampler2D s;uniform vec2 dir;
+void main(){vec4 c=texture(s,v)*.227;
+  c+=(texture(s,v+dir*1.385)+texture(s,v-dir*1.385))*.316;c+=(texture(s,v+dir*3.231)+texture(s,v-dir*3.231))*.070;o=c;}`;
+// Composite: a square dish with rounded corners, the marks, their glow, and the seed's first pulse
+const COMP=`#version 300 es
+precision highp float;in vec2 v;out vec4 o;uniform sampler2D T,G,E;uniform float now,D,seedA,LT,GL;uniform vec3 dc,nink;uniform vec4 sd;
+float box(vec2 q,float b,float r){vec2 d=abs(q)-vec2(b-r);return length(max(d,0.))+min(max(d.x,d.y),0.)-r;}
+float pt(vec2 c,float a,float b){vec2 d=v-c;float dd=dot(d,d);return .9*exp(-dd/a)+.25*exp(-dd/b);}
+void main(){vec2 q=v-.5;float px=1./D,bd=box(q,.495,.04),mask=1.-smoothstep(-px,px,bd);
+  vec3 dish=dc*(LT>0.?.95+.05*(1.-smoothstep(0.,.62,length(q))):1.+.6*(1.-smoothstep(0.,.62,length(q))));
+  dish+=vec3(LT>0.?-.1:.07)*(1.-smoothstep(0.,2.5*px,abs(bd+.008)));
+  vec4 en=texture(E,v),tt=texture(T,v),gg=texture(G,v);
+  // glows add light on a dark dish; on paper the marks are ink, with a faint shadow where the glow would be
+  vec3 c=LT>0.?(dish*(1.-tt.a)+tt.rgb)*(1.-.125*GL*gg.a*(1.-tt.a)):dish+tt.rgb+gg.rgb*GL;
+  float pp=.75+.25*sin(now*3.),s=pt(sd.xy,.00008,.0009);if(sd.z>=0.)s+=pt(sd.zw,.00008,.0009);
+  c=LT>0.?mix(c,nink*.8,clamp(seedA*pp*s,0.,1.)):c+nink*seedA*pp*s;
+  o=vec4(c*mask,mask);}`;
+
+// ------------------------------------ GPU ------------------------------------
+const cv=$('#cv'),gl=cv.getContext('webgl2',{premultipliedAlpha:true,alpha:true,antialias:false,preserveDrawingBuffer:true});
+const okGL=!!gl&&!!gl.getExtension('EXT_color_buffer_float');
+if(okGL)gl.getExtension('OES_texture_float_linear');
+let P={};
+function compile(fs){const mk=(t,src)=>{const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;};
+  const p=gl.createProgram();gl.attachShader(p,mk(gl.VERTEX_SHADER,VS));gl.attachShader(p,mk(gl.FRAGMENT_SHADER,fs));gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);
+  if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
+  const u={},n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i);u[a.name.replace('[0]','')]=gl.getUniformLocation(p,a.name);}
+  return{p,u};}
+function mkTex(w,h,float){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+  if(float==='h')gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,w,h,0,gl.RGBA,gl.HALF_FLOAT,null);
+  else if(float)gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA32F,w,h,0,gl.RGBA,gl.FLOAT,null);else gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  const f=float===true?gl.NEAREST:gl.LINEAR;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,f);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,f);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
+  return{t,fb,w,h};}
+const sim=[],env=[],cmb=[],buf={};let cur=0,ec=0,mc=0,D=0,quality=1;
+const draw=()=>gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+function initGL(){P={sim:compile(SIM),shade:compile(SHADE),down:compile(DOWN),blur:compile(BLUR),comp:compile(COMP),env:compile(ENV),comb:compile(COMB),probe:compile(PROBE)};
+  const q=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,q);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+  sim[0]=mkTex(N,N,true);sim[1]=mkTex(N,N,true);buf.P=mkTex(16,16,false);for(let i=0;i<2;i++){env[i]=mkTex(128,128,'h');cmb[i]=mkTex(128,128,'h');}}
+// the picture's resolution follows the dish's size on screen (capped), times an adaptive quality for slow devices
+function sizeBuffers(){const cssW=cv.clientWidth||300,cap=document.body.classList.contains('fs')?1536:1024,
+    want=Math.min(cap,Math.round(cssW*Math.min(devicePixelRatio||1,3)*quality));
+  if(want===D)return;D=want;cv.width=cv.height=D;
+  for(const k of['T','G1','G2'])if(buf[k]){gl.deleteTexture(buf[k].t);gl.deleteFramebuffer(buf[k].fb);}
+  buf.T=mkTex(D,D,false);const q=Math.max(64,D>>2);buf.G1=mkTex(q,q,false);buf.G2=mkTex(q,q,false);}
+function clearAll(){for(const s of sim){gl.bindFramebuffer(gl.FRAMEBUFFER,s.fb);gl.clearColor(1,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);}
+  for(const s of env.concat(cmb)){gl.bindFramebuffer(gl.FRAMEBUFFER,s.fb);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);}}
+
+// --------------------------------- Simulation ---------------------------------
+// n steps of the reaction, with the shape, patterns and breath that Life sets for this moment
+function runSteps(n){if(n<=0)return;const S=P.sim,U=S.u,g=L.g,k=state(),a=L.p0,b=L.p1||a,w=L.wave;
+  gl.useProgram(S.p);gl.viewport(0,0,N,N);
+  gl.uniform4f(U.Oa,g.plan,g.Rm,g.arms,g.twist);gl.uniform4f(U.Ob,g.lobe,g.ph,k.grow,0);
+  gl.uniform4fv(U.sd,L.T<1.2?L.seeds:[-9,-9,-1,-1]);gl.uniform4f(U.P0,a.F,a.K,a.an,a.ac);gl.uniform4f(U.P1,b.F,b.K,b.an,b.ac);const bp=L.bloom||a;gl.uniform4f(U.BP,bp.F,bp.K,bp.an,bp.ac);
+  gl.uniform1f(U.swell,k.swell);gl.uniform1f(U.RR,LOOK.rr);gl.uniform1f(U.HD,L.hd||0);
+  const rg=regenAmt(),wash=L.regen&&L.regen.why==='washed';gl.uniform1f(U.RG,wash?0:rg);gl.uniform1f(U.RW,wash?rg:0);gl.uniform1f(U.RS,L.regen?L.regen.rs:0);gl.uniform1f(U.DOTLO,dotLo(LOOK.dots));gl.uniform1f(U.RK,L.regen&&L.regen.why==='fill'?0:1);   // refill sparks seed without easing kill, so dots survive
+  gl.uniform1f(U.CY,k.cy);gl.uniform1f(U.SH,sm((L.T-10-HOLD)/10)*L.keep);gl.uniform1f(U.flow,k.flow);gl.uniform1f(U.ft,k.ft);gl.uniform1f(U.N,N);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,env[ec].t);gl.uniform1i(U.env,1);
+  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,cmb[mc].t);gl.uniform1i(U.cm,2);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(U.s,0);
+  for(let i=0;i<n;i++){const r=w?(L.T-w.t0)/(w.sp||SPREAD)*1.25:0;gl.uniform4f(U.W,w?w.x:0,w?w.y:0,r,w?1:0);gl.uniform1f(U.T,L.T);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,sim[1-cur].fb);gl.bindTexture(gl.TEXTURE_2D,sim[cur].t);draw();cur^=1;L.T+=LOOK.rr/SPS;}}
+// the touch fields: new brush marks are added, old ones fade (only while playing)
+function envPass(dt){const b=L.br.splice(0,8);const A=new Float32Array(32),B=new Float32Array(32);
+  b.forEach((x,i)=>{A.set([x.x,x.y,x.r,0],i*4);B.set([x.t,x.s,x.cx||0,x.cy||0],i*4);});const on=L.playing;
+  let S=P.env;gl.useProgram(S.p);gl.viewport(0,0,128,128);gl.bindFramebuffer(gl.FRAMEBUFFER,env[1-ec].fb);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,env[ec].t);
+  gl.uniform1i(S.u.e,0);gl.uniform4fv(S.u.br,A);gl.uniform4fv(S.u.bt,B);gl.uniform1i(S.u.n,b.length);
+  gl.uniform4f(S.u.dk,on?Math.exp(-dt/15):1,on?Math.exp(-dt/10):1,on?Math.exp(-dt/15):1,1);draw();ec^=1;
+  S=P.comb;gl.useProgram(S.p);gl.bindFramebuffer(gl.FRAMEBUFFER,cmb[1-mc].fb);gl.bindTexture(gl.TEXTURE_2D,cmb[mc].t);
+  gl.uniform1i(S.u.e,0);gl.uniform4fv(S.u.br,A);gl.uniform4fv(S.u.bt,B);gl.uniform1i(S.u.n,b.length);const ks=on?Math.exp(-dt/3):1,kd=on?Math.exp(-dt/15):1;gl.uniform4f(S.u.dk,ks,ks,kd,kd);draw();mc^=1;}
+
+// ---------------------------------- Renderer ----------------------------------
+// shade the marks, blur a copy for the glow, then compose the dish
+function render(now){sizeBuffers();let S=P.shade;gl.useProgram(S.p);gl.bindFramebuffer(gl.FRAMEBUFFER,buf.T.fb);gl.viewport(0,0,D,D);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,sim[cur].t);gl.uniform1i(S.u.s,0);gl.uniform1f(S.u.N,N);gl.uniform1f(S.u.T,L.T);
+  const p=L.g.pal,br=sm((L.T-2)/4);gl.uniform3fv(S.u.ink,p.ink);gl.uniform3fv(S.u.hot,p.hot);gl.uniform1f(S.u.LT,p.light?1:0);
+  const lz=lensNow();gl.uniform4f(S.u.LN,lz[0],lz[1],lz[2],lz[3]);gl.uniform2f(S.u.LF,lz[4],lz[5]);
+  gl.uniform1f(S.u.sh,sm((L.T-10-HOLD)/10)*L.keep);gl.uniform1f(S.u.fade,1+.12*br*Math.sin(L.T*6.2832/4.2));draw();
+  const G1=buf.G1,G2=buf.G2;S=P.down;gl.useProgram(S.p);gl.bindFramebuffer(gl.FRAMEBUFFER,G1.fb);gl.viewport(0,0,G1.w,G1.h);
+  gl.bindTexture(gl.TEXTURE_2D,buf.T.t);gl.uniform1i(S.u.s,0);gl.uniform2f(S.u.px,1/D,1/D);draw();
+  S=P.blur;gl.useProgram(S.p);gl.uniform1i(S.u.s,0);
+  for(let i=0;i<2;i++){gl.bindFramebuffer(gl.FRAMEBUFFER,G2.fb);gl.bindTexture(gl.TEXTURE_2D,G1.t);gl.uniform2f(S.u.dir,(1+i)/G1.w,0);draw();
+    gl.bindFramebuffer(gl.FRAMEBUFFER,G1.fb);gl.bindTexture(gl.TEXTURE_2D,G2.t);gl.uniform2f(S.u.dir,0,(1+i)/G1.h);draw();}
+  S=P.comp;gl.useProgram(S.p);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,D,D);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,buf.T.t);gl.uniform1i(S.u.T,0);
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,G1.t);gl.uniform1i(S.u.G,1);
+  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,env[ec].t);gl.uniform1i(S.u.E,2);gl.activeTexture(gl.TEXTURE0);
+  gl.uniform1f(S.u.now,now/1000);gl.uniform1f(S.u.D,D);gl.uniform3fv(S.u.dc,p.dish||[.035,.04,.05]);gl.uniform1f(S.u.LT,p.light?1:0);gl.uniform1f(S.u.GL,2.6*LOOK.glow);
+  gl.uniform4fv(S.u.sd,L.seeds);gl.uniform1f(S.u.seedA,Math.max(0,1-L.T/1.6));gl.uniform3fv(S.u.nink,p.hot);
+  gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);draw();}
+
+// ------------------------------------ Life ------------------------------------
+// The state of the dish: its seed, the clock (T, in sim seconds), the pattern now and the one sweeping in.
+const L={keep:0,keepT:0,fillA:0,tideA:0,r:Math.random,g:null,T:0,want:0,p0:null,p1:null,wave:null,next:0,n:1,playing:true,br:[]};
+// a pattern: feed, kill, how strongly it lines up with the current, and whether across it (1) or along it (0)
+function patOf(si){const S=SPECIES[si],r=L.r;return{si,F:(S.F2||S.F)+(r()-.5)*S.fj,K:(S.K2||S.K)+(r()-.5)*S.kj,an:S.an?.55:.2,ac:r()<.5?1:0};}
+// start a seed (a random one if none is given); its code fixes the order its patterns arrive in
+function newBody(given){clearAll();const G=given?given.slice():fromSeed(1+Math.floor(Math.random()*99999));
+  if(!given)G[4]=SHAPECOL[G[0]];G[8]=Math.max(G[8],24);const g=decode(G);L.g=g;L.seeds=seedPts(g);
+  L.r=rng(hashStr(g.code));if(location.hash!=='#'+g.code)history.replaceState(null,'','#'+g.code);
+  L.td={ph:'creep',t0:34,dur:55,lvl:0,l0:0};L.fillA=LOOK.fill?1:0;L.tideA=LOOK.fill==2?1:0;L.T=0;L.want=0;L.regen=null;L.hd=0;L.hist=[];L.nextProbe=0;L.p0=patOf(G[1]===2?5:G[1]);   // Spots would turn the whole dish to dots; the drifting dot patches carry the dots instead
+  L.p1=null;L.wave=null;L.next=34;L.n=1;L.br=[];
+  document.documentElement.style.setProperty('--acc',hex(g.pal.acc||g.pal.ink));$('#shapeSel').value=G[0];showPal();drawSaved();
+  L.spName=SPECIES[L.p0?L.p0.si:G[1]].name;seedLine(g);}
+// the timeline at this moment: growth, swell, the current, and the breath
+// Fill: the first creep starts 3 s after the shape finishes growing (31 s) and fills the dish over about 55 s.
+function creep(t){return t<34?0:sm((t-34)/55)**1.6;}
+// Form and fill (Growth option 2), a tide driven by what the dish shows: creep out (55 s the first time, 40 s after);
+// as soon as the pattern reaches every part of the dish, wait 3 s, fade back to the form over 25 s (quick at first,
+// then slow: the old marks linger as a smoky negative and the outline glows), rest on the form 3 s, and creep out again.
+function tideTick(T){const d=L.td;if(!d)return;const u=(T-d.t0)/d.dur;
+  if(d.ph==='creep'){d.lvl=T<d.t0?0:sm(u)**1.6;
+    // on a refill, sparse sparks every 8 s seed the reopening dish so the texture grows back everywhere, not from one corner
+    if(d.dur===40&&L.tideA>.5&&T>d.t0+1&&(!d.spk||T-d.spk>8)){d.spk=T;L.regen={t0:T,rs:L.r()*50,why:'fill'};}
+   if(u>=1||(T-d.t0>8&&L.m&&L.m.occ>.97&&L.fillA>.5)){d.ph='beat';d.t0=T;d.l0=d.lvl;}}
+  else if(d.ph==='beat'){if(T-d.t0>=3){d.ph='fade';d.t0=T;d.dur=25;}}
+  else if(d.ph==='fade'){d.lvl=d.l0*(1-Math.min(1,u))**2.6;if(u>=1){d.ph='rest';d.t0=T;d.lvl=0;}}
+  else if(T-d.t0>=3){d.ph='creep';d.t0=T;d.dur=40;}}
+function state(){const t=L.T,g=L.g,g0=Math.min(.3,(g.plan===4||g.plan===12?.05:.035/g.Rm));
+  return{grow:g0+(1.03-g0)*sm((t-1)/30),swell:.75*(L.fillA||0)*(creep(t)+(L.tideA||0)*((L.td?L.td.lvl:0)-creep(t))),flow:.0005*sm((t-10)/20)*(1+.35*Math.sin(t*.07)),ft:t*.006,
+    cy:(c=>.0012*sm((t-20)/10)*(c<0?CYNEG*c:c))(Math.sin(t*6.2832/CYCLE+.5*Math.sin(t*.21)))};}
+// every so often a new pattern sweeps in from a point near the middle
+function lifeTick(){const T=L.T;
+  if(!L.wave&&T>=L.next){let si;do si=Math.floor(L.r()*SPECIES.length);while(si===L.p0.si||si===2);
+    L.p1=patOf(si);const a=L.r()*6.2832,r=.12+L.r()*.2;L.wave={x:.5+Math.cos(a)*r,y:.5+Math.sin(a)*r,t0:T};L.n++;
+    L.spName=SPECIES[si].name;seedLine(L.g);}
+  if(L.wave&&T-L.wave.t0>(L.wave.sp||SPREAD)){L.p0=L.p1;L.p1=null;L.wave=null;L.next=T+EVERY-SPREAD;}
+  watch();tideTick(T);}
+// The safety net. Four times a second, measure the dish: if it is fading toward blank, sparks of new growth light up and a
+// hardy pattern sweeps in from the strongest spot; if it washes out into a solid haze, holes are quietly punched in it.
+const HARDY=[0,3,4];   // worms, net, ripples
+function probe(){const S=P.probe;gl.useProgram(S.p);gl.viewport(0,0,16,16);gl.bindFramebuffer(gl.FRAMEBUFFER,buf.P.fb);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,sim[cur].t);gl.uniform1i(S.u.s,0);draw();
+  const px=new Uint8Array(1024);gl.readPixels(0,0,16,16,gl.RGBA,gl.UNSIGNED_BYTE,px);let a=0,b=0,vv=0,ss=0,best=-1,bi=0,oc=0;
+  for(let i=0;i<256;i++){const r=px[i*4],g=px[i*4+1];a+=r;b+=g;if(r>50)oc++;vv+=px[i*4+2];ss+=px[i*4+3];if(r>best){best=r;bi=i;}}
+  return{occ:oc/256,cov:a/256/255,con:b/256/255,vis:vv/256/255,sat:ss/256/255,x:(bi%16+.5)/16,y:(Math.floor(bi/16)+.5)/16};}
+function regenAmt(){const R=L.regen;if(!R)return 0;const t=L.T-R.t0;return t<0?0:R.why==='washed'?sm(t/.4)*(1-sm((t-.8)/1.2)):sm(t/.6)*(1-sm((t-2.5)/3.5));}
+function watch(){const T=L.T;if(T<L.nextProbe)return;L.nextProbe=T+.25;const m=probe();L.m=m;
+  // no sheet: as soon as the marks start to swell and merge, the kill rate rises to thin them back into separate lines
+  L.hd=Math.min(1,Math.max(0,(L.hd||0)+(Math.max(sm((m.sat-.3)/.2),m.cov>.55?sm((.5-m.con)/.2):0)-(L.hd||0))*.5));
+  L.hist.push([T,m.cov]);while(L.hist.length&&L.hist[0][0]<T-12)L.hist.shift();
+  L.hazy=(m.sat>.6&&m.vis<.2)||(m.cov>.6&&m.con<.3)?(L.hazy||0)+1:0;
+  if(T<16||(L.regen&&T-L.regen.t0<(L.regen.why==='washed'&&m.cov<.14?1.5:10)))return;
+  const peak=Math.max(...L.hist.map(h=>h[1]));
+  // late, so dots get to blink out one by one first; it steps in only as the dish nears blank
+  const fading=(T>24||L.regen)&&m.cov<.4*peak&&m.cov<.045,washed=WASH>=0&&L.hazy>=2;
+  if(!fading&&!washed)return;L.hazy=0;
+  if(washed){L.regen={t0:T,rs:L.r()*50,why:'washed'};L.washes=(L.washes||0)+1;return;}
+  let si;do si=HARDY[Math.floor(L.r()*HARDY.length)];while(L.p1?si===L.p1.si:si===L.p0.si);
+  if(L.wave)L.p0=L.p1;L.p1=patOf(si);L.wave={x:m.x,y:m.y,t0:T,sp:6};L.n++;L.regen={t0:T,rs:L.r()*50,why:'fading'};
+  L.spName=SPECIES[si].name;seedLine(L.g);}
+
+// --------------------------------- Frame loop ---------------------------------
+let last=0,slow=0,fast=0,need=240,raised=0;
+function frame(now){requestAnimationFrame(frame);const raw=last?now-last:16,dt=Math.min(100,raw);last=now;
+  if(L.playing&&!document.hidden){L.want=Math.min(L.want+dt/1000*SPS/LOOK.rr*LOOK.pace,MAXSTEP);const n=Math.floor(L.want);L.want-=n;runSteps(n);lifeTick();}
+  L.keepT=LOOK.fill==2?1:0;L.keep+=(L.keepT-L.keep)*Math.min(1,dt/1000/1.2);L.fillA+=((LOOK.fill?1:0)-L.fillA)*Math.min(1,dt/1000/12);L.tideA+=((LOOK.fill==2?1:0)-L.tideA)*Math.min(1,dt/1000/12);
+  envPass(dt/1000);render(now);
+  // adaptive quality: drop resolution on a struggling device, recover after a long run of fast frames
+  if(!document.hidden&&raw<250){slow=dt>40?slow+1:Math.max(0,slow-1);fast=dt<24?fast+1:0;
+    if(slow>90&&quality>.75){quality=Math.max(.75,quality-.125);slow=fast=0;if(raised)need=Math.min(need*2,3600);raised=0;}
+    else if(fast>need&&quality<1){quality=Math.min(1,quality+.125);slow=fast=0;raised=1;}}}
+
+// ---------------------------------- Controls ----------------------------------
+// messages: a small caption over the top left of the dish that fades away, so nothing on the page shifts
+function news(h,ms){const n=$('#news');n.innerHTML=h;n.classList.add('show');clearTimeout(L.nt);L.nt=setTimeout(()=>n.classList.remove('show'),ms||6000);}
+function say(m){news(esc(m),2500);}
+// the seed's name and code head the controls panel
+function seedLine(g){$('#seedLine').innerHTML=`<i>${esc(g.name)}</i><span>${esc(g.P.name)}${L.spName?' · '+esc(L.spName):''}</span><span>Seed ${g.code}</span>`;}
+// the side panel: closed when the page opens; the sliders button (or C) shows and hides it
+function setPanel(on){const pn=$('#panel'),b=$('#panelBtn');pn.hidden=!on;document.body.classList.toggle('panel',on);b.setAttribute('aria-expanded',on);b.setAttribute('aria-label',on?'Hide controls':'Show controls');}
+$('#panelBtn').onclick=()=>setPanel($('#panel').hidden);
+// touch hints: shown once on a first visit, then on request from the ? button; they hide at the first touch
+function hint(on){$('#hint').classList.toggle('show',on);clearTimeout(L.ht);if(on)L.ht=setTimeout(()=>hint(false),7000);}
+$('#help').onclick=()=>hint(!$('#hint').classList.contains('show'));
+try{if(!localStorage.getItem('flow-hint')){localStorage.setItem('flow-hint','1');setTimeout(()=>hint(true),1200);}}catch(e){}
+// full screen: the stage bar shows for 3 s after the pointer moves or the screen is touched
+function peek(){if(!document.body.classList.contains('fs'))return;document.body.classList.add('peek');clearTimeout(L.pk);L.pk=setTimeout(()=>{if(!$('#bar').matches(':hover'))document.body.classList.remove('peek');else peek();},3000);}
+addEventListener('pointermove',peek);addEventListener('pointerdown',peek);
+function setPlaying(on){L.playing=on;const b=$('#play');b.classList.toggle('on',on);b.setAttribute('aria-label',on?'Pause':'Play');b.title=on?'Pause (space)':'Play (space)';}
+$('#play').onclick=()=>setPlaying(!L.playing);
+$('#new').onclick=()=>{newBody();setPlaying(true);};
+// shape: every body plan, in order; changing shape keeps this seed's pattern and takes the shape's own color
+$('#shapeSel').innerHTML=PLANS.map((P,i)=>`<option value="${i}">${esc(P.name)}</option>`).join('');
+function setShape(i){const G=L.g.G.slice();G[0]=(i+PLANS.length)%PLANS.length;G[4]=SHAPECOL[G[0]];newBody(G);setPlaying(true);}
+$('#shapeSel').onchange=e=>setShape(+e.target.value);
+$('#prevShape').onclick=()=>setShape(L.g.plan-1);$('#nextShape').onclick=()=>setShape(L.g.plan+1);
+// color: each swatch is its dish with its ink as a dot; switching recolors the living dish without restarting it
+[[NEON,'#palNeon'],[INK,'#palInk']].forEach(([set,el])=>set.forEach(i=>{const p=PALS[i],b=document.createElement('button'),dot=document.createElement('i');b.type='button';b.setAttribute('role','radio');b.dataset.i=i;
+  const nm=CNAME[i];b.title=nm;b.setAttribute('aria-label',nm);dot.style.background=css(p.ink);dot.style.boxShadow='0 0 6px '+css(p.ink);
+  if(p.light){dot.style.boxShadow='none';b.style.boxShadow='inset 0 0 0 1px rgba(0,0,0,.14)';}
+  b.style.background=css(p.dish||[.035,.04,.05]);b.append(dot);b.onclick=()=>setPal(i);$(el).append(b);}));
+function showPal(){document.querySelectorAll('#colors .pals button').forEach(b=>b.setAttribute('aria-checked',+b.dataset.i===L.g.G[4]));}
+function setPal(i){if(!L.g||L.g.G[4]===i)return;const G=L.g.G.slice();G[4]=i;const g=decode(G);
+  L.g={...L.g,G:g.G,code:g.code,pal:g.pal,name:g.name};history.replaceState(null,'','#'+g.code);
+  document.documentElement.style.setProperty('--acc',hex(g.pal.acc||g.pal.ink));showPal();drawSaved();
+  seedLine(L.g);}
+// look: Scale and Pace pills, the Glow slider
+function pillSet(id,v){document.querySelectorAll(id+' button').forEach(b=>b.setAttribute('aria-checked',Math.abs(+b.dataset.v-v)<1e-6));}
+// Dots slider: percent of the dish in dot patches -> the noise threshold that gives it (measured: 7% at .84)
+const DOTMAP=[[0,.99],[.6,.92],[3,.88],[6.7,.84],[10,.80],[15,.75],[21,.70],[27,.65],[30,.62]];
+function dotLo(pc){if(pc<=0)return .99;for(let i=1;i<DOTMAP.length;i++){const[a,x]=DOTMAP[i-1],[b,y]=DOTMAP[i];if(pc<=b)return x+(y-x)*(pc-a)/(b-a);}return .62;}
+function saveLook(){try{localStorage.setItem('flow-look',JSON.stringify(LOOK));}catch(e){}}
+[['#scalePill','rr'],['#pacePill','pace'],['#fillPill','fill']].forEach(([id,k])=>{pillSet(id,LOOK[k]);document.querySelectorAll(id+' button').forEach(b=>b.onclick=()=>{LOOK[k]=+b.dataset.v;pillSet(id,LOOK[k]);saveLook();});});
+$('#dots').value=LOOK.dots;$('#dots').oninput=e=>{LOOK.dots=+e.target.value;saveLook();};
+$('#glow').value=Math.round(LOOK.glow*100);$('#glow').oninput=e=>{LOOK.glow=e.target.value/100;saveLook();};
+
+L.keep=L.keepT=LOOK.fill==2?1:0;   // Form and fill keeps the form's outline as a seam (as Lineage Flow's Keep shape did)
+// full screen: the arrows button in the dish corner, F, Esc
+function setFull(on){document.body.classList.toggle('fs',on);D=0;const b=$('#fsx');b.setAttribute('aria-label',on?'Leave full screen':'Full screen');b.title=on?'Leave full screen (Esc)':'Full screen (F)';
+  try{if(on&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
+    else if(!on&&document.fullscreenElement)document.exitFullscreen();}catch(e){}}
+$('#fsx').onclick=()=>setFull(!document.body.classList.contains('fs'));
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('fs'))setFull(false);});
+$('#link').onclick=async()=>{
+  try{await navigator.clipboard.writeText(location.href);say('Link copied. It opens this seed, with the same patterns in the same order.');}
+  catch(e){say('Copy this link: '+location.href);}};
+addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;if(e.code==='Space'){e.preventDefault();setPlaying(!L.playing);}
+  else if(e.key==='n'||e.key==='N'){newBody();setPlaying(true);}else if(e.key==='s'||e.key==='S')toggleSave();else if(e.key==='ArrowLeft')setShape(L.g.plan-1);else if(e.key==='ArrowRight')setShape(L.g.plan+1);else if(e.key==='c'||e.key==='C')setPanel($('#panel').hidden);else if(e.key==='f'||e.key==='F')setFull(!document.body.classList.contains('fs'));
+  else if(e.key==='Escape'&&document.body.classList.contains('fs'))setFull(false);});
+
+// -------------------------------- Saved seeds --------------------------------
+// up to 20 codes kept in this browser (shared with the old Flow page); tap one to grow it again
+const SAVE_KEY='flow-saved',MAXSAVE=20;let saved=[];
+try{const v=JSON.parse(localStorage.getItem(SAVE_KEY));if(Array.isArray(v))saved=v.filter(c=>decodeCode(c));else saved=['122105466tm7m','1440213t2o8ra'];}catch(e){}
+function storeSaved(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(saved));}catch(e){}}
+function drawSaved(){const cur=L.g&&L.g.code,on=saved.includes(cur);
+  $('#save').setAttribute('aria-pressed',on);$('#save').setAttribute('aria-label',on?'Remove this seed from saved':'Save this seed');$('#save').title=(on?'Saved: click to remove':'Save this seed')+' (S)';
+  $('#saved').hidden=!saved.length;$('#savedCount').textContent=saved.length+' of '+MAXSAVE;
+  $('#savedList').replaceChildren(...saved.map(c=>{const g=decode(decodeCode(c)),d=document.createElement('span');d.className='chip';d.setAttribute('aria-current',c===cur);
+    const go=document.createElement('button');go.type='button';go.className='go';go.title='Grow seed '+c+' again';go.append(g.name);const sp=document.createElement('span');sp.textContent=g.P.name.toLowerCase();go.append(sp);
+    go.onclick=()=>{newBody(decodeCode(c));setPlaying(true);};
+    const x=document.createElement('button');x.type='button';x.className='x';x.textContent='×';x.setAttribute('aria-label','Remove '+g.name+' '+g.P.name.toLowerCase()+' from saved');
+    x.onclick=()=>{saved=saved.filter(s=>s!==c);storeSaved();drawSaved();};d.append(go,x);return d;}));}
+function toggleSave(){const c=L.g.code,i=saved.indexOf(c);
+  if(i>=0){saved.splice(i,1);say('Removed from saved seeds.');}
+  else if(saved.length>=MAXSAVE){say('You have 20 saved seeds. Remove one (×) to save this one.');return;}
+  else{saved.unshift(c);say('Seed saved. Saved seeds stay in this browser.');}
+  storeSaved();drawSaved();}
+$('#save').onclick=toggleSave;
+$('#savedClear').onclick=()=>{if(confirm('Remove all '+saved.length+' saved seeds?')){saved=[];storeSaved();drawSaved();}};
+
+// ----------------------------------- Touch -----------------------------------
+// a tap plants dots, a drag stirs and lays stripes, a press and hold magnifies and reseeds, wider the longer it lasts
+const Tch={id:null,x0:0,y0:0,t0:0,mode:null,p:null,last:null,timer:0};
+const uvOf=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,1-(e.clientY-r.top)/r.height];};
+function brush(p,t,r,s,cx,cy){if(p[0]<.02||p[0]>.98||p[1]<.02||p[1]>.98)return;L.br.push({x:p[0],y:p[1],r,t,s,cx,cy});if(L.br.length>24)L.br.splice(0,L.br.length-24);}
+// a drag: the finger's speed pushes the fluid, and stripe power is laid along the path
+function stirTo(p,now){const q=Tch.last||p,dt=Math.max(.008,(now-(Tch.lt||now))/1000);Tch.last=p;Tch.lt=now;
+  let vx=(p[0]-q[0])/dt,vy=(p[1]-q[1])/dt;const m=Math.hypot(vx,vy);if(m<.02)return;if(m>1.6){vx*=1.6/m;vy*=1.6/m;}
+  brush(p,2,.07,.16,vx,vy);}
+cv.addEventListener('pointerdown',e=>{hint(false);if(Tch.id!==null)return;Tch.id=e.pointerId;try{cv.setPointerCapture(e.pointerId);}catch(x){}
+  Tch.x0=e.clientX;Tch.y0=e.clientY;Tch.t0=performance.now();Tch.mode=null;Tch.last=null;Tch.lt=0;Tch.p=uvOf(e);clearInterval(Tch.timer);
+  Tch.touch=e.pointerType==='touch';
+  Tch.timer=setInterval(()=>{if(Tch.mode===null&&performance.now()-Tch.t0>420){Tch.mode='hold';L.bloom=bloomPat();}if(Tch.mode==='hold'){const h=Math.min(1,(performance.now()-Tch.t0-420)/4000);brush(Tch.p,1,.04+.13*h*(2-h),.3);}},60);});
+// the bloom's fresh pattern: any species but the one growing here now (and not Spots: the Dots slider handles dots)
+function bloomPat(){const cur=(L.p1||L.p0).si;let si;do si=Math.floor(Math.random()*SPECIES.length);while(si===cur||si===2);const S=SPECIES[si];
+  return{si,F:S.F2||S.F,K:S.K2||S.K,an:S.an?.55:.2,ac:Math.random()<.5?1:0};}
+// the lens eases in over the held spot (raised above a fingertip so it isn't covered), grows stronger the longer the hold, eases out on release
+const Lz={a:0,x:.5,y:.5,fx:.5,fy:.5,h:0,t:0};
+function lensNow(){const now=performance.now(),dt=Math.min(.1,(now-(Lz.t||now))/1000);Lz.t=now;const on=Tch.id!==null&&Tch.mode==='hold';
+  if(on){Lz.h=Math.min(1,(now-Tch.t0-420)/4000);Lz.fx=Tch.p[0];Lz.fy=Tch.p[1];const r=.12+.05*Lz.h,up=Tch.touch?r+.06:0;
+    Lz.x=Math.min(1-r,Math.max(r,Lz.fx));Lz.y=Math.min(1-r,Math.max(r,Lz.fy+up));if(Lz.y-Lz.fy<up*.5)Lz.y=Math.max(r,Lz.fy-up);}
+  Lz.a+=((on?1:0)-Lz.a)*Math.min(1,dt*(on?6:9));if(Lz.a<.003)return[0,0,0,0,0,0];
+  const r=(.12+.05*Lz.h)*(.6+.4*Lz.a);return[Lz.x,Lz.y,r,Lz.a*(.4+.6*Lz.h),Lz.fx,Lz.fy];}
+cv.addEventListener('pointermove',e=>{if(Tch.id!==e.pointerId)return;Tch.p=uvOf(e);
+  if(Tch.mode===null&&Math.hypot(e.clientX-Tch.x0,e.clientY-Tch.y0)>8){Tch.mode='stir';Tch.last=null;Tch.lt=0;}
+  if(Tch.mode==='stir')stirTo(Tch.p,performance.now());});
+// a tap: a dab of dot power; tapping the same place again builds it up
+function endTouch(e){if(Tch.id!==e.pointerId)return;clearInterval(Tch.timer);if(e.type==='pointerup'&&Tch.mode===null)brush(Tch.p,0,.1,.9);Tch.id=null;}
+cv.addEventListener('pointerup',endTouch);cv.addEventListener('pointercancel',endTouch);
+
+// ----------------------------------- Start -----------------------------------
+addEventListener('hashchange',()=>{const G=decodeCode(location.hash.slice(1));if(G&&(!L.g||encode(G)!==L.g.code)){newBody(G);setPlaying(true);}});
+if(okGL){try{initGL();clearAll();newBody(decodeCode(location.hash.slice(1)));requestAnimationFrame(frame);}catch(e){console.error(e);$('#err').style.display='grid';}}else $('#err').style.display='grid';
+// for testing
+window.flow={setNeg:v=>CYNEG=v,setWash:v=>WASH=v,probe,watch,setPal,setShape,envPass,L,runSteps,lifeTick,render,newBody,setPlaying,setFull,state};
+</script>
+</body>
+</html>
