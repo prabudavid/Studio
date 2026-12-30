@@ -481,16 +481,16 @@ function render(now){sizeBuffers();let S=P.shade;gl.useProgram(S.p);gl.bindFrame
   const p=L.g.pal,br=sm((L.T-2)/4);gl.uniform3fv(S.u.ink,p.ink);gl.uniform3fv(S.u.hot,p.hot);gl.uniform1f(S.u.LT,p.light?1:0);
   const lz=lensNow();gl.uniform4f(S.u.LN,lz[0],lz[1],lz[2],lz[3]);gl.uniform2f(S.u.LF,lz[4],lz[5]);
   gl.uniform1f(S.u.sh,sm((L.T-10-HOLD)/10)*L.keep);gl.uniform1f(S.u.fade,1+.12*br*Math.sin(L.T*6.2832/4.2));draw();
-  const G1=buf.G1,G2=buf.G2;S=P.down;gl.useProgram(S.p);gl.bindFramebuffer(gl.FRAMEBUFFER,G1.fb);gl.viewport(0,0,G1.w,G1.h);
+  const G1=buf.G1,G2=buf.G2;if(LOOK.glow*PERF.glow>0){S=P.down;gl.useProgram(S.p);gl.bindFramebuffer(gl.FRAMEBUFFER,G1.fb);gl.viewport(0,0,G1.w,G1.h);
   gl.bindTexture(gl.TEXTURE_2D,buf.T.t);gl.uniform1i(S.u.s,0);gl.uniform2f(S.u.px,1/D,1/D);draw();
   S=P.blur;gl.useProgram(S.p);gl.uniform1i(S.u.s,0);
   for(let i=0;i<2;i++){gl.bindFramebuffer(gl.FRAMEBUFFER,G2.fb);gl.bindTexture(gl.TEXTURE_2D,G1.t);gl.uniform2f(S.u.dir,(1+i)/G1.w,0);draw();
-    gl.bindFramebuffer(gl.FRAMEBUFFER,G1.fb);gl.bindTexture(gl.TEXTURE_2D,G2.t);gl.uniform2f(S.u.dir,0,(1+i)/G1.h);draw();}
+    gl.bindFramebuffer(gl.FRAMEBUFFER,G1.fb);gl.bindTexture(gl.TEXTURE_2D,G2.t);gl.uniform2f(S.u.dir,0,(1+i)/G1.h);draw();}}   // the blur is only for Glow, so skip it when Glow is off
   S=P.comp;gl.useProgram(S.p);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,D,D);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,buf.T.t);gl.uniform1i(S.u.T,0);
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,G1.t);gl.uniform1i(S.u.G,1);
   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,env[ec].t);gl.uniform1i(S.u.E,2);gl.activeTexture(gl.TEXTURE0);
-  gl.uniform1f(S.u.now,now/1000);gl.uniform1f(S.u.D,D);gl.uniform3fv(S.u.dc,p.dish||[.035,.04,.05]);gl.uniform1f(S.u.LT,p.light?1:0);gl.uniform1f(S.u.GL,2.6*LOOK.glow);
+  gl.uniform1f(S.u.now,now/1000);gl.uniform1f(S.u.D,D);gl.uniform3fv(S.u.dc,p.dish||[.035,.04,.05]);gl.uniform1f(S.u.LT,p.light?1:0);gl.uniform1f(S.u.GL,2.6*LOOK.glow*PERF.glow);
   gl.uniform4fv(S.u.sd,L.seeds);gl.uniform1f(S.u.seedA,Math.max(0,1-L.T/1.6));gl.uniform3fv(S.u.nink,p.hot);
   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);draw();}
 
@@ -536,11 +536,19 @@ function lifeTick(){const T=L.T;
 const HARDY=[0,3,4];   // worms, net, ripples
 function probe(){const S=P.probe;gl.useProgram(S.p);gl.viewport(0,0,16,16);gl.bindFramebuffer(gl.FRAMEBUFFER,buf.P.fb);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,sim[cur].t);gl.uniform1i(S.u.s,0);draw();
-  const px=new Uint8Array(1024);gl.readPixels(0,0,16,16,gl.RGBA,gl.UNSIGNED_BYTE,px);let a=0,b=0,vv=0,ss=0,best=-1,bi=0,oc=0;
+  // read the sample back without stalling: the GPU copies it into a buffer and we collect it on a later check (about 0.25 s
+  // later), so the phone never has to finish all its queued work at once. The answer is one check old, which is plenty.
+  if(!PK.buf){PK.buf=gl.createBuffer();gl.bindBuffer(gl.PIXEL_PACK_BUFFER,PK.buf);gl.bufferData(gl.PIXEL_PACK_BUFFER,1024,gl.STREAM_READ);}
+  if(PK.sync){if(gl.clientWaitSync(PK.sync,0,0)===gl.TIMEOUT_EXPIRED)return PK.m;gl.deleteSync(PK.sync);PK.sync=null;
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER,PK.buf);gl.getBufferSubData(gl.PIXEL_PACK_BUFFER,0,PK.px);PK.m=L.T>=PK.t?readProbe(PK.px):null;}
+  gl.bindBuffer(gl.PIXEL_PACK_BUFFER,PK.buf);gl.readPixels(0,0,16,16,gl.RGBA,gl.UNSIGNED_BYTE,0);gl.bindBuffer(gl.PIXEL_PACK_BUFFER,null);
+  PK.sync=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);PK.t=L.T;gl.flush();return PK.m;}
+const PK={buf:null,sync:null,m:null,t:0,px:new Uint8Array(1024)};
+function readProbe(px){let a=0,b=0,vv=0,ss=0,best=-1,bi=0,oc=0;
   for(let i=0;i<256;i++){const r=px[i*4],g=px[i*4+1];a+=r;b+=g;if(r>50)oc++;vv+=px[i*4+2];ss+=px[i*4+3];if(r>best){best=r;bi=i;}}
   return{occ:oc/256,cov:a/256/255,con:b/256/255,vis:vv/256/255,sat:ss/256/255,x:(bi%16+.5)/16,y:(Math.floor(bi/16)+.5)/16};}
 function regenAmt(){const R=L.regen;if(!R)return 0;const t=L.T-R.t0;return t<0?0:R.why==='washed'?sm(t/.4)*(1-sm((t-.8)/1.2)):sm(t/.6)*(1-sm((t-2.5)/3.5));}
-function watch(){const T=L.T;if(T<L.nextProbe)return;L.nextProbe=T+.25;const m=probe();L.m=m;
+function watch(){const T=L.T;if(T<L.nextProbe)return;L.nextProbe=T+.25;const m=probe();if(!m)return;L.m=m;
   // no sheet: as soon as the marks start to swell and merge, the kill rate rises to thin them back into separate lines
   L.hd=Math.min(1,Math.max(0,(L.hd||0)+(Math.max(sm((m.sat-.3)/.2),m.cov>.55?sm((.5-m.con)/.2):0)-(L.hd||0))*.5));
   L.hist.push([T,m.cov]);while(L.hist.length&&L.hist[0][0]<T-12)L.hist.shift();
@@ -556,15 +564,39 @@ function watch(){const T=L.T;if(T<L.nextProbe)return;L.nextProbe=T+.25;const m=p
   L.spName=SPECIES[si].name;seedLine(L.g);}
 
 // --------------------------------- Frame loop ---------------------------------
-let last=0,slow=0,fast=0,need=240,raised=0;
+let last=0;
+// Performance ladder: the piece steps down rung by rung until frames are smooth on this device, and climbs back when there is
+// room. Each rung trims a little of whichever costs most: chemistry steps per second (the piece just plays slower; every
+// timing follows the simulation clock, so growth, arrivals and the breath slow together), the picture's sharpness, and Glow.
+// The look of the pattern never changes. The rung is remembered on this device, so a weak phone starts near its level.
+//            steps  sharpness  glow off
+const RUNGS=[[1,    1        ],
+             [.8,   1        ],
+             [.65,  .875     ],
+             [.5,   .75      ],   // about where Lively becomes Normal
+             [.5,   .625, 1  ],
+             [.35,  .5,   1  ],
+             [.25,  .5,   1  ],
+             [.15,  .5,   1  ]];
+const PERF={r:0,k:1,glow:1,late:0,n:0,win:0,calm:0,need:4,upAt:-1e9,bad:0,
+  set(r){r=Math.max(0,Math.min(RUNGS.length-1,r));const R=RUNGS[r];this.r=r;this.k=R[0];quality=R[1];this.glow=R[2]?0:1;
+    try{localStorage.setItem('flow-rung',r);}catch(e){}}};
+{let r=0;try{r=+localStorage.getItem('flow-rung')||0;}catch(e){}PERF.set(r-1);}   // start one rung better than last time, and re-check
+function perfTick(raw,now){if(document.hidden||raw>250||now<2500)return;   // skip the start-up hitch while shaders warm up
+  const P=PERF;P.n++;P.win+=raw;if(raw>25)P.late++;   // a late frame: a beat missed at 60 fps
+  if(P.win<(now<8000?500:1000))return;   // judge every second (every half second while starting up)
+  const lt=P.late/P.n,w=P.win/1000;P.late=P.n=P.win=0;
+  if(lt>.3){P.calm=0;if(++P.bad<2)return;P.bad=0;   // visibly choppy (over 30% late frames) twice running: one rung down
+    if(now-P.upAt<10000){P.need=Math.min(P.need*2,32);P.upAt=-1e9;}   // the last climb didn't hold: wait longer before the next try
+    P.set(P.r+1);return;}
+  P.bad=0;
+  if(lt<.05&&P.r>0){P.calm+=w;if(P.calm>=P.need){P.set(P.r-1);P.calm=0;P.upAt=now;}}   // quick for a while: try one rung up
+  else P.calm=0;}
 function frame(now){requestAnimationFrame(frame);const raw=last?now-last:16,dt=Math.min(100,raw);last=now;
-  if(L.playing&&!document.hidden){L.want=Math.min(L.want+dt/1000*SPS/LOOK.rr*LOOK.pace,MAXSTEP);const n=Math.floor(L.want);L.want-=n;runSteps(n);lifeTick();}
+  if(L.playing&&!document.hidden){L.want=Math.min(L.want+dt/1000*SPS/LOOK.rr*LOOK.pace*PERF.k,MAXSTEP);const n=Math.floor(L.want);L.want-=n;runSteps(n);lifeTick();}
   L.keepT=LOOK.fill==2?1:0;L.keep+=(L.keepT-L.keep)*Math.min(1,dt/1000/1.2);L.fillA+=((LOOK.fill?1:0)-L.fillA)*Math.min(1,dt/1000/12);L.tideA+=((LOOK.fill==2?1:0)-L.tideA)*Math.min(1,dt/1000/12);
-  envPass(dt/1000);render(now);
-  // adaptive quality: drop resolution on a struggling device, recover after a long run of fast frames
-  if(!document.hidden&&raw<250){slow=dt>40?slow+1:Math.max(0,slow-1);fast=dt<24?fast+1:0;
-    if(slow>90&&quality>.75){quality=Math.max(.75,quality-.125);slow=fast=0;if(raised)need=Math.min(need*2,3600);raised=0;}
-    else if(fast>need&&quality<1){quality=Math.min(1,quality+.125);slow=fast=0;raised=1;}}}
+  perfTick(raw,now);
+  envPass(dt/1000);render(now);}
 
 // ---------------------------------- Controls ----------------------------------
 // messages: a small caption over the top left of the dish that fades away, so nothing on the page shifts
@@ -683,7 +715,7 @@ addEventListener('hashchange',()=>{const G=takeHash();if(G&&(!L.g||encode(G)!==L
 if(okGL){try{initGL();clearAll();newBody(takeHash());requestAnimationFrame(frame);}catch(e){console.error(e);$('#err').style.display='grid';}}else $('#err').style.display='grid';
 // for testing
 // a small hook for testing from the console
-window.flow={probe,watch,setPal,setShape,envPass,L,runSteps,lifeTick,render,newBody,setPlaying,setFull,state};
+window.flow={PERF,probe,watch,setPal,setShape,envPass,L,runSteps,lifeTick,render,newBody,setPlaying,setFull,state};
 </script>
 </body>
 </html>
