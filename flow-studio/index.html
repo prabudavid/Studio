@@ -18,7 +18,6 @@ header{height:56px;display:flex;align-items:center;gap:10px;padding:0 clamp(16px
 .mark{display:flex;align-items:center;gap:10px;font:700 17px/1 Manrope,Inter,sans-serif;letter-spacing:-.01em}
 .mark span{font-weight:500;color:var(--mute)}
 .mark i{width:14px;height:14px;border-radius:50%;border:2.5px solid var(--acc);box-shadow:0 0 8px var(--acc);transition:border-color .8s,box-shadow .8s}
-.tag{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);border:1px solid var(--line);border-radius:10px;padding:2px 8px}
 main{flex:1;display:grid;grid-template-columns:var(--dish);gap:28px;justify-content:center;align-items:start;padding:4px 24px 32px}
 #stage{display:flex;flex-direction:column;gap:12px;width:var(--dish);min-width:260px}
 #bar{display:flex;flex-direction:column;gap:10px}
@@ -36,7 +35,7 @@ main{flex:1;display:grid;grid-template-columns:var(--dish);gap:28px;justify-cont
 #panel .pill{margin-left:0}#panel .pill button{padding:0 11px;height:32px}
 #news,#hint{position:absolute;z-index:4;color:#eee;background:rgba(10,12,14,.62);border-radius:12px;font-size:12.5px;line-height:1.4;pointer-events:none;opacity:0;transition:opacity .6s}
 #news{top:12px;left:12px;max-width:calc(100% - 70px);padding:7px 11px}#news.show,#hint.show{opacity:1}
-#news .code{color:#aaa;white-space:nowrap;margin-left:4px}#news i{font-style:italic}#news b{font-weight:500}
+#news i{font-style:italic}#news b{font-weight:500}
 #hint{bottom:14px;left:50%;transform:translateX(-50%);padding:7px 14px;white-space:nowrap}
 #dish{width:var(--dish);min-width:260px;aspect-ratio:1;position:relative}
 #cv{width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none}
@@ -138,11 +137,14 @@ body.fs.peek #bar{opacity:1;pointer-events:auto}body.fs #shapeSel{color-scheme:d
 <script>
 "use strict";
 // ================================ Flow Studio ================================
-// One shape grows from its seed, rests at full size, then swells to fill a square dish. A slow current carries a
-// Gray-Scott reaction-diffusion pattern, and new patterns sweep in from a point. The page has these parts, in order:
+// One shape grows slowly from its seed in a Gray-Scott reaction-diffusion pattern and stays the subject on open
+// space (Growth: Form), or creeps out to fill the square dish (Fill), or fills and fades back again (Form and fill).
+// A faint current leans the stripes, a gentle breath trades dots and worms place by place, and a new pattern emerges
+// in scattered patches every 45 s. The page has these parts, in order:
 //   Settings · Genome (the 13-character seed code) · Shaders · GPU · Simulation · Renderer · Life · Frame loop ·
 //   Controls · Saved seeds · Touch · Start
-// Life is today's timing and safety net (regrowth, washout break-up, the photo-negative hold); the Director replaces it next.
+// Life holds the timing (pattern arrivals, the fill tide) and a light safety net (regrowth sparks, washout break-up,
+// a hold when marks merge) that steps in only if the dish fades or washes out.
 
 const $=s=>document.querySelector(s);
 const sm=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t);};
@@ -156,10 +158,9 @@ const SPS=1080;     // simulation steps in one second (Morphogen's pace: change 
 const MAXSTEP=96;   // most steps in a frame; a slower device slows the flow instead of skipping
 const EVERY=45;     // seconds between new patterns
 const SPREAD=30;    // seconds a new pattern takes to emerge, in scattered patches, across the form
-const HOLD=14;      // seconds the grown form rests at full size before it swells to fill the dish
+const HOLD=14;      // seconds after the form is grown before its outline seam fades in (Form and fill)
 const CYCLE=24;     // seconds for the breath: the chemistry leans toward dots and back to stripes, a little, place by place
-let CYNEG=.55;      // how far the breath leans toward stripes (kept gentle: past about 1, marks swell and merge into a bright sheet)
-let WASH=.3;        // washout break-up on (>=0) or off (<0), for testing
+const CYNEG=.55;    // how far the breath leans toward stripes (kept gentle: past about 1, marks swell and merge into a bright sheet)
 
 // ----------------------------------- Genome -----------------------------------
 // A seed is a 13-character code: '1' and 12 genes in base 36. The same codes as Lineage and the old Flow page.
@@ -239,7 +240,7 @@ function seedPts(g){if(g.plan>=5){const A=anchors(g);return g.plan===12?[...A[0]
   if(g.plan===4){const rc=g.Rm*.72;return[.5+Math.cos(g.ph)*rc,.5+Math.sin(g.ph)*rc,.5-Math.cos(g.ph)*rc,.5-Math.sin(g.ph)*rc];}return[.5,.5,-1,-1];}
 
 // the look: scale (reaction rate; slower reactions make broader marks), pace (sim time per second), glow (0 crisp to 1)
-const LOOK={rr:1,pace:1,glow:0,fill:0,dots:7,g3:1};try{const v=JSON.parse(localStorage.getItem('flow-look'))||{};if(!v.g3)v.glow=0;Object.assign(LOOK,v);}catch(e){}
+const LOOK={rr:1,pace:1.5,glow:0,fill:2,dots:7,g3:1};   // first-visit defaults: Medium, Lively, Form and fill; later visits keep the viewer's own choicestry{const v=JSON.parse(localStorage.getItem('flow-look'))||{};if(!v.g3)v.glow=0;Object.assign(LOOK,v);}catch(e){}
 
 // ---------------------------------- Shaders ----------------------------------
 const VS='#version 300 es\nin vec2 p;out vec2 v;out vec2 v0;void main(){v=p*.5+.5;v0=v;gl_Position=vec4(p,0,1);}';
@@ -327,7 +328,7 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy);vec2 q=(vec2(c)+.5)/N-.5,p=q+.5;vec4 
   if(swell>.002&&abs(b.x)<.045){float e=1.5/N;nrm=vec2(body(q+vec2(e,0),Oa,Ob).x-body(q-vec2(e,0),Oa,Ob).x,body(q+vec2(0,e),Oa,Ob).x-body(q-vec2(0,e),Oa,Ob).x);
     float ln=length(nrm);if(ln>1e-6){nrm/=ln;seam=SH*(1.-smoothstep(.015,.045,abs(b.x)))*smoothstep(-.05,.0,Ob.z-b.y);}}
   float tip=Ob.z<1.02?smoothstep(-2./N,2./N,b.x)*smoothstep(.07,.0,Ob.z-.015-b.y)*smoothstep(.0,.02,Ob.z-b.y)*step(.55,vn(q*90.+ph)):0.;
-  // the pattern here: the old one, or the new one where its front has passed
+  // the pattern here: the old one, or the new one where its patches have reached
   float d=.45*length(p-W.xy)+.65*vn(p*5.+W.xy*7.),w=W.w*(1.-smoothstep(W.z-.12,W.z+.04,d));
   vec4 pt=mix(P0,P1,w);float dp=min(1.,E.r*1.3),tp=min(1.,E.b*1.3);
   // a few small dot patches (about 5-10% of the dish) drift slowly, for variety: clean round dots among the lines
@@ -337,8 +338,8 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy);vec2 q=(vec2(c)+.5)/N-.5,p=q+.5;vec4 
   float bl=min(1.,E.g*1.4);pt=mix(pt,BP,bl);
   float dz=smoothstep(.15,.6,E.r),dots=0.;
   if(dz>0.){vec2 r=(q+.028*vec2(vn(q*16.)-.5,vn(q*16.+5.)-.5))*185.*zs;dots=smoothstep(.2,1.6,sin(r.x)+sin(.5*r.x+.866*r.y)+sin(-.5*r.x+.866*r.y));}
-  // the breath, fitted to the pattern: dot chemistry sits close to dying, so it leans less that way and further the other,
-  // far enough for dots to swell into the glowing sheet (the photo negative) instead of just joining into stripes
+  // the breath, fitted to the pattern: dot chemistry sits close to dying, so it leans less that way and further the other;
+  // the dot side stays small so dots hold their shape instead of swelling into a bright sheet
   float dotness=smoothstep(.0625,.0655,pt.y),cyv=(CY>0.?CY*(1.-.7*dotness):CY*(1.+1.1*dotness))*(.2+1.2*vn(q*2.5+vec2(.031,.023)*T));
   float kk=pt.y+cyv*(1.-max(RG,RW))-.0015*RG*RK+.003*RW+.007*HD+.009*dz*(1.-dots)+.06*(1.-max(inside,bl))+.0016*(vn(q*48.+ph)-.5),f=pt.x;
   // stripes line up with the current (or with the comb, where a finger laid one down)
@@ -494,7 +495,7 @@ function render(now){sizeBuffers();let S=P.shade;gl.useProgram(S.p);gl.bindFrame
   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);draw();}
 
 // ------------------------------------ Life ------------------------------------
-// The state of the dish: its seed, the clock (T, in sim seconds), the pattern now and the one sweeping in.
+// The state of the dish: its seed, the clock (T, in sim seconds), the pattern now and the one emerging.
 const L={keep:0,keepT:0,fillA:0,tideA:0,r:Math.random,g:null,T:0,want:0,p0:null,p1:null,wave:null,next:0,n:1,playing:true,br:[]};
 // a pattern: feed, kill, how strongly it lines up with the current, and whether across it (1) or along it (0)
 function patOf(si){const S=SPECIES[si],r=L.r;return{si,F:(S.F2||S.F)+(r()-.5)*S.fj,K:(S.K2||S.K)+(r()-.5)*S.kj,an:S.an?.55:.2,ac:r()<.5?1:0};}
@@ -523,7 +524,7 @@ function tideTick(T){const d=L.td;if(!d)return;const u=(T-d.t0)/d.dur;
 function state(){const t=L.T,g=L.g,g0=Math.min(.3,(g.plan===4||g.plan===12?.05:.035/g.Rm));
   return{grow:g0+(1.03-g0)*sm((t-1)/30),swell:.75*(L.fillA||0)*(creep(t)+(L.tideA||0)*((L.td?L.td.lvl:0)-creep(t))),flow:.0005*sm((t-10)/20)*(1+.35*Math.sin(t*.07)),ft:t*.006,
     cy:(c=>.0012*sm((t-20)/10)*(c<0?CYNEG*c:c))(Math.sin(t*6.2832/CYCLE+.5*Math.sin(t*.21)))};}
-// every so often a new pattern sweeps in from a point near the middle
+// every 45 s a new pattern emerges in scattered patches around a point near the middle
 function lifeTick(){const T=L.T;
   if(!L.wave&&T>=L.next){let si;do si=Math.floor(L.r()*SPECIES.length);while(si===L.p0.si||si===2);
     L.p1=patOf(si);const a=L.r()*6.2832,r=.12+L.r()*.2;L.wave={x:.5+Math.cos(a)*r,y:.5+Math.sin(a)*r,t0:T};L.n++;
@@ -531,7 +532,7 @@ function lifeTick(){const T=L.T;
   if(L.wave&&T-L.wave.t0>(L.wave.sp||SPREAD)){L.p0=L.p1;L.p1=null;L.wave=null;L.next=T+EVERY-SPREAD;}
   watch();tideTick(T);}
 // The safety net. Four times a second, measure the dish: if it is fading toward blank, sparks of new growth light up and a
-// hardy pattern sweeps in from the strongest spot; if it washes out into a solid haze, holes are quietly punched in it.
+// hardy pattern takes over from the strongest spot within about 6 s; if it washes out into a solid haze, holes are quietly punched in it.
 const HARDY=[0,3,4];   // worms, net, ripples
 function probe(){const S=P.probe;gl.useProgram(S.p);gl.viewport(0,0,16,16);gl.bindFramebuffer(gl.FRAMEBUFFER,buf.P.fb);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,sim[cur].t);gl.uniform1i(S.u.s,0);draw();
@@ -547,9 +548,9 @@ function watch(){const T=L.T;if(T<L.nextProbe)return;L.nextProbe=T+.25;const m=p
   if(T<16||(L.regen&&T-L.regen.t0<(L.regen.why==='washed'&&m.cov<.14?1.5:10)))return;
   const peak=Math.max(...L.hist.map(h=>h[1]));
   // late, so dots get to blink out one by one first; it steps in only as the dish nears blank
-  const fading=(T>24||L.regen)&&m.cov<.4*peak&&m.cov<.045,washed=WASH>=0&&L.hazy>=2;
+  const fading=(T>24||L.regen)&&m.cov<.4*peak&&m.cov<.045,washed=L.hazy>=2;
   if(!fading&&!washed)return;L.hazy=0;
-  if(washed){L.regen={t0:T,rs:L.r()*50,why:'washed'};L.washes=(L.washes||0)+1;return;}
+  if(washed){L.regen={t0:T,rs:L.r()*50,why:'washed'};return;}
   let si;do si=HARDY[Math.floor(L.r()*HARDY.length)];while(L.p1?si===L.p1.si:si===L.p0.si);
   if(L.wave)L.p0=L.p1;L.p1=patOf(si);L.wave={x:m.x,y:m.y,t0:T,sp:6};L.n++;L.regen={t0:T,rs:L.r()*50,why:'fading'};
   L.spName=SPECIES[si].name;seedLine(L.g);}
@@ -681,7 +682,8 @@ function takeHash(){const G=decodeCode(location.hash.slice(1));if(location.hash)
 addEventListener('hashchange',()=>{const G=takeHash();if(G&&(!L.g||encode(G)!==L.g.code)){newBody(G);setPlaying(true);}});
 if(okGL){try{initGL();clearAll();newBody(takeHash());requestAnimationFrame(frame);}catch(e){console.error(e);$('#err').style.display='grid';}}else $('#err').style.display='grid';
 // for testing
-window.flow={setNeg:v=>CYNEG=v,setWash:v=>WASH=v,probe,watch,setPal,setShape,envPass,L,runSteps,lifeTick,render,newBody,setPlaying,setFull,state};
+// a small hook for testing from the console
+window.flow={probe,watch,setPal,setShape,envPass,L,runSteps,lifeTick,render,newBody,setPlaying,setFull,state};
 </script>
 </body>
 </html>
