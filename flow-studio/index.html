@@ -250,7 +250,7 @@ const NOISE='float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5
 // between dots and stripes. Sim texture: A, B, birth time, inside the original shape.
 const SIM=`#version 300 es
 precision highp float;out vec4 o;uniform sampler2D s,env,cm;uniform float N,T,swell,flow,ft,SH,CY,RG,RW,RS,RR,HD,RK,DOTLO;
-uniform vec4 Oa,Ob,sd,P0,P1,W,BP;
+uniform vec4 Oa,Ob,sd,P0,P1,W,BP;uniform sampler2D shp;
 ${NOISE}
 const float PI=3.14159265;
 float wrapA(float x){return mod(x+PI,2.*PI)-PI;}
@@ -320,13 +320,13 @@ void main(){ivec2 c=ivec2(gl_FragCoord.xy);vec2 q=(vec2(c)+.5)/N-.5,p=q+.5;vec4 
   vec4 c1=at(c+ivec2(1,1)),c2=at(c-ivec2(1,1)),c3=at(c+ivec2(1,-1)),c4=at(c+ivec2(-1,1));
   vec4 lap=.2*(e1+e2+e3+e4)+.05*(c1+c2+c3+c4)-C0;
   // inside the shape, swollen by swell, and never past the dish walls
-  vec2 b=body(q,Oa,Ob);float ph=Ob.y;
+  vec4 sh4=texelFetch(shp,c,0);vec2 b=sh4.xy;float ph=Ob.y;   // the shape, worked out once per seed (see bakeShape)
   float inside=smoothstep(-3./N,3./N,b.x+swell)*smoothstep(-.025,.025,Ob.z-b.y+swell*4.);
   inside=max(inside,smoothstep(.15,.4,E.r+E.b))*(1.-smoothstep(-.012,.0,box(q,.49,.04)));
   // the original shape is remembered: inside it the tissue is a little denser; along its outline the stripes run with the edge
   float in0=smoothstep(-3./N,3./N,b.x)*smoothstep(-.025,.025,Ob.z-b.y),seam=0.;vec2 nrm=vec2(0.);
-  if(swell>.002&&abs(b.x)<.045){float e=1.5/N;nrm=vec2(body(q+vec2(e,0),Oa,Ob).x-body(q-vec2(e,0),Oa,Ob).x,body(q+vec2(0,e),Oa,Ob).x-body(q-vec2(0,e),Oa,Ob).x);
-    float ln=length(nrm);if(ln>1e-6){nrm/=ln;seam=SH*(1.-smoothstep(.015,.045,abs(b.x)))*smoothstep(-.05,.0,Ob.z-b.y);}}
+  if(swell>.002&&abs(b.x)<.045){nrm=sh4.zw;
+    float ln=length(nrm);if(ln>1e-6){seam=SH*(1.-smoothstep(.015,.045,abs(b.x)))*smoothstep(-.05,.0,Ob.z-b.y);}}
   float tip=Ob.z<1.02?smoothstep(-2./N,2./N,b.x)*smoothstep(.07,.0,Ob.z-.015-b.y)*smoothstep(.0,.02,Ob.z-b.y)*step(.55,vn(q*90.+ph)):0.;
   // the pattern here: the old one, or the new one where its patches have reached
   float d=.45*length(p-W.xy)+.65*vn(p*5.+W.xy*7.),w=W.w*(1.-smoothstep(W.z-.12,W.z+.04,d));
@@ -437,12 +437,17 @@ function mkTex(w,h,float){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
   return{t,fb,w,h};}
-const sim=[],env=[],cmb=[],buf={};let cur=0,ec=0,mc=0,D=0,quality=1;
+const sim=[],env=[],cmb=[],buf={};let shp=null,shpKey='';let cur=0,ec=0,mc=0,D=0,quality=1;
 const draw=()=>gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-function initGL(){P={sim:compile(SIM),shade:compile(SHADE),down:compile(DOWN),blur:compile(BLUR),comp:compile(COMP),env:compile(ENV),comb:compile(COMB),probe:compile(PROBE)};
+// the shape pass: the simulation's shape code with a main that writes the shape once per seed
+const MASK=SIM.slice(0,SIM.indexOf('void main(){'))+`void main(){ivec2 c=ivec2(gl_FragCoord.xy);vec2 q=(vec2(c)+.5)/N-.5;vec2 b=body(q,Oa,Ob),nrm=vec2(0.);
+  if(abs(b.x)<.045){float e=1.5/N;nrm=vec2(body(q+vec2(e,0),Oa,Ob).x-body(q-vec2(e,0),Oa,Ob).x,body(q+vec2(0,e),Oa,Ob).x-body(q-vec2(0,e),Oa,Ob).x);
+    float ln=length(nrm);nrm=ln>1e-6?nrm/ln:vec2(0.);}
+  o=vec4(b,nrm);}`;
+function initGL(){P={sim:compile(SIM),mask:compile(MASK),shade:compile(SHADE),down:compile(DOWN),blur:compile(BLUR),comp:compile(COMP),env:compile(ENV),comb:compile(COMB),probe:compile(PROBE)};
   const q=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,q);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-  sim[0]=mkTex(N,N,true);sim[1]=mkTex(N,N,true);buf.P=mkTex(16,16,false);for(let i=0;i<2;i++){env[i]=mkTex(128,128,'h');cmb[i]=mkTex(128,128,'h');}}
+  sim[0]=mkTex(N,N,true);sim[1]=mkTex(N,N,true);shp=mkTex(N,N,true);shpKey='';buf.P=mkTex(16,16,false);for(let i=0;i<2;i++){env[i]=mkTex(128,128,'h');cmb[i]=mkTex(128,128,'h');}}
 // the picture's resolution follows the dish's size on screen (capped), times an adaptive quality for slow devices
 function sizeBuffers(){const cssW=cv.clientWidth||300,cap=document.body.classList.contains('fs')?1536:1024,
     want=Math.min(cap,Math.round(cssW*Math.min(devicePixelRatio||1,3)*quality));
@@ -454,15 +459,22 @@ function clearAll(){for(const s of sim){gl.bindFramebuffer(gl.FRAMEBUFFER,s.fb);
 
 // --------------------------------- Simulation ---------------------------------
 // n steps of the reaction, with the shape, patterns and breath that Life sets for this moment
+// The shape never changes during a seed, so it is worked out once into a texture (distance to the edge, growth order and the
+// outline's direction) instead of on every pixel of every step. Cracks alone checks up to 16 cells per pixel, which made it
+// far too heavy for phones when it ran a thousand times a second.
+function bakeShape(g){const key=[g.plan,g.Rm,g.arms,g.twist,g.lobe,g.ph].join();if(key===shpKey)return;shpKey=key;
+  const S=P.mask;gl.useProgram(S.p);gl.viewport(0,0,N,N);gl.bindFramebuffer(gl.FRAMEBUFFER,shp.fb);
+  gl.uniform4f(S.u.Oa,g.plan,g.Rm,g.arms,g.twist);gl.uniform4f(S.u.Ob,g.lobe,g.ph,0,0);gl.uniform1f(S.u.N,N);draw();}
 function runSteps(n){if(n<=0)return;const S=P.sim,U=S.u,g=L.g,k=state(),a=L.p0,b=L.p1||a,w=L.wave;
-  gl.useProgram(S.p);gl.viewport(0,0,N,N);
+  bakeShape(g);gl.useProgram(S.p);gl.viewport(0,0,N,N);
   gl.uniform4f(U.Oa,g.plan,g.Rm,g.arms,g.twist);gl.uniform4f(U.Ob,g.lobe,g.ph,k.grow,0);
   gl.uniform4fv(U.sd,L.T<1.2?L.seeds:[-9,-9,-1,-1]);gl.uniform4f(U.P0,a.F,a.K,a.an,a.ac);gl.uniform4f(U.P1,b.F,b.K,b.an,b.ac);const bp=L.bloom||a;gl.uniform4f(U.BP,bp.F,bp.K,bp.an,bp.ac);
   gl.uniform1f(U.swell,k.swell);gl.uniform1f(U.RR,LOOK.rr);gl.uniform1f(U.HD,L.hd||0);
   const rg=regenAmt(),wash=L.regen&&L.regen.why==='washed';gl.uniform1f(U.RG,wash?0:rg);gl.uniform1f(U.RW,wash?rg:0);gl.uniform1f(U.RS,L.regen?L.regen.rs:0);gl.uniform1f(U.DOTLO,dotLo(LOOK.dots));gl.uniform1f(U.RK,L.regen&&L.regen.why==='fill'?0:1);   // refill sparks seed without easing kill, so dots survive
   gl.uniform1f(U.CY,k.cy);gl.uniform1f(U.SH,sm((L.T-10-HOLD)/10)*L.keep);gl.uniform1f(U.flow,k.flow);gl.uniform1f(U.ft,k.ft);gl.uniform1f(U.N,N);
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,env[ec].t);gl.uniform1i(U.env,1);
-  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,cmb[mc].t);gl.uniform1i(U.cm,2);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(U.s,0);
+  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,cmb[mc].t);gl.uniform1i(U.cm,2);
+  gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,shp.t);gl.uniform1i(U.shp,3);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(U.s,0);
   for(let i=0;i<n;i++){const r=w?(L.T-w.t0)/(w.sp||SPREAD)*1.25:0;gl.uniform4f(U.W,w?w.x:0,w?w.y:0,r,w?1:0);gl.uniform1f(U.T,L.T);
     gl.bindFramebuffer(gl.FRAMEBUFFER,sim[1-cur].fb);gl.bindTexture(gl.TEXTURE_2D,sim[cur].t);draw();cur^=1;L.T+=LOOK.rr/SPS;}}
 // the touch fields: new brush marks are added, old ones fade (only while playing)
