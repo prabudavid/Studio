@@ -74,9 +74,10 @@ select{height:36px;min-width:150px;padding:0 30px 0 14px;border:1.25px solid var
 #share .hd{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #share h2{margin:0 0 0 4px;font:600 15px/1.2 Inter,system-ui,sans-serif}
 #share .hd .round{width:36px;height:36px}
-#shareFr{position:relative;background:#d6d1c9;border-radius:14px;height:min(44svh,400px);display:grid;place-items:center;overflow:hidden}
-#shareImg{display:block;max-width:calc(100% - 28px);max-height:calc(100% - 28px);border-radius:6px;box-shadow:0 10px 24px -12px rgba(0,0,0,.45);transition:opacity .25s}
-#shareFr.busy #shareImg{opacity:.35}
+#shareFr{--mh:min(44svh,400px);position:relative;background:#e4e0d9;border-radius:14px;margin:0 auto;aspect-ratio:var(--ar,4 / 5);width:min(100%,calc(var(--mh) * var(--arn,.8)));overflow:hidden}
+#shareImg{display:block;width:100%;height:100%;object-fit:cover;transition:opacity .25s}
+#shareImg:not([src]){visibility:hidden}
+#shareFr.busy #shareImg{opacity:.6}
 #shareMsg{position:absolute;inset:auto 0 12px;text-align:center;font:500 12px/1 Inter,system-ui,sans-serif;color:var(--ink);opacity:0;transition:opacity .2s}
 #shareFr.busy #shareMsg{opacity:.75}
 .fmts{display:flex;border:1.25px solid var(--line);border-radius:22px;padding:3px;gap:2px}
@@ -89,7 +90,7 @@ select{height:36px;min-width:150px;padding:0 30px 0 14px;border:1.25px solid var
 #share .acts button[hidden]{display:none}
 #share .acts .pri{background:var(--ink);border-color:var(--ink);color:#fff}
 #share .acts button:disabled{opacity:.45}
-@media(max-width:680px){#share{place-items:end stretch;padding:0}#share .box{width:100%;border-radius:22px 22px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}#shareFr{height:min(50svh,440px)}}
+@media(max-width:680px){#share{place-items:end stretch;padding:0}#share .box{width:100%;border-radius:22px 22px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}#shareFr{--mh:min(50svh,440px)}}
 /* Start from: one row of marbles under the bar, scrolling sideways, fading at the ends */
 #startWrap{width:var(--dish);max-width:100%;display:flex;align-items:center;gap:6px;margin-top:12px}
 #startWrap .step{width:36px;height:36px;flex:none}#startWrap .step svg{width:16px;height:16px}#startWrap .step:disabled{opacity:.3;cursor:default}
@@ -103,6 +104,10 @@ select{height:36px;min-width:150px;padding:0 30px 0 14px;border:1.25px solid var
 .dots{display:grid;grid-template-columns:1fr 1fr;gap:2px;width:20px}
 .dots s{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}.dots s:last-child{grid-column:1/3;justify-self:center}
 #standBtn[aria-pressed=true]{background:#e9dcbc;border-color:#c9a24f;color:#7a5a17}
+#bubBtn[hidden],#shufBtn[hidden]{display:none}
+#scatBtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#bubBtn[aria-pressed=false] svg{opacity:.45}
+#litBtn[aria-pressed=true]{background:#fff6dc;border-color:#d9b85c;color:#7a5a17}
 .pop{position:absolute;left:min(232px,calc(100% - 300px));top:calc(100% + 10px);z-index:20;width:min(300px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 14px 14px;box-shadow:0 18px 40px -16px rgba(0,0,0,.35)}
 .pop[hidden]{display:none}
 .pop .pals{display:grid;grid-template-columns:repeat(7,1fr);gap:6px 5px}.pop .pals button{width:auto;height:22px}
@@ -181,6 +186,10 @@ body.fs.peek #bar{opacity:1;pointer-events:auto}
    <button id="png" class="round" type="button" aria-label="Save or share a picture" title="Save or share (S)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
    <button id="colorBtn" class="round" type="button" aria-expanded="false" aria-controls="colorPop" aria-label="Colors" title="Colors"><i class="dots"><s></s><s></s><s></s></i></button>
    <button id="standBtn" class="round" type="button" aria-pressed="false" aria-label="Brass pedestal" title="Brass pedestal (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6.5" r="3.5"/><path d="M9.5 10.5h5M12 10.5v7M7.5 20.5c0-1.6 2-2.6 4.5-2.6s4.5 1 4.5 2.6z"/></svg></button>
+   <button id="litBtn" class="round" type="button" aria-pressed="false" aria-label="Lit view: the marble under a softbox" title="Lit view (L)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 19.5 12 5l8.5 14.5z"/><path d="M12 5v14.5M8.2 19.5 12 13l3.8 6.5"/></svg></button>
+   <button id="scatBtn" class="round" type="button" aria-pressed="false" aria-label="Scatter a few marbles on the table" title="Scatter marbles (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 21h19"/><circle cx="7" cy="13.5" r="4.5"/><circle cx="15" cy="15.5" r="2.5"/><circle cx="20" cy="16.3" r="1.7"/></svg></button>
+   <button id="shufBtn" class="round" type="button" aria-label="Rearrange the scattered marbles" title="Rearrange (R)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8a7.5 7.5 0 0 0-13.2-1.6M5 4v3.6h3.6M5 16a7.5 7.5 0 0 0 13.2 1.6M19 20v-3.6h-3.6"/></svg></button>
+   <button id="bubBtn" class="round" type="button" aria-pressed="true" aria-label="Bubbles in the glass" title="Bubbles (B)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="14" r="4"/><circle cx="16.5" cy="7.5" r="2.5"/><circle cx="17" cy="16.5" r="1.5"/></svg></button>
    <button id="panelBtn" class="round" type="button" aria-expanded="false" aria-controls="panel" aria-label="Show controls" title="Controls (C)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
    <span class="sp"></span>
    <div id="styles"><button id="prevSty" class="round step" type="button" aria-label="Previous style" title="Previous style (←)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -205,6 +214,7 @@ body.fs.peek #bar{opacity:1;pointer-events:auto}
    <button id="redo" class="round sm" type="button" aria-label="Redo" title="Redo (⇧⌘Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button></div>
   <section class="sec" aria-label="Pattern"><h2>Pattern</h2><div id="shape"></div></section>
   <section class="sec" aria-label="Glass"><h2>Glass</h2><div id="glass"></div>
+   <label class="chk"><input type="checkbox" id="clean">Clean glass (no bubbles)</label>
    <label class="chk"><input type="checkbox" id="mPontil">Pontil marks</label></section>
   <section class="sec" aria-label="Stand"><h2>Stand</h2>
    <div class="pill" id="stands" role="radiogroup" aria-label="Stand"></div>
@@ -283,12 +293,12 @@ const PRESETS = [
   ['Latticinio', {mStyle:'latt', mBands:8, mTwist:.8, mWidth:.4, mCore:.75, mSoft:.1, mC1:'#e8452c', mC2:'#f5c542', mC3:'#f7f5ef', mGlass:'#dfeeea', mTint:.1, mBubble:.2, mPontil:true}],
   ['Lutz', {mStyle:'lutz', mBands:6, mTwist:.5, mWidth:.5, mCore:.7, mSoft:.25, mC1:'#1f4fa8', mC2:'#c8893a', mC3:'#f7f5ef', mGlass:'#e8f0ee', mTint:.08, mBubble:.1, mPontil:true}],
   ['Onionskin', {mStyle:'onion', mBands:9, mTwist:.4, mWidth:.5, mCore:.85, mSoft:.3, mC1:'#d9264a', mC2:'#f2b632', mC3:'#2c6fd1', mGlass:'#ffffff', mTint:.05}],
-  ['Cobalt clearie', {mStyle:'clear', mBands:4, mTwist:0, mWidth:.4, mCore:.7, mSoft:.3, mC1:'#1d4fbf', mC2:'#1d4fbf', mC3:'#1d4fbf', mGlass:'#1d55d8', mTint:.75}],
+  ['Cobalt clearie', {mStyle:'clear', mBands:4, mTwist:0, mWidth:.4, mCore:.7, mSoft:.3, mC1:'#1d4fbf', mC2:'#1d4fbf', mC3:'#1d4fbf', mGlass:'#1d55d8', mTint:.75, mBubble:.35}],
   ['Night swirl', {mStyle:'swirl', mBands:3, mTwist:1.1, mWidth:.35, mCore:.45, mSoft:.2, mC1:'#f4f1ea', mC2:'#f4f1ea', mC3:'#8fb6e8', mGlass:'#16264f', mTint:.85}],
   ['Ribbon core', {mStyle:'ribbon', mBands:8, mTwist:1.2, mWidth:.5, mCore:.75, mSoft:.25, mC1:'#e64d8c', mC2:'#3a2f9e', mC3:'#f7f4ee', mGlass:'#e6f3f5', mTint:.05}],
   ['Nebula', {mStyle:'nebula', mBands:5, mTwist:.3, mWidth:.55, mCore:.9, mSoft:.5, mSpark:.55, mC1:'#3b1f8f', mC2:'#1fb0c9', mC3:'#f05aa5', mGlass:'#2a3358', mTint:.35}],
   ['Yellow crackle', {mStyle:'crackle', mBands:5, mTwist:0, mWidth:.4, mCore:.9, mSoft:.3, mC1:'#fff3b0', mC2:'#fff3b0', mC3:'#ffffff', mGlass:'#e8c21a', mTint:.6}],
-  ['Sea glass', {mStyle:'clear', mBands:4, mTwist:0, mWidth:.4, mCore:.7, mSoft:.3, mC1:'#9fd8c4', mC2:'#9fd8c4', mC3:'#9fd8c4', mGlass:'#a6e3cf', mTint:.55, mMilk:.25, mFrost:.85}],
+  ['Sea glass', {mStyle:'clear', mBands:4, mTwist:0, mWidth:.4, mCore:.7, mSoft:.3, mC1:'#9fd8c4', mC2:'#9fd8c4', mC3:'#9fd8c4', mGlass:'#a6e3cf', mTint:.55, mMilk:.25, mFrost:.85, mBubble:.3}],
   ['Milky moon', {mStyle:'swirl', mBands:4, mTwist:.5, mWidth:.7, mCore:.8, mSoft:.6, mC1:'#f4f1ea', mC2:'#9fb7d9', mC3:'#ffffff', mGlass:'#eef3f7', mTint:.05, mMilk:.55}],
   ['Corkscrew', {mStyle:'stripe', mBands:2, mTwist:1.4, mWidth:.6, mSoft:.15, mC1:'#d7262e', mC2:'#f2b632', mC3:'#f4f0e6', mGlass:'#ffffff', mTint:0}],
   ['Peppermint', {mStyle:'stripe', mBands:4, mTwist:.15, mWidth:.45, mSoft:.1, mC1:'#d3263a', mC2:'#2a55b8', mC3:'#fbfaf6', mGlass:'#ffffff', mTint:0}],
@@ -327,6 +337,7 @@ let S = clean(hotS || (saved && saved.S) || BASE);
 // version 2 made the light table the default look: earlier visits move to it once (before undo starts, so undo can't bring the old light back)
 if (saved && saved.S && !saved.v && !hotS) S.lightMode = 'table';
 S.hilite = false;   // every visit opens without highlights, even if they were on last time
+if (S.mStyle === 'sulphide') S.roll = 30;   // the figure shows side-on, not edge-on (see figFix)
 let tray = saved && Array.isArray(saved.tray) ? saved.tray.filter(t => isObj(t) && typeof t.img === 'string' && t.img.startsWith('data:image/') && isObj(t.S)).slice(0, 40) : [];
 const hist = [JSON.stringify(S)]; let hi = 0;
 function persist() { try { localStorage.setItem(KEY, JSON.stringify({S, tray, v:2})); } catch (e) {} }
@@ -364,12 +375,15 @@ const ALL = [...SHAPE, ...GLASS, ...LIGHTC];
 function sync() {
   for (const c of ALL) { $(c.k).value = S[c.k]; $(c.k + 'o').textContent = c.f(+S[c.k]); }
   for (const k of ['mC1', 'mC2', 'mC3', 'mGlass']) $(k).value = S[k];
-  $('mPontil').checked = S.mPontil; $('hilite').checked = !!S.hilite;
+  $('mPontil').checked = S.mPontil; $('clean').checked = !(+S.mBubble > 0);
+  $('bubBtn').hidden = S.mStyle !== 'clear'; $('bubBtn').setAttribute('aria-pressed', +S.mBubble > 0);   // only clear glass shows it on the bar
+  $('hilite').checked = !!S.hilite;
   document.querySelectorAll('.pill button').forEach(b => b.setAttribute('aria-checked', S[b.dataset.k] === b.dataset.v));
   $('styleSel').value = S.mStyle;
   $('backs').style.display = S.lightMode === 'table' ? 'none' : '';
   $('fins').style.display = S.stand === 'pedestal' ? '' : 'none';
   $('standBtn').setAttribute('aria-pressed', S.stand === 'pedestal');
+  $('litBtn').setAttribute('aria-pressed', S.lightMode !== 'table');
   document.querySelectorAll('#tints button').forEach(b => b.setAttribute('aria-current', b.dataset.c === S.mGlass));
   $('colorBtn').querySelectorAll('s').forEach((d, i) => d.style.background = S[['mC1', 'mC2', 'mGlass'][i]]);
   document.querySelectorAll('#presets button').forEach(b => b.setAttribute('aria-current', +b.dataset.i === preOn));
@@ -420,7 +434,7 @@ let nogl = false;
 function noGL(msg) {
   nogl = true; document.body.classList.add('nogl');
   $('load').innerHTML = `<div style="width:100%"><div id="still"></div><p></p></div>`; $('load').querySelector('p').textContent = msg;
-  for (const id of ['play', 'png', 'keep', 'standBtn']) $(id).disabled = true;
+  for (const id of ['play', 'png', 'keep', 'standBtn', 'litBtn', 'scatBtn']) $(id).disabled = true;
   stillUp();
 }
 // The controls that still mean something without 3D: presets, palettes, colors, style and the sliders
@@ -488,8 +502,14 @@ const HFT = renderer.capabilities.isWebGL2 || renderer.extensions.has('EXT_color
 let CAN_REFINE = HFT === THREE.HalfFloatType && !LITE;
 let LV = LITE ? 'lo' : MOBILE ? 'fast' : 'full';
 let PR0 = pr, LV0 = LV;   // the quality to return to whenever the marble is still
-// If the graphics reset (common on older phones when memory runs short), come back one step lighter
-canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); stepDown('The graphics were reset. Reloading in a lighter mode…'); });
+// If the graphics reset (sleep and wake, a GPU restart, or memory running short on older phones), reload at the same
+// quality; only a second reset within two minutes brings it back one step lighter
+canvas.addEventListener('webglcontextlost', e => {
+  e.preventDefault(); let t = 0;
+  try { t = +sessionStorage.getItem('marble-reset') || 0; sessionStorage.setItem('marble-reset', String(Date.now())); } catch (err) {}
+  if (Date.now() - t < 120000) stepDown('The graphics were reset again. Reloading in a lighter mode…');
+  else { toast('The graphics were reset. Reloading…'); setTimeout(() => location.reload(), 1400); }
+});
 renderer.outputEncoding = THREE.sRGBEncoding;
 // Khronos PBR Neutral tone mapping: colors below the highlights pass through unchanged, so saturated
 // reds and cobalts stay true (ACES shifts their hue and dulls them). Only the brightest values roll off.
@@ -850,7 +870,8 @@ vec4 field(vec3 p, float rad) {
     float a = atan(p.z, p.x) - uTwist * 3.14159 * p.y, s = a * uBands / 6.28318;
     float d = abs(fract(s) - 0.5) / uBands * 6.28318 * rr;
     add(o, uC3, shell * (1.0 - smoothstep(0.01, 0.02, d)) * 24.0);
-  } else if (uStyle == 5) {     // crackle: the glass is shattered inside and fused again; the cracks catch the light
+  } else if (uStyle == 5 && rad > 0.9 - 0.45 * uCore && rad < 0.95) {   // crackle: the glass is shattered inside and fused again; the cracks catch the light
+    // (the cracks lie only in a layer under the surface, so the costly search for them is skipped everywhere else)
     vec3 g = p * (3.0 + uBands * 0.4) + uSeedOff;
     vec3 id = floor(g), f = fract(g), r1 = vec3(0.0), r2 = vec3(1.0); float d1 = 8.0, d2 = 8.0;
     for (int z = -1; z <= 1; z++) for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
@@ -938,12 +959,15 @@ vec4 field(vec3 p, float rad) {
     float dens = (5.0 + 28.0 * uCore) * mix(0.55, 1.0, max(fine, 1.0 - broad));
     add(o, c * (0.92 + 0.16 * vn(p * 14.0 + uSeedOff)), (1.0 - smoothstep(0.935, 0.95, rad)) * dens);
   }
-  // Air bubbles caught in the glass: small spheres whose rims catch the light
-  if (uBub > 0.0 && rad < 0.93) {
-    vec3 g = p * 5.0 + uSeedOff * 1.7, id = floor(g), r = h33(id + 2.0);
+  // Seed bubbles: a handful of air bubbles caught in the glass, of mixed sizes. Light glances off the inside of
+  // each one, so it shows a silvery rim, a lighter middle and a small glint, and they are big enough to see
+  // travel round as the marble turns (which is what shows a clear marble rolling)
+  if (uBub > 0.0 && rad < 0.9) {
+    vec3 g = p * 2.6 + uSeedOff * 1.7, id = floor(g), r = h33(id + 2.0);
     if (r.x < uBub * 0.6) {
-      vec3 c = id + 0.25 + 0.5 * h33(id + 4.0); float rb = 0.04 + 0.1 * r.y * r.y, d = length(g - c);
-      add(o, vec3(1.0), (1.0 - smoothstep(0.0, 0.035, abs(d - rb))) * 5.0);
+      vec3 c = id + 0.3 + 0.4 * h33(id + 4.0); float rb = 0.05 + 0.13 * r.y * r.y, d = length(g - c);
+      add(o, vec3(1.0), (1.0 - smoothstep(0.0, 0.025 + 0.12 * rb, abs(d - rb))) * 6.0 + (1.0 - smoothstep(rb * 0.8, rb, d)) * 0.35);
+      add(o, vec3(1.0), (1.0 - smoothstep(0.0, rb * 0.25, length(g - c - uLo * rb * 0.55))) * 14.0);
     }
   }
   if (uMilk > 0.0) add(o, uMilkC, uMilk * uMilk * 6.0);
@@ -988,12 +1012,33 @@ float fres(vec3 d, vec3 n, float eta) {
   float ct = sqrt(1.0 - s2), rs = (eta * c - ct) / (eta * c + ct), rp = (c - eta * ct) / (c + eta * ct);
   return 0.5 * (rs * rs + rp * rp);
 }
+// A studio may store the inside pattern in a 3D texture (it is fixed to the marble, so it stays valid while the
+// marble turns) and read it back instead of working it out at every step: much cheaper, for a smooth roll.
+// Stored premultiplied, so blending between texels doesn't darken the edges of the colors.
+// A studio may supply a tiled blue-noise pattern for the march's start offsets: a single pass then shows fine,
+// even grain instead of the diagonal weave the simple formula leaves, and averaging smooths it out sooner
+#ifdef BLUENOISE
+uniform sampler2D tBN;
+#endif
+#ifdef FIELD3D
+precision highp sampler3D; uniform sampler3D tField; uniform float uBaked;
+vec4 fieldL(vec3 p, float rad) {
+  if (uBaked > 0.5) { vec4 t = texture(tField, p * 0.5 + 0.5); return vec4(t.rgb / max(t.a, 1e-4), t.a); }
+  return field(p, rad);
+}
+#else
+#define fieldL field
+#endif
 void main() {
   vec3 rd = normalize(vPos - uCam), n = normalize(vPos);
   float cosi = clamp(-dot(rd, n), 0.0, 1.0);
   vec3 rt = refract(rd, n, 1.0 / 1.5);
   float L = max(-2.0 * dot(vPos, rt), 0.0), dt = L / uSteps;
+#ifdef BLUENOISE
+  float jit = fract(texture2D(tBN, gl_FragCoord.xy / 64.0).r + uJit);
+#else
   float jit = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))) + uJit);
+#endif
   vec3 acc = vec3(0.0), T = vec3(1.0); bool inside = false;
   // A sulphide's figure has thin fins that fixed steps would skip, so find it first by stepping by its distance
   float tHit = 1e9;
@@ -1020,18 +1065,18 @@ void main() {
               + vec3(0.92, 0.95, 1.0) * (0.85 * pow(1.0 - vd, 2.5) + 0.7 * sp);   // the bright silvery film of air around it
       acc += T * fc; T = vec3(0.0); break;
     }
-    vec4 f = field(p, rad);
+    vec4 f = fieldL(p, rad);
     // Crossing the edge of a cane: find where between this step and the last the edge is, and count only
     // the part of the step that is really inside. Counting whole steps rounds a thin sheet's thickness to a
     // whole number of steps, differently from pixel to pixel, which shows as dots and stripes.
     float len = dt; bool inNow = f.a > 0.5;
     if (i > 0 && inNow != inside) {
       float lo = ts - dt, hi = ts;   // the edge lies between lo and hi
-      for (int k = 0; k < 5; k++) { float m = 0.5 * (lo + hi); vec3 q = vPos + rt * m; if ((field(q, length(q)).a > 0.5) == inNow) hi = m; else lo = m; }
+      for (int k = 0; k < 5; k++) { float m = 0.5 * (lo + hi); vec3 q = vPos + rt * m; if ((fieldL(q, length(q)).a > 0.5) == inNow) hi = m; else lo = m; }
       float e = 0.5 * (lo + hi);
       if (inNow) { len = ts - e; p = vPos + rt * (0.5 * (e + ts)); }            // entering: the stretch from the edge to here
       else { len = e - (ts - dt); p = vPos + rt * (0.5 * (ts - dt + e)); }     // leaving: the stretch from the last step to the edge
-      rad = length(p); f = field(p, rad);
+      rad = length(p); f = fieldL(p, rad);
     }
     inside = inNow;
     if (f.a > 0.0) {
@@ -1040,7 +1085,7 @@ void main() {
       // Body: look a little way toward the light. If more cane is there, this point is in the cane's own
       // shadow; if not, it is a lit face. Opaque cane then reads as solid, bright on one side and shaded on the other.
       if (f.a > 0.5) {
-        vec3 qs = p + uLo * 0.045; float occ = smoothstep(0.5, 8.0, field(qs, length(qs)).a);
+        vec3 qs = p + uLo * 0.045; float occ = smoothstep(0.5, 8.0, fieldL(qs, length(qs)).a);
         // thin latticinio threads shade each other only lightly (strong shading broke them into dashes)
         sh *= mix(1.28, uStyle == 7 ? 1.05 : 0.7, occ);
       }
@@ -1071,7 +1116,21 @@ void main() {
   float Fi = fres(rt, no, 1.5);
   vec3 ro = refract(rt, -no, 1.5); if (dot(ro, ro) < 0.01) ro = reflect(rt, -no);
   vec3 row = normalize(uRot * ro);
-  vec3 bg = Fi < 1.0 ? (behind(uCenter + uRot * (pe * uR), row) + vec3(1.0, 0.98, 0.94) * (pow(max(dot(row, uLw), 0.0), 5.0) * 1.6 + pow(max(dot(row, uLw), 0.0), 40.0) * 2.5) * (1.0 - uFrost * 0.7)) * (1.0 - Fi) : vec3(0.0);
+  // Frost (sea glass) is uneven: worn, smoother patches, and small pits where the surface is roughest. It is
+  // fixed to the glass, so it travels round as the marble turns
+  float frost = uFrost, pit = 0.0;
+  if (uFrost > 0.0) {
+    float wear = smoothstep(0.32, 0.68, vn(n * 1.8 + uSeedOff));   // worn smooth where it is low
+    // pits: small, irregular crescent chips (not round dots, which read as bubbles), mostly in the rough patches
+    vec3 gq = n * 20.0 + uSeedOff, iq = floor(gq), rq = h33(iq + 6.0);
+    if (rq.x < 0.05 + 0.3 * wear) {
+      vec3 dq = gq - iq - 0.25 - 0.5 * h33(iq + 8.0); float dl = length(dq), rr = 0.1 + 0.2 * rq.y;
+      float arc = smoothstep(-0.3, 0.6, dot(dq / max(dl, 1e-3), normalize(h33(iq + 11.0) - 0.5)));
+      pit = (1.0 - smoothstep(0.025, 0.06 + 0.06 * rq.z, abs(dl - rr * (0.8 + 0.4 * vn(gq * 3.0))))) * arc * (0.4 + 0.6 * rq.z);
+    }
+    frost = clamp(uFrost * (0.2 + 0.95 * wear) + 0.6 * uFrost * pit, 0.0, 1.0);
+  }
+  vec3 bg = Fi < 1.0 ? (behind(uCenter + uRot * (pe * uR), row) + vec3(1.0, 0.98, 0.94) * (pow(max(dot(row, uLw), 0.0), 5.0) * 1.6 + pow(max(dot(row, uLw), 0.0), 40.0) * 2.5) * (1.0 - frost * 0.7)) * (1.0 - Fi) : vec3(0.0);
   {
     vec3 r2 = reflect(rt, no), p2 = pe + r2 * max(-2.0 * dot(pe, r2), 0.0), n2 = normalize(p2);
     vec3 o2 = refract(r2, -n2, 1.5); if (dot(o2, o2) < 0.01) o2 = reflect(r2, -n2);
@@ -1079,18 +1138,18 @@ void main() {
     // the core and threads block some of the bounced light; the glass tint colors it
     bg += behind(uCenter + uRot * (p2 * uR), normalize(uRot * o2)) * a2 * exp(-uTintAbs * L2) * mix(1.0, 0.35, uCore * step(0.5, float(uStyle)));
   }
-  bg = mix(bg, uSkyC * 0.5 + uFloorA * 0.5, uFrost * 0.7);
+  bg = mix(bg, uSkyC * 0.5 + uFloorA * 0.5, frost * 0.7);
   vec3 fp = pe + uLo; float fg = exp(-dot(fp, fp) * 4.5);
   bg += uFocus * fg * 1.1; acc *= 1.0 + 0.6 * fg;
   // The surface: reflections of the studio and the key light
   vec3 nw = normalize(uRot * n), vw = normalize(uRot * rd), rw = reflect(vw, nw);
-  float rough = mix(0.02, 0.5, uFrost);
+  float rough = mix(0.02, 0.5, frost);
   vec3 env = textureCubeUV(envMap, er(rw), rough).rgb * uEnvI;
   vec3 swp = rw.y < 0.0 ? mix(uFloorA * (uFloorK + 0.5), uSkyC, smoothstep(-0.45, 0.0, rw.y)) : uSkyC;
   env = mix(env, swp + env * smoothstep(0.5, 2.5, dot(env, vec3(0.2126, 0.7152, 0.0722))), 0.55);
   float F = fres(rd, n, 1.0 / 1.5);
   float ks = max(dot(rw, uLw), 0.0);
-  vec3 refl = env + vec3(1.0) * uGlint * (pow(ks, mix(1500.0, 40.0, uFrost)) * mix(60.0, 1.5, uFrost) + pow(ks, 50.0) * 0.5);
+  vec3 refl = env + vec3(1.0) * uGlint * (pow(ks, mix(1500.0, 40.0, frost)) * mix(60.0, 1.5, frost) + pow(ks, 50.0) * 0.5);
   refl *= mix(1.0, spotF(uCenter.xz), 0.5);
   // A broad, dim reflection of the room's ceiling: on the light table it wraps gloss over the top of the ball,
   // so even a dense, opaque marble reads as polished glass rather than a painted ball
@@ -1100,7 +1159,8 @@ void main() {
     vec3 film = 0.55 + 0.45 * cos(6.28318 * (ph + vec3(0.0, 0.33, 0.67)));
     refl = mix(refl, refl * film * 1.5 + film * 0.35, uIrid);
   }
-  vec3 surf = uFrost * 0.35 * (uMilkC * 0.5 + 0.5) * (0.35 + 0.65 * max(dot(nw, uLw), 0.0));
+  vec3 surf = frost * 0.35 * (uMilkC * 0.5 + 0.5) * (0.35 + 0.65 * max(dot(nw, uLw), 0.0));
+  surf += pit * uFrost * 0.13 * (0.5 + 0.5 * max(dot(nw, uLw), 0.0));   // the pits catch a little light
   // Pontil marks: the two small rough spots where the marble was cut from the rod, at the ends of its twist
   float pole = uPon * smoothstep(0.975, 0.988, abs(n.y));
   surf += pole * 0.4 * (0.6 + 0.4 * vn(n * 90.0)) * (0.5 + 0.5 * max(dot(nw, uLw), 0.0));
@@ -1113,7 +1173,7 @@ void main() {
   float alpha = 1.0;
   if (uClr > 0.5) {
     vec3 c0 = refl * F + (1.0 - F) * inner;
-    alpha = clamp(1.0 - (1.0 - F) * dot(T, vec3(1.0 / 3.0)) * (1.0 - 0.6 * uFrost), 0.0, 1.0);
+    alpha = clamp(1.0 - (1.0 - F) * dot(T, vec3(1.0 / 3.0)) * (1.0 - 0.6 * frost), 0.0, 1.0);
     alpha = max(alpha, clamp(max(c0.r, max(c0.g, c0.b)), 0.0, 1.0));
     col = alpha > 0.002 ? c0 / alpha : vec3(0.0);
   }
@@ -1293,27 +1353,32 @@ const SHBLUR = {soft:3.2, tent:9, table:2.4, room:1.6};
 const SHADE = {soft:[.85, 1], tent:[.38, .18], table:[.14, .7], room:[.95, 1]};
 function floorLight() {
   scene.updateMatrixWorld();
-  const L = uL.value.copy(key.position).normalize(), sx = L.x / L.y, sz = L.z / L.y, ym = lift() + RAD * 2;
-  uBox.value.set(-sx * ym * .5, -sz * ym * .5, RAD * 1.15 + Math.hypot(sx, sz) * ym * .5 + 2);
+  const L = uL.value.copy(key.position).normalize(), sx = L.x / L.y, sz = L.z / L.y, sb = scatBox(), ym = sb ? 3.2 : lift() + RAD * 2;
+  if (sb) uBox.value.set(sb.x - sx * ym * .5, sb.z - sz * ym * .5, sb.h * 1.08 + Math.hypot(sx, sz) * ym * .5 + 2);
+  else uBox.value.set(-sx * ym * .5, -sz * ym * .5, RAD * 1.15 + Math.hypot(sx, sz) * ym * .5 + 2);
+  // the blur is measured across the floor area drawn, so a wider area takes a narrower blur for the same softness
+  const bk = sb ? (RAD * 1.15 + Math.hypot(sx, sz) * (lift() + RAD * 2) * .5 + 2) / uBox.value.z : 1;
   const pc = renderer.getClearColor(new THREE.Color()), pa = renderer.getClearAlpha();
   renderer.setClearColor(0xffffff, 1); renderer.setRenderTarget(rtA); renderer.render(cScene, qCam);
   {   // many small blur passes rather than a few wide ones, so a soft shadow has no ghost edges
     const n = {soft:6, tent:14, table:8, room:2}[S.lightMode];
-    blur(rtA, n, rtA, rtB, SHBLUR[S.lightMode] * Math.sqrt(2 / n) / CR);
+    blur(rtA, n, rtA, rtB, SHBLUR[S.lightMode] * Math.sqrt(2 / n) / CR * bk);
   }
-  uAoBox.value.set(0, 0, RAD * 1.35 + 3);
+  if (sb) uAoBox.value.set(sb.x, sb.z, sb.h * 1.1 + 3); else uAoBox.value.set(0, 0, RAD * 1.35 + 3);
   renderer.setClearColor(0x000000, 1);
   // (a glass foot lets you see the floor under it, so it leaves out the dark contact line there)
   const pv = pedSh.visible; if (S.standFin === 'glass') pedSh.visible = false;
   cScene.overrideMaterial = aoMat; renderer.setRenderTarget(rtAo); renderer.render(cScene, qCam); cScene.overrideMaterial = null;
   pedSh.visible = pv;
-  blur(rtAo, 2, rtAo, rtAo2, 1.2 / AR);
+  blur(rtAo, 2, rtAo, rtAo2, 1.2 / AR * (sb ? (RAD * 1.35 + 3) / uAoBox.value.z : 1));
   renderer.setRenderTarget(null); renderer.setClearColor(pc, pa);
 }
 
 // The light table, softened: instead of a hard-edged white panel on black, a round pool of light that
 // fades smoothly into a dark warm gray, so the glow reads as light rather than as a white object.
 const GLOW_R = 11;   // the radius of the table's pool of light (the soft table itself is shared with Glass Form Studio)
+// a saved picture widens the pool, so the light surface fills the whole frame: one seamless background
+let glowX = 1;
 function look() {
   const lm = S.lightMode, table = lm === 'table', tent = lm === 'tent';
   const env = envFor(lm);
@@ -1358,11 +1423,11 @@ function look() {
   floorU.uStr.value = table ? .22 : .8;   // lit from below, the table shows only a faint, tight trace under the marble
   floorU.uGlow.value = dark && !table ? .35 : 0;
   floorU.uAo.value = 1;
-  SPOT.value.set(0, 0, 5.5); SPOTON.value = +S.spot;
+  { const sb = scatBox(); if (sb) SPOT.value.set(sb.x, sb.z, sb.h + 3); else SPOT.value.set(0, 0, 5.5); } SPOTON.value = +S.spot;
   MU.uLw.value.copy(key.position).normalize();
   MU.uSkyC.value.copy(sky); MU.uFloorA.value.copy(floorMat.color); MU.uFloorK.value = Math.sin(e);
-  tab.visible = false; floorU.uTabE.value.set(0, 0, GLOW_R, table ? 2.3 * GLOW_K * TAB_E : 0);   // the floor draws the glow itself, under the contact shadow
-  MU.uTab.value.set(0, 0, GLOW_R, table ? 2 + 1.45 * GLOW_K : 0);   // brighter pool, seen through the glass too
+  tab.visible = false; floorU.uTabE.value.set(0, 0, GLOW_R * glowX, table ? 2.3 * GLOW_K * TAB_E : 0);   // the floor draws the glow itself, under the contact shadow
+  MU.uTab.value.set(0, 0, GLOW_R * glowX, table ? 2 + 1.45 * GLOW_K : 0);   // brighter pool, seen through the glass too
   MU.uFloorY.value = 0; MU.uPed.value = 0; MU.uCauF.value = floorU.uStr.value; MU.uCauP.value = .8;
   floorLight();
   dirty = true;
@@ -1370,6 +1435,7 @@ function look() {
 let dirty = true;
 let standWas = null;
 function update() {
+  tN = 0; f3Dirty = true;   // a changed marble starts its rolling blend afresh, and its stored pattern is redone
   setStand(); setMarble(M, piece(), LV); look();
   const k = S.stand + S.standFin; if (k !== standWas) { const first = standWas === null; standWas = k; if (!first || onPed()) frame(); }
 }
@@ -1379,20 +1445,45 @@ const orb = {theta:.3, phi:1.1, r:10.5, target:new THREE.Vector3(0, RAD * .9, 0)
 // Frame the marble, or the marble and its pedestal together
 let baseR = 10.5;
 // on the pedestal the view fits the whole stand, aimed a little above its middle so the marble stays large (about 35% of the frame)
-function frame() { const top = lift() + RAD * 2; orb.target.y = onPed() ? top * .5 : RAD * .9; baseR = onPed() ? top * 2.85 : 8.8; orb.r = clamp(baseR * Math.max(1, 1.1 / camera.aspect), 4.5, 60); place(); }
+function frame() { const top = lift() + RAD * 2, sb = scatBox(); orb.target.set(sb ? sb.x : 0, onPed() ? top * .5 : RAD * .9, sb ? sb.z : 0); baseR = sb ? 8 + sb.h * 2.3 : onPed() ? top * 2.85 : 8.8; orb.r = clamp(baseR * Math.max(1, 1.1 / camera.aspect), 4.5, 60); place(); }
+// While rolling, the view eases back so the marble sits smaller, as if it rolls away across the table. It then covers
+// fewer pixels, so its rolling picture can be drawn with more detail for the same work. Only the moving view does
+// this: settled pictures and saved images are made at the full view.
+const PULL = 1.35;
+let pull = 1;
+// With marbles scattered, the distance is worked out from the marbles themselves: for this angle and frame shape,
+// just far enough back that every marble sits inside the frame with a margin. Turning the view refits it; your
+// zoom (scroll or pinch) scales that fit, and a saved picture always uses the plain fit.
+let scatZ = 1;
+const _f = new THREE.Vector3(), _rt = new THREE.Vector3(), _up = new THREE.Vector3(), _c = new THREE.Vector3(), Y_UP = new THREE.Vector3(0, 1, 0);
+function scatFit() {
+  const sp = Math.sin(orb.phi), tv = Math.tan(camera.fov * DEG / 2) * .86, th = tv * camera.aspect;
+  _f.set(-sp * Math.sin(orb.theta), -Math.cos(orb.phi), -sp * Math.cos(orb.theta));   // the way the camera looks
+  _rt.crossVectors(_f, Y_UP).normalize(); _up.crossVectors(_rt, _f);
+  const sv = Math.sqrt(1 + tv * tv) / tv, sh = Math.sqrt(1 + th * th) / th;   // 1 / sin of each half-angle
+  let r = 0;
+  const fit = (x, y, z, s) => { _c.set(x, y, z).sub(orb.target); const d = -_c.dot(_f);
+    r = Math.max(r, d + Math.abs(_c.dot(_rt)) / th + s * sh, d + Math.abs(_c.dot(_up)) / tv + s * sv); };
+  fit(0, RAD, 0, RAD);
+  for (const {p} of scat) fit(p.x, p.mDiam / 2, p.z, p.mDiam / 2);
+  return r;
+}
 function place() {
-  orb.phi = clamp(orb.phi, .2, 1.52); orb.r = clamp(orb.r, 4.5, 60);
+  orb.phi = clamp(orb.phi, .2, 1.52);
+  if (scat) orb.r = scatFit() * (busy ? 1 : scatZ);
+  orb.r = clamp(orb.r, 4.5, 60);
   const sp = Math.sin(orb.phi);
-  camera.position.set(sp * Math.sin(orb.theta), Math.cos(orb.phi), sp * Math.cos(orb.theta)).multiplyScalar(orb.r).add(orb.target);
+  camera.position.set(sp * Math.sin(orb.theta), Math.cos(orb.phi), sp * Math.cos(orb.theta)).multiplyScalar(orb.r * pull).add(orb.target);
   camera.lookAt(orb.target); dirty = true;
 }
 const ptrs = new Map(), pt = {x:0, y:0}; let pinch = 0;
 canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY}); pt.x = e.clientX; pt.y = e.clientY; view.style.cursor = 'grabbing'; });
 canvas.addEventListener('pointermove', e => {
   if (!ptrs.has(e.pointerId)) return;
+  moveT = performance.now();
   ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
   if (ptrs.size === 1) { const k = 3 / Math.max(300, canvas.clientHeight); orb.theta -= (e.clientX - pt.x) * k; orb.phi -= (e.clientY - pt.y) * k; }
-  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) orb.r *= pinch / d; pinch = d; }
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) { if (scat) scatZ = clamp(scatZ * pinch / d, .35, 2.5); else orb.r *= pinch / d; } pinch = d; }
   pt.x = e.clientX; pt.y = e.clientY; place();
 });
 const up = e => { ptrs.delete(e.pointerId); pinch = 0; view.style.cursor = ''; };
@@ -1402,7 +1493,7 @@ canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel
 const stacked = matchMedia('(max-width:900px)');
 canvas.addEventListener('wheel', e => {
   if (stacked.matches && !e.ctrlKey && !e.metaKey) return;
-  e.preventDefault(); orb.r *= Math.exp(e.deltaY * .0015); place();
+  e.preventDefault(); const z = Math.exp(e.deltaY * .0015); if (scat) scatZ = clamp(scatZ * z, .35, 2.5); else orb.r *= z; place();
 }, {passive:false});
 
 const onSize = () => {
@@ -1428,15 +1519,30 @@ void main() { gl_FragColor = vec4(texture2D(tMap, vUv).rgb * uScale, 1.0);
 shQuad.frustumCulled = false;
 const shScene = new THREE.Scene(); shScene.add(shQuad);
 let refN = 0;
+// The on-screen settled picture of the costliest insides takes fewer steps per pass (nebula's soft clouds 64, crackle's thin cracks 96): averaged
+// over all the passes it looks the same, and it arrives about twice as fast. Saved pictures keep the full count.
+const refSteps = () => { const s = MSTY[M.mU.uStyle.value]; return s === 'nebula' ? 64 : s === 'crackle' ? 96 : 192; };
+let refT0 = 0;
 function refine() {
+  if (refN === 1) refT0 = performance.now();
   const w = renderer.domElement.width, h = renderer.domElement.height;
   if (rtJ.width !== w || rtJ.height !== h) { rtJ.setSize(w, h); rtSum.setSize(w, h); }
   const pc = renderer.getClearColor(new THREE.Color()), pa = renderer.getClearAlpha();
   if (refN === 1) { renderer.setRenderTarget(rtSum); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.setClearColor(pc, pa); }
   const tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping;   // tone mapping happens once, on the average
   camera.setViewOffset(w, h, halton(refN, 2) - .5, halton(refN, 3) - .5, w, h); MU.uJit.value = halton(refN, 5);
-  const st = M.mU.uSteps.value; M.mU.uSteps.value = Math.max(st, 192);
-  renderer.setRenderTarget(rtJ); renderer.render(scene, camera);
+  const st = M.mU.uSteps.value; M.mU.uSteps.value = Math.max(st, busy ? 192 : refSteps());   // saved pictures always take the full 192
+  if (busy) {
+    // a saved picture draws each pass in strips, flushed one by one: a full 1440 x 1800 pass of the costliest insides
+    // can run long enough on a busy GPU for the system to reset the graphics, which would leave a blank picture
+    const sty = MSTY[M.mU.uStyle.value], n = scat || sty === 'nebula' || sty === 'crackle' ? 6 : 2;   // the costliest insides take the most strips
+    const gl = renderer.getContext(); rtJ.scissorTest = true;
+    for (let i = 0; i < n; i++) {
+      const y0 = Math.floor(h * i / n); rtJ.scissor.set(0, y0, w, Math.floor(h * (i + 1) / n) - y0);
+      renderer.setRenderTarget(rtJ); renderer.render(scene, camera); gl.flush();
+    }
+    rtJ.scissorTest = false;
+  } else { renderer.setRenderTarget(rtJ); renderer.render(scene, camera); }
   M.mU.uSteps.value = st; renderer.toneMapping = tm;
   camera.clearViewOffset(); MU.uJit.value = 0;
   renderer.autoClear = false; aU.tMap.value = rtJ.texture; aU.uScale.value = 1;
@@ -1445,25 +1551,216 @@ function refine() {
   renderer.setRenderTarget(null);
   // show the average only once there are enough passes; after a big change (a new style or preset) wait
   // longer, so the picture appears already smooth instead of visibly sharpening
-  if (refN >= 3 && (!hold || refN > HOLD_N)) { hold = 0; shU.tMap.value = rtSum.texture; shU.uScale.value = 1 / (refN - 1); renderer.render(shScene, qCam); reveal(); }
+  // after a change the old picture stays until the new one is smooth: 10 passes, or 4 once 0.7 s has gone by,
+  // so a costly marble shows up quickly and finishes smoothing in place
+  // otherwise the average replaces the quick frame once it is clearly better: 6 passes, or 3 after 150 ms
+  const now = performance.now();
+  if (hold ? refN > HOLD_N || (refN > 4 && now - holdT > 700) : refN > 6 || (refN >= 4 && now - refT0 > 150)) { hold = 0; shU.tMap.value = rtSum.texture; shU.uScale.value = 1 / (refN - 1); renderer.render(shScene, qCam); reveal(); }
+}
+// While the marble rolls: one quick picture per rendered frame, drawn at a reduced resolution but with the full
+// number of steps through the glass (fewer steps is what makes the inside grainy), then blended with the
+// frames just before it. The blend is time-based, and the history is held near the colors around each pixel
+// in the new picture, so it can't leave a trail behind the moving pattern.
+const rtR = new THREE.WebGLRenderTarget(1, 1, {type:HFT});
+const rtT = [0, 1].map(() => new THREE.WebGLRenderTarget(1, 1, {type:HFT, depthBuffer:false}));
+let tI = 0, tN = 0;
+const tU = {tCur:{value:null}, tPrev:{value:null}, uA:{value:1}, uPx:{value:new THREE.Vector2(1, 1)}};
+const tQuad = new THREE.Mesh(quad.geometry, new THREE.RawShaderMaterial({uniforms:tU, depthTest:false, depthWrite:false,
+  vertexShader:`precision highp float; attribute vec3 position; varying vec2 vUv;
+void main() { vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+  fragmentShader:`precision highp float; uniform sampler2D tCur, tPrev; uniform float uA; uniform vec2 uPx; varying vec2 vUv;
+void main() {
+  vec3 c = texture2D(tCur, vUv).rgb, mn = c, mx = c;
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec3 s = texture2D(tCur, vUv + vec2(float(x), float(y)) * uPx).rgb; mn = min(mn, s); mx = max(mx, s); }
+  vec3 m = 0.5 * (mn + mx), e = 0.5 * (mx - mn) * 1.25 + 0.002;
+  vec3 p = clamp(texture2D(tPrev, vUv).rgb, m - e, m + e);
+  gl_FragColor = vec4(mix(p, c, uA), 1.0);
+}`}));
+tQuad.frustumCulled = false;
+const tScene = new THREE.Scene(); tScene.add(tQuad);
+function trailSize() {
+  const w = renderer.domElement.width, h = renderer.domElement.height, k = Math.min(.8, ROLL.px * (rolling || pull > 1 ? PULL : 1) / Math.max(w, h)), rw = Math.max(64, Math.round(w * k)), rh = Math.max(64, Math.round(h * k));
+  if (rtR.width !== rw || rtR.height !== rh) { rtR.setSize(rw, rh); tN = 0; }
+  if (rtT[0].width !== w || rtT[0].height !== h) { rtT[0].setSize(w, h); rtT[1].setSize(w, h); tN = 0; }
+  return [rw, rh];
+}
+function trail(dtR, tau = 110) {   // tau: how long the blend remembers, in ms
+  const [rw, rh] = trailSize();
+  const tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping;
+  const k = tN % 8 + 1; camera.setViewOffset(rw, rh, halton(k, 2) - .5, halton(k, 3) - .5, rw, rh);
+  f3On(); renderer.setRenderTarget(rtR); renderer.render(scene, camera); f3Off();
+  camera.clearViewOffset(); renderer.toneMapping = tm;
+  tU.tCur.value = rtR.texture; tU.tPrev.value = rtT[tI].texture; tU.uPx.value.set(1 / rw, 1 / rh);
+  tU.uA.value = tN ? 1 - Math.exp(-dtR / tau) : 1;   // about the last 4 frames (2 while dragging), weighted toward the newest
+  renderer.setRenderTarget(rtT[1 - tI]); renderer.render(tScene, qCam); tI = 1 - tI; tN++;
+  renderer.setRenderTarget(null); shU.tMap.value = rtT[tI].texture; shU.uScale.value = 1; renderer.render(shScene, qCam);
+}
+// build the rolling blend's shader and targets when the page opens, so the first roll doesn't stall
+function trailWarm() { if (!CAN_REFINE) return; trailSize(); renderer.compile(tScene, qCam); }
+
+
+// ---------- Blue-noise start offsets for the march ----------
+// A 64 x 64 tile of blue noise (void-and-cluster): each pixel starts its walk through the glass at an offset taken
+// from it, shifted every pass. Any single pass then shows fine, even grain, never a diagonal weave.
+{
+  const bn = Uint8Array.from(atob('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'), c => c.charCodeAt(0)), px = new Uint8Array(64 * 64 * 4);
+  for (let i = 0; i < 4096; i++) px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = px[i * 4 + 3] = bn[i];
+  const t = new THREE.DataTexture(px, 64, 64, THREE.RGBAFormat);
+  t.magFilter = t.minFilter = THREE.NearestFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = false; t.needsUpdate = true;
+  M.mU.tBN = {value:t}; M.mm.material.defines.BLUENOISE = ''; M.mm.material.needsUpdate = true;
 }
 
+// ---------- Scatter: a few marbles lying on the table, for still pictures ----------
+// Your marble stays in the middle and a few others lie around it: earlier designs of yours from this visit first,
+// then presets. Each is a full glass marble, so this is for still pictures: Roll is off, and turning the view
+// shows quick frames until the picture settles. The others share your marble's step count, so every pass and
+// every saved picture draws them all at the same quality.
+let scat = null, scatSeed = 1;   // the other marbles: [{r, g, p}]
+const SCAT_SIZES = [2.5, 2.5, 2.5, 2.5, 1.6, 3.2];   // mostly standard marbles, now and then a peewee or a shooter
+function scatPicks(rnd, n) {
+  const out = [], seen = new Set([S.mStyle + S.mC1 + S.mC2 + S.seed]);
+  const add = p => { const k = p.mStyle + p.mC1 + p.mC2 + p.seed; if (!seen.has(k)) { seen.add(k); out.push(p); } };
+  for (let i = hist.length - 1; i >= 0 && out.length < 2; i--) { try { add(clean(JSON.parse(hist[i]))); } catch (err) {} }
+  const order = PRESETS.map((_, i) => i).sort(() => rnd() - .5);
+  for (const i of order) { if (out.length >= n) break; add(clean({...S, ...LOOK, ...PRESETS[i][1]})); }
+  return out;
+}
+function scatClear() {
+  if (!scat) return;
+  for (const o of scat) { scene.remove(o.g); cScene.remove(o.r.mcMesh); o.r.mm.material.dispose(); o.r.mcMesh.material.dispose(); }
+  scat = null;
+}
+function scatLay(seed) {
+  scatClear(); scatSeed = seed;
+  const rnd = mulberry(seed), picks = scatPicks(rnd, 5), spots = [];
+  for (let n = 0; spots.length < picks.length && n < 4000; n++) {
+    const d = SCAT_SIZES[Math.floor(rnd() * SCAT_SIZES.length)], a = rnd() * Math.PI * 2, rr = 2.9 + Math.sqrt(rnd()) * 4.2;
+    const x = Math.cos(a) * rr, z = Math.sin(a) * rr - 1;   // a little toward the back, so yours stays in front
+    if (Math.hypot(x, z) < RAD + d / 2 + .2) continue;
+    if (spots.some(q => Math.hypot(q.x - x, q.z - z) < (q.d + d) / 2 + .2)) continue;
+    spots.push({x, z, d});
+  }
+  scat = spots.map((s, i) => {
+    const g = new THREE.Group(); g.position.set(s.x, 0, s.z); scene.add(g);
+    const r = makeMarble(g);
+    r.mU.uSteps = M.mU.uSteps; r.mU.tBN = M.mU.tBN; r.mm.material.defines.BLUENOISE = '';
+    r.mm.visible = r.mcMesh.visible = true;
+    const p = {...picks[i], mDiam:s.d, tilt:(rnd() - .5) * 80, turn:rnd() * 360, x:s.x, z:s.z, lift:0};
+    setMarble(r, p, LV);
+    return {r, g, p};
+  });
+}
+// the area the marbles cover on the floor: its center and half its width
+function scatBox() {
+  if (!scat) return null;
+  let x0 = -RAD, x1 = RAD, z0 = -RAD, z1 = RAD;
+  for (const {p} of scat) { const r = p.mDiam / 2; x0 = Math.min(x0, p.x - r); x1 = Math.max(x1, p.x + r); z0 = Math.min(z0, p.z - r); z1 = Math.max(z1, p.z + r); }
+  return {x:(x0 + x1) / 2, z:(z0 + z1) / 2, h:Math.max(x1 - x0, z1 - z0) / 2};
+}
+function scatter(on, seed) {
+  if (busy || making) return;
+  if (on) {
+    if (rolling) setRoll(false);
+    if (onPed()) set({stand:'none'});
+    scatLay(seed || (Date.now() & 0xffffff)); scatZ = 1;
+  } else scatClear();
+  $('play').disabled = $('standBtn').disabled = !!scat;
+  $('scatBtn').setAttribute('aria-pressed', !!scat); $('shufBtn').hidden = !scat;
+  frame(); smoothNext = true; update();
+}
+
+// ---------- The inside pattern stored in a 3D texture, for rolling ----------
+// The pattern is fixed to the marble, so while it only turns, the pattern can be worked out once into a 3D
+// texture and read back at each step. That is far cheaper than working it out at every step, so the roll can
+// take many more steps through the glass, which is what removes the grain. Re-stored whenever the marble changes.
+const F3 = renderer.capabilities.isWebGL2 && CAN_REFINE ? (MOBILE ? 112 : 160) : 0, F3_STEPS = MOBILE ? 120 : 176;
+let f3Dirty = true, rt3 = null, bake3Mat = null, bake3Scene = null;
+if (F3) {
+  try {
+    rt3 = new THREE.WebGL3DRenderTarget(F3, F3, F3);
+    rt3.depthBuffer = false; const tx = rt3.texture;
+    tx.type = HFT; tx.format = THREE.RGBAFormat; tx.minFilter = tx.magFilter = THREE.LinearFilter;
+    tx.wrapS = tx.wrapT = tx.wrapR = THREE.ClampToEdgeWrapping; tx.generateMipmaps = false;
+    M.mU.tField = {value:tx}; M.mU.uBaked = {value:0};
+    bake3Mat = new THREE.ShaderMaterial({uniforms:{...M.mU, uSlice:{value:0}, uVox:{value:2 / F3}}, defines:envDefs(), depthTest:false, depthWrite:false, fog:false,
+      vertexShader:`varying vec3 vPos; varying vec2 vUvB; void main() { vUvB = uv; vPos = vec3(0.0); gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+      fragmentShader:mFrag.replace('void main() {', 'void marbleMain() {') +
+        `\nuniform float uSlice, uVox; varying vec2 vUvB;
+// each stored point is the average of 8 samples spread through its cell, so blades and threads thinner than
+// the cell are stored smoothly at their true weight, instead of hit or miss (which shows as ridges and jagged edges)
+void main() {
+  vec3 c = vec3(vUvB, uSlice) * 2.0 - 1.0; vec4 s = vec4(0.0);
+  for (int i = 0; i < 8; i++) {
+    vec3 o = (vec3(float(i & 1), float((i >> 1) & 1), float((i >> 2) & 1)) - 0.5) * 0.5 * uVox;
+    vec3 p = c + o; vec4 f = field(p, length(p)); s += vec4(f.rgb * f.a, f.a);
+  }
+  gl_FragColor = s / 8.0;
+}`});
+    const bq = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bake3Mat); bq.frustumCulled = false;
+    bake3Scene = new THREE.Scene(); bake3Scene.add(bq);
+    M.mm.material.defines.FIELD3D = ''; M.mm.material.needsUpdate = true;
+  } catch (err) { rt3 = null; }
+}
+function bake3() {
+  const tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping;
+  for (let z = 0; z < F3; z++) { bake3Mat.uniforms.uSlice.value = (z + .5) / F3; renderer.setRenderTarget(rt3, z); renderer.render(bake3Scene, qCam); }
+  renderer.setRenderTarget(null); renderer.toneMapping = tm; f3Dirty = false;
+}
+// around one rolling frame: read the stored pattern, with many more steps
+let f3St = 0;
+// Every style uses the stored pattern while rolling. Crackle's finest cracks soften in it, but working them out in full
+// can't keep up on a Retina screen (about 10 frames a second), and smooth motion matters more; they sharpen when it stops.
+// None of this touches stills: settled pictures and saved images always use the full working-out at full size.
+function f3On() { if (!rt3) return; if (f3Dirty) bake3(); f3St = M.mU.uSteps.value; M.mU.uSteps.value = F3_STEPS; M.mU.uBaked.value = 1; }
+function f3Off() { if (!M.mU.uBaked.value) return; M.mU.uSteps.value = f3St; M.mU.uBaked.value = 0; }
+
 let busy = false, last = 0, slow = 30, prT = 0, checked = false, frames = 0, slowN = 0;
-let jitN = 0;
+let jitN = 0, rollDt = 33;
+// Rolling runs at a steady rhythm: a frame every few screen refreshes, the marble turning the same angle each
+// frame, so motion is even instead of landing on 1, 2 or 3 refreshes at random. s is the resolution of the
+// rolling picture. The level adjusts to the device and is kept between rolls instead of starting over.
+// Levels are frame intervals in ms (about 30 or 20 frames a second), turned into whole refreshes for this screen.
+// px caps the rolling picture's longer side, so a large Retina canvas costs no more than a small one.
+const ROLLS = [{ms:33.3, px:720}, {ms:33.3, px:560}, {ms:33.3, px:440}, {ms:50, px:440}];
+let rollL = MOBILE ? 1 : 0, ROLL = ROLLS[rollL], rTick = 0, rLast = 0, rN = 0, rLate = 0, rOk = 0, vs = 16.67;
+const rBan = ROLLS.map(() => 0);   // a level that proved too slow isn't tried again for a while, so the rhythm doesn't keep changing
+function rollLevel(d, t) {
+  const l = clamp(rollL + d, 0, ROLLS.length - 1);
+  if (d > 0 && l !== rollL) rBan[rollL] = t + 60000;
+  if (l !== rollL && !(d < 0 && t < rBan[l])) { rollL = l; ROLL = ROLLS[l]; rTick = 0; }
+  rN = rLate = 0;
+}
 // Smooth arrival: the first picture and any big change are shown only once a few smoothing passes are done
-let hold = 0, smoothNext = false;
+let hold = 0, holdT = 0, smoothNext = false, wasTrail = false, moveT = 0, prevT = 0;
 const HOLD_N = Math.min(REF_N - 1, MOBILE ? 6 : 10);
 const reveal = () => view.classList.remove('wait');
 setTimeout(reveal, 3500);   // never stay hidden, whatever happens
 (function loop(t) {
   requestAnimationFrame(loop);
   if (busy) return;
-  if (rolling) { const dt = last ? Math.min(t - last, 100) : 16; S.roll = (S.roll + dt * .02) % 360; M.mm.rotation.set(TILT * DEG, S.roll * DEG, 0, 'YXZ'); dirty = true; }
+  // the screen's refresh interval, learned from the gaps between animation frames (60 Hz, 120 Hz...)
+  if (last && t - last > 4 && t - last < 50) { const g = t - last; vs = g < vs * .8 ? g : g < vs * 1.25 ? vs * .97 + g * .03 : vs; }
+  if (rolling && !ptrs.size) {
+    const rn = Math.max(1, Math.round(ROLL.ms / vs));
+    if (++rTick >= rn) {
+      rTick = 0;
+      const dtR = rLast ? t - rLast : rn * vs, late = rLast && dtR > rn * vs * 1.35;
+      rLast = t; S.roll = (S.roll + .02 * rn * vs) % 360; M.mm.rotation.set(TILT * DEG, S.roll * DEG, 0, 'YXZ'); dirty = true; rollDt = Math.min(dtR, 100);
+      // every 30 frames: often late, step down; on time for 6 windows in a row, try a step up
+      rN++; if (late) rLate++;
+      if (rN >= 30) { if (rLate > 6) { rOk = 0; rollLevel(1, t); } else if (rLate === 0 && ++rOk >= 6) { rOk = 0; rollLevel(-1, t); } else rN = rLate = 0; }
+    }
+  } else if (rolling) { const dt = last ? Math.min(t - last, 100) : 16; S.roll = (S.roll + dt * .02) % 360; M.mm.rotation.set(TILT * DEG, S.roll * DEG, 0, 'YXZ'); dirty = true; }
+  if (!rolling) rLast = 0;
+  { const want = rolling ? PULL : 1;
+    if (pull !== want) { const dt = last ? Math.min(t - last, 100) : 16; pull += (want - pull) * (1 - Math.exp(-dt / 150)); if (Math.abs(want - pull) < .003) pull = want; place(); } }
   // Watch the frame rate while things move; if it drags, render fewer pixels (and then take fewer steps
   // through the glass). Gaps from a hidden or background page are not slowness, so they are ignored.
   // The moment the marble is still again, full quality comes back for the settled picture.
-  const moving = rolling || ptrs.size;
-  if (moving && last && t - last < 250 && !document.hidden) {
+  // a finger or button held down but not moving for a moment counts as still, so the picture can sharpen
+  const dragging = ptrs.size > 0 && performance.now() - moveT < 150;
+  const moving = rolling || dragging || pull > 1;
+  if (ptrs.size && last && t - last < 250 && !document.hidden) {   // dragging; rolling has its own pacing
     slow = slow * .9 + (t - last) * .1;
     // Fewer steps through the glass hardly shows now that cane edges are measured exactly, so that comes
     // first; resolution is trimmed only after, a little at a time, and stays sharp on high-density screens
@@ -1480,17 +1777,36 @@ setTimeout(reveal, 3500);   // never stay hidden, whatever happens
     pr = PR0; LV = LV0; renderer.setPixelRatio(pr); renderer.setSize(view.clientWidth, view.clientHeight, false);
     setMarble(M, piece(), LV); slow = 30; dirty = true;
   }
-  last = t;
-  if (!dirty) { if (CAN_REFINE && refN > 0 && refN < REF_N && !rolling && !ptrs.size) refine(); return; }
-  if (smoothNext && checked && CAN_REFINE && !moving) { smoothNext = false; dirty = false; refN = 1; hold = 1; return; }   // keep the old picture until the new one is smooth
+  prevT = last; last = t;
+  if (!dirty) {
+    if (CAN_REFINE && refN > 0 && refN < REF_N && !rolling && !dragging) refine();
+    else if (rt3 && f3Dirty && refN >= REF_N && !rolling && !scat) bake3();   // store the pattern while the picture sits still, so Roll starts at once
+    return;
+  }
+  if (smoothNext && checked && CAN_REFINE && !moving) { smoothNext = false; dirty = false; refN = 1; hold = 1; holdT = performance.now(); return; }   // keep the old picture until the new one is smooth
   smoothNext = false; hold = 0;
   const t0 = performance.now();
   // a new noise offset each moving frame, so the sampling pattern flickers as fine grain instead of a fixed weave
   jitN = (jitN + .618034) % 1; MU.uJit.value = jitN;
-  renderer.render(scene, camera); dirty = false; refN = 1;
+  // the moment rolling ends (the view back at full size), keep the last smooth rolling picture on screen and let
+  // the careful passes take over from it, so it never flashes through one quick, grainy frame
+  if (wasTrail && !moving && CAN_REFINE) { wasTrail = false; dirty = false; refN = 1; hold = 1; holdT = performance.now(); return; }
+  // rolling, easing back after a roll, and turning the view by hand all draw from the stored pattern, blended
+  // over the last few frames (a shorter blend while dragging, since the view itself moves)
+  if (moving && CAN_REFINE && !scat) {
+    trail(rolling ? rollDt : Math.min(t - (prevT || t - 16), 100) || 16, dragging && !rolling ? 60 : 110); wasTrail = true;
+    hold = 1; holdT = performance.now();   // once it stops, this smooth frame stays until the careful passes beat it
+  }
+  else {
+    wasTrail = false;
+    // a one-off frame of a still marble (a slider nudged, say) takes the full steps: it is only one frame
+    const st = M.mU.uSteps.value; if (!moving) M.mU.uSteps.value = Math.max(st, 160);
+    renderer.render(scene, camera); tN = 0; M.mU.uSteps.value = st;
+  }
+  dirty = false; refN = 1;
   if (moving) reveal();
   if (!checked) {   // the first frame: did the marble's shader build on this device?
-    checked = true; if (CAN_REFINE) hold = 1; else reveal();
+    checked = true; if (CAN_REFINE) { hold = 1; holdT = performance.now(); } else reveal(); setTimeout(() => { try { trailWarm(); } catch (e) {} }, 800);
     const pg = renderer.properties.get(M.mm.material).currentProgram;
     if (pg && pg.diagnostics && pg.diagnostics.runnable === false) { busy = true; try { sessionStorage.setItem('marble-lite', '2'); } catch (e) {} noGL("This device's graphics can't draw the glass, so this is a still picture. Colors and presets still work."); wireStill(); sync(); return; }
   }
@@ -1506,13 +1822,21 @@ function goLite() {
 }
 
 // ---------- Controls ----------
-const set = (o, keep) => { if ('mStyle' in o || Object.keys(o).length >= 3) smoothNext = true; Object.assign(S, o); sync(); update(); if (keep !== false) commit(); };
+// The sulphide's figure is flat-sided: seen edge-on it all but vanishes. So whenever a sulphide is picked (and on
+// arrival, below), it turns to a slight three-quarter view, where the figure reads clearly and still looks solid.
+const FIG_TURN = 30, figFix = o => { if (o.mStyle === 'sulphide' && (S.mStyle !== 'sulphide' || o === S) && !rolling) o.roll = FIG_TURN; return o; };
+const set = (o, keep) => { if (making) return; if ('mStyle' in o || 'lightMode' in o || Object.keys(o).length >= 3) smoothNext = true; Object.assign(S, figFix({...o})); sync(); update(); if (keep !== false) commit(); };
 for (const c of ALL) {
   $(c.k).addEventListener('input', e => { S[c.k] = +e.target.value; $(c.k + 'o').textContent = c.f(S[c.k]); update(); });
   $(c.k).addEventListener('change', commit);
 }
 for (const k of ['mC1', 'mC2', 'mC3', 'mGlass']) { $(k).addEventListener('input', e => { S[k] = e.target.value; update(); }); $(k).addEventListener('change', commit); }
 $('mPontil').onchange = e => set({mPontil:e.target.checked});
+// Clean glass: one click clears the bubbles; clicking again brings back the amount there was (or a few, if none)
+let bubWas = 0;
+const bubToggle = off => { if (off) { bubWas = +S.mBubble || 0; set({mBubble:0}); } else set({mBubble:bubWas > 0 ? bubWas : .3}); };
+$('clean').onchange = e => bubToggle(e.target.checked);
+$('bubBtn').onclick = () => bubToggle(+S.mBubble > 0);
 $('hilite').onchange = e => set({hilite:e.target.checked});
 document.querySelectorAll('.pill').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (b) set({[b.dataset.k]:b.dataset.v}); }));
 // opening on a marble that matches a preset (as the first visit does): treat it as chosen from Start from
@@ -1531,10 +1855,13 @@ $('shuf').onclick = () => set(randomColors());
 // a glass tint: clear glass needs some tint to show its color, so a tint of nothing gets a little
 $('tints').onclick = e => { const b = e.target.closest('button'); if (b) set({mGlass:b.dataset.c, mTint:Math.max(+S.mTint, .25)}); };
 $('standBtn').onclick = () => set({stand:S.stand === 'pedestal' ? 'floor' : 'pedestal'});
+// two views: the clean light table, and a lit view under a softbox (a lit side, reflections, and the glow of light through the glass in the shadow)
+$('litBtn').onclick = () => set({lightMode:S.lightMode === 'table' ? 'soft' : 'table'});
 $('reroll').onclick = () => set({seed:1 + Math.floor(Math.random() * 99999)});
 $('rand').onclick = () => {
   const rnd = Math.random, pr0 = PRESETS[Math.floor(rnd() * PRESETS.length)][1], gl = GLASSES[Math.floor(rnd() * GLASSES.length)];
   const m = {...LOOK, ...pr0, seed:1 + Math.floor(rnd() * 99999)};
+  if (pr0.mStyle === 'clear') m.mBubble = .25 + rnd() * .2;   // clear glass needs seed bubbles to show it turning
   if (pr0.mStyle === 'clear' || pr0.mStyle === 'crackle') { m.mGlass = gl; m.mC1 = m.mC2 = m.mC3 = '#ffffff'; if (pr0.mStyle === 'crackle') m.mC1 = m.mC3 = '#fff6d8'; }
   else if (rnd() < .7) Object.assign(m, randomColors(rnd));
   if (pr0.mStyle === 'swirl' && rnd() < .4) { m.mGlass = gl; m.mTint = .7; m.mC1 = m.mC2 = '#f4f1ea'; }
@@ -1543,11 +1870,13 @@ $('rand').onclick = () => {
   m.mBubble = rnd() < .3 ? Math.round(rnd() * 30) / 100 : m.mBubble;
   trayOn = -1; preOn = -1; showTray(); set(m);
 };
-const jump = d => { hi = clamp(hi + d, 0, hist.length - 1); S = clean(JSON.parse(hist[hi])); preOn = -1; sync(); update(); persist(); };
+const jump = d => { if (making) return; hi = clamp(hi + d, 0, hist.length - 1); S = clean(JSON.parse(hist[hi])); preOn = -1; sync(); update(); persist(); };
 $('undo').onclick = () => jump(-1); $('redo').onclick = () => jump(1);
 // Play rolls the marble slowly in place; pause stops it where it is
-const setRoll = on => { rolling = on; sync(); if (!rolling) commit(); dirty = true; };
+const setRoll = on => { if (on && scat) { toast('Roll is off while the marbles are scattered.'); return; } rolling = on; sync(); if (!rolling) commit(); dirty = true; };
 $('play').onclick = () => setRoll(!rolling);
+$('scatBtn').onclick = () => { scatter(!scat); if (scat) toast(`Scattered ${scat.length + 1} marbles. Roll is off while they're out.`); };
+$('shufBtn').onclick = () => scatter(true);
 addEventListener('keydown', e => {
   if (e.target.closest('input, select, textarea')) return;
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); jump(e.shiftKey ? 1 : -1); return; }
@@ -1558,6 +1887,10 @@ addEventListener('keydown', e => {
   else if (k === 'k' || k === 'K') $('keep').click();
   else if (k === 's' || k === 'S') openShare();
   else if (k === 'p' || k === 'P') $('standBtn').click();
+  else if (k === 'l' || k === 'L') $('litBtn').click();
+  else if (k === 'm' || k === 'M') $('scatBtn').click();
+  else if ((k === 'r' || k === 'R') && scat) $('shufBtn').click();
+  else if ((k === 'b' || k === 'B') && S.mStyle === 'clear') $('bubBtn').click();
   else if (k === 'h' || k === 'H') set({hilite:!S.hilite});
   else if (k === 'c' || k === 'C') setPanel($('panel').hidden);
   else if (k === 'f' || k === 'F') setFull(!document.body.classList.contains('fs'));
@@ -1593,31 +1926,59 @@ try { const f = localStorage.getItem('marble-fmt'); if (FMTS[f]) fmt = f; } catc
 const picName = () => `marble-${S.mStyle}-${S.seed}-${fmt}.png`;
 const picFile = b => new File([b], picName(), {type:'image/png'});
 const canShare = () => { try { return !!(navigator.share && navigator.canShare && navigator.canShare({files:[new File([new Blob(['x'], {type:'image/png'})], 'x.png', {type:'image/png'})]})); } catch (e) { return false; } };
-async function makePic(f) {
+// The picture is made one pass at a time, with a breath between passes, so the sheet stays responsive and can
+// show progress and an early look; the finished image still takes every pass at full quality.
+const tick = () => new Promise(r => setTimeout(r, 0));
+async function makePic(f, onStep, live = () => true) {   // live() false: stop early (the sheet closed or the shape changed)
   const [a, b] = FMTS[f], W = MOBILE ? 1080 : 1440, H = Math.round(W * b / a);
   const vw = view.clientWidth, vh = view.clientHeight, r0 = orb.r, fit = asp => Math.max(1, 1.1 / asp);
-  busy = true; let blob = null;
+  busy = true; let blob = null; const pl = pull; pull = 1;
+  canvas.style.opacity = '0';   // the picture is drawn in the view's own canvas, at its own size: keep that out of sight
+  // (faded, not hidden: a hidden canvas can come back empty when read)
   try {
     renderer.setPixelRatio(1); renderer.setSize(W, H, false);
     camera.aspect = W / H; camera.updateProjectionMatrix();
-    orb.r = r0 * fit(W / H) / fit(vw / vh) * (onPed() ? .9 : .66); place();   // closer than the studio view, so the marble fills a post; keeps your zoom
-    setMarble(M, piece(), 'hq'); look(); hold = 0;
+    orb.r = r0 * fit(W / H) / fit(vw / vh) * (scat ? 1.12 : onPed() ? .9 : .66); place();   // closer than the studio view, so the marble fills a post; keeps your zoom
+    glowX = 8; setMarble(M, piece(), 'hq'); look(); hold = 0;
     renderer.render(scene, camera); refN = 1;
-    while (CAN_REFINE && refN < REF_N) refine();
-    blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+    // each read of the canvas happens right after drawing, in the same task, before the browser can clear it
+    for (;;) {
+      if (!live()) { blob = null; break; }
+      if (CAN_REFINE) refine();
+      if (!CAN_REFINE || refN >= REF_N) { blob = await new Promise(r => canvas.toBlob(r, 'image/png')); break; }
+      const peek = refN === 4 && onStep ? new Promise(r => canvas.toBlob(r, 'image/jpeg', .85)) : null;
+      if (onStep) onStep(refN / REF_N, peek ? await peek : null);
+      await tick();
+    }
   } catch (err) { blob = null; }
-  renderer.setPixelRatio(pr); setMarble(M, piece(), LV);
-  busy = false; dirty = true; onSize(); orb.r = r0; place();   // back to the view as it was (and catch up with any resize)
+  canvas.style.opacity = '';
+  glowX = 1; look(); renderer.setPixelRatio(pr); setMarble(M, piece(), LV);
+  busy = false; dirty = true; onSize(); orb.r = r0; pull = pl; place();   // back to the view as it was (and catch up with any resize)
   return blob;
 }
+// Each request for a picture gets a number. Closing the sheet or picking another shape makes the current one stale:
+// it stops at its next pass, and a new one starts only once the old has put the view back.
+let picGen = 0, picJob = Promise.resolve();
 async function preview() {
-  if (making) return; making = true;
+  const gen = ++picGen, f = fmt, prev = picJob; let done; picJob = new Promise(r => done = r);
+  making = true;
   const fr = $('shareFr'); fr.classList.add('busy'); $('shareGo').disabled = $('shareDl').disabled = true;
-  document.querySelectorAll('#fmts button').forEach(b => b.setAttribute('aria-checked', b.dataset.f === fmt));
-  await new Promise(r => setTimeout(r, 30));   // let the sheet appear before the GPU gets busy
-  const f = fmt, b = await makePic(f); making = false;
-  if (f !== fmt) return preview();   // the shape changed while it was drawing
-  fr.classList.remove('busy');
+  document.querySelectorAll('#fmts button').forEach(b => b.setAttribute('aria-checked', b.dataset.f === f));
+  const [fa, fb] = FMTS[f]; fr.style.setProperty('--ar', fa + ' / ' + fb); fr.style.setProperty('--arn', fa / fb);
+  const msg = $('shareMsg'); msg.textContent = 'Making the picture…';
+  await prev; await new Promise(r => setTimeout(r, 30));   // let the sheet appear before the GPU gets busy
+  const live = () => gen === picGen;
+  let peekUrl = '', b = null;
+  try {
+    if (live()) b = await makePic(f, (p, peek) => {
+      if (!live()) return;
+      msg.textContent = `Making the picture… ${Math.round(p * 100)}%`;
+      if (peek) { if (peekUrl) URL.revokeObjectURL(peekUrl); peekUrl = URL.createObjectURL(peek); $('shareImg').src = peekUrl; }
+    }, live);
+  } finally { done(); }
+  if (peekUrl) setTimeout(() => URL.revokeObjectURL(peekUrl), 1000);
+  if (!live()) return;   // closed, or a newer request took over
+  making = false; fr.classList.remove('busy');
   if (!b) { toast("Couldn't make the image."); return; }
   pic = b; if (picUrl) URL.revokeObjectURL(picUrl); picUrl = URL.createObjectURL(b); $('shareImg').src = picUrl;
   $('shareGo').disabled = $('shareDl').disabled = false;
@@ -1630,7 +1991,7 @@ function openShare() {
   (canShare() ? $('shareGo') : $('shareDl')).focus();
   preview();
 }
-function closeShare() { $('share').hidden = true; if (shareFrom && shareFrom.focus) shareFrom.focus(); }
+function closeShare() { picGen++; making = false; $('share').hidden = true; if (shareFrom && shareFrom.focus) shareFrom.focus(); }
 $('png').onclick = openShare;
 $('shareX').onclick = closeShare;
 $('share').addEventListener('pointerdown', e => { if (e.target === $('share')) closeShare(); });
@@ -1666,7 +2027,7 @@ $('shareDl').onclick = saveFile;
 // Drawn once, a moment after the page opens, at a low resolution; they replace the painted placeholder balls.
 let thumbsDone = false;
 function thumbs() {
-  if (thumbsDone) return; if (busy || rolling || ptrs.size) { setTimeout(thumbs, 1500); return; }
+  if (thumbsDone) return; if (busy || rolling || ptrs.size || scat) { setTimeout(thumbs, 1500); return; }
   thumbsDone = true; busy = true;
   const w = view.clientWidth, h = view.clientHeight, N = 256, O = 96;   // drawn large, then shrunk smoothly for clean edges on sharp screens
   const cam = new THREE.PerspectiveCamera(30, 1, .1, 200), d = 5.1, el = 14 * DEG;
