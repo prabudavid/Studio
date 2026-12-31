@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marble Studio</title>
+<meta name="claude:search" content="A studio for designing digital glass marbles. Pick a style such as swirl, cat's eye, onionskin, latticinio or lutz, set the colors, glass and light, and turn the marble in a photographic studio with softboxes or a light tent. Save favorites to a tray and export PNG images. Like a 3D marble maker or glass marble generator.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* The same quiet system as Flow Studio: warm paper, ink, one blue accent, round icon buttons under the art,
+   and a side panel of controls that stays closed until asked for */
+:root{--bg:#e7e5e0;--ink:#1d1d1f;--mute:#6b6b70;--line:#cfccc5;--panel:#f3f1ec;--acc:#3fa7ff;
+  --dish:min(calc(100vw - 48px),calc(100vh - 216px),780px)}
+@supports(height:100svh){:root{--dish:min(calc(100vw - 48px),calc(100svh - 216px),780px)}}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+header{height:56px;display:flex;align-items:center;gap:10px;padding:0 clamp(16px,2.4vw,32px)}
+.mark{display:flex;align-items:center;gap:10px;font:700 17px/1 Manrope,Inter,sans-serif;letter-spacing:-.01em}
+.mark span{font-weight:500;color:var(--mute)}
+.mark i{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 40% 32%,rgba(255,255,255,.45),rgba(255,255,255,0) 40%),radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.3) 100%),radial-gradient(ellipse 60% 45% at 28% 62%,#e8452c,transparent 70%),radial-gradient(ellipse 55% 50% at 72% 40%,#3fa7ff,transparent 70%),#eef0ea}
+main{flex:1;display:grid;grid-template-columns:var(--dish);gap:28px;justify-content:center;align-items:start;padding:4px 24px 32px}
+#stage{display:flex;flex-direction:column;gap:12px;width:var(--dish);min-width:260px}
+#art{width:var(--dish);height:var(--dish);min-width:260px;min-height:260px;position:relative;border-radius:24px;overflow:hidden;background:#d6d1c9;touch-action:none;cursor:grab}
+#art canvas{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
+#load{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;color:var(--mute);font-size:13px;text-align:center;padding:24px}
+.nogl #c,.nogl #fsx,.nogl #hint{display:none}
+#still{width:46%;height:0;padding-bottom:46%;border-radius:50%;margin:0 auto 18px;box-shadow:0 28px 36px -18px rgba(0,0,0,.35)}
+#load p{max-width:300px;margin:0 auto;line-height:1.45}
+#news,#hint{position:absolute;z-index:4;color:#eee;background:rgba(10,12,14,.62);border-radius:12px;font-size:12.5px;line-height:1.4;pointer-events:none;opacity:0;transition:opacity .6s}
+#news{top:12px;left:12px;max-width:calc(100% - 70px);padding:7px 11px}#news.show,#hint.show{opacity:1}
+#hint{bottom:14px;left:50%;transform:translateX(-50%);padding:7px 14px;white-space:nowrap}
+.round{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1.25px solid var(--line);flex:none}
+/* quick labels: the bar's icons name themselves on hover or keyboard focus, without the browser's slow tooltip */
+[data-tip]{position:relative}
+#c{transition:opacity .4s ease}#art.wait #c{opacity:0}
+@media(hover:hover){[data-tip]:hover::after,[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);
+  background:var(--ink);color:#fff;font:500 11.5px/1 Inter,system-ui,sans-serif;padding:6px 9px;border-radius:7px;white-space:nowrap;pointer-events:none;z-index:30}}
+#preName{display:none;width:var(--dish);max-width:100%;text-align:center;font:500 12px/1 Inter,system-ui,sans-serif;color:var(--mute);margin:8px 0 0;min-height:12px}
+.round svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.round.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.round.primary svg{fill:currentColor;stroke:none}
+.round:disabled{opacity:.35;cursor:default}
+#play .pl{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#play .pl circle{fill:currentColor;stroke:none}
+#play .pa,#play.on .pl{display:none}#play.on .pa{display:block}
+#keep.flash{color:var(--acc);border-color:var(--acc)}
+#panelBtn[aria-expanded=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#fsx{position:absolute;top:10px;right:10px;width:34px;height:34px;z-index:5;color:#333;border-color:rgba(0,0,0,.12);background:rgba(255,255,255,.55);opacity:.8;transition:opacity .2s}#fsx:hover,#fsx:focus-visible{opacity:1}#fsx svg{width:16px;height:16px}#fsx .in,body.fs #fsx .out{display:none}body.fs #fsx .in{display:block}
+.brow{display:flex;align-items:center;gap:10px}.brow .sp{flex:1}
+#styles{display:flex;align-items:center;gap:8px}#styles .step{width:36px;height:36px}#styles .step svg{width:16px;height:16px}
+select{height:36px;min-width:150px;padding:0 30px 0 14px;border:1.25px solid var(--line);border-radius:18px;background:transparent;color:var(--ink);font-size:13px;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;background-size:5px 5px;background-repeat:no-repeat;cursor:pointer}
+/* the side panel */
+#panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px 6px;font-size:12.5px;color:var(--mute)}
+#panel[hidden]{display:none}body.panel main{grid-template-columns:var(--dish) 316px}body.panel{--dish:min(calc(100vw - 392px),calc(100vh - 216px),780px)}@supports(height:100svh){body.panel{--dish:min(calc(100vw - 392px),calc(100svh - 216px),780px)}}
+#seedHd{display:flex;align-items:center;gap:6px;padding-bottom:12px}#seedLine{flex:1;font-size:13.5px;color:var(--ink)}#seedLine span{display:block;color:var(--mute);font-size:12px}
+.sm{width:32px;height:32px;color:var(--mute)}.sm svg{width:15px;height:15px}.sm:hover:not(:disabled){color:var(--ink)}
+.sec{border-top:1px solid var(--line);padding:12px 0}
+.sec h2{font:500 12px/1 Inter,sans-serif;color:var(--ink);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;min-height:16px}
+.sec h2 .sm{width:28px;height:28px;margin:-8px -6px -8px 0;border:0}
+.prow{display:flex;align-items:center;gap:10px;margin:8px 0}.prow>span:first-child,.prow>label{width:78px;flex:none}
+.prow input[type=range]{flex:1;min-width:0;accent-color:var(--acc);cursor:pointer;height:24px}
+.prow output{width:58px;flex:none;text-align:right;font-variant-numeric:tabular-nums;font-size:12px}
+.pill{display:flex;border:1.25px solid var(--line);border-radius:22px;padding:3px;gap:2px}
+.pill button{height:32px;padding:0 11px;border-radius:16px;color:var(--mute);font-size:12.5px;white-space:nowrap;flex:1}
+.pill button[aria-checked=true]{background:var(--ink);color:var(--bg)}
+/* Start from: one row of marbles under the bar, scrolling sideways, fading at the ends */
+#startWrap{width:var(--dish);max-width:100%;display:flex;align-items:center;gap:6px;margin-top:12px}
+#startWrap .step{width:36px;height:36px;flex:none}#startWrap .step svg{width:16px;height:16px}#startWrap .step:disabled{opacity:.3;cursor:default}
+#startRow{flex:1;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-snap-type:x proximity;scroll-behavior:smooth;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
+#startRow::-webkit-scrollbar{display:none}
+.pre{display:flex;gap:4px;padding:4px 14px;width:max-content}
+.pre button{width:48px;flex:none;scroll-snap-align:center}
+/* the color button: three dots showing the marble's colors; its popover sits above the bar */
+#bar{position:relative}
+.dots{display:grid;grid-template-columns:1fr 1fr;gap:2px;width:20px}
+.dots s{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}.dots s:last-child{grid-column:1/3;justify-self:center}
+#standBtn[aria-pressed=true]{background:#e9dcbc;border-color:#c9a24f;color:#7a5a17}
+#hiliteBtn[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.pop{position:absolute;left:min(232px,calc(100% - 300px));top:calc(100% + 10px);z-index:20;width:min(300px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 14px 14px;box-shadow:0 18px 40px -16px rgba(0,0,0,.35)}
+.pop[hidden]{display:none}
+.pop .pals{display:grid;grid-template-columns:repeat(7,1fr);gap:6px 5px}.pop .pals button{width:auto;height:22px}
+.pop.up{top:auto;bottom:calc(100% + 10px)}
+.poplab{font:500 11.5px/1 Inter,system-ui,sans-serif;color:var(--mute);margin:12px 0 7px}
+.tints{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.tints button{aspect-ratio:1;border-radius:50%;padding:0;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.75),rgba(255,255,255,0) 45%),var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
+.tints button[aria-current=true]{box-shadow:0 0 0 2px var(--panel),0 0 0 3.2px var(--ink)}
+.pophd{display:flex;align-items:center;justify-content:space-between;font:600 12.5px/1 Inter,system-ui,sans-serif;margin-bottom:10px}
+.pre button{height:44px;border-radius:50%;display:grid;place-items:center;padding:0}
+.pre button b{width:40px;height:40px;border-radius:50%;display:block}
+.pre button:hover b{transform:scale(1.07)}.pre button b{transition:transform .15s}
+.pre button[aria-current=true] b{box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--ink)}
+.wells{display:flex;gap:8px;align-items:center}
+.wells input{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);padding:0;background:none;cursor:pointer;overflow:hidden;flex:none}
+.wells input::-webkit-color-swatch-wrapper{padding:0}.wells input::-webkit-color-swatch{border:0;border-radius:50%}.wells input::-moz-color-swatch{border:0;border-radius:50%}
+.wells em{font-style:normal;font-size:11.5px;color:var(--mute);margin-left:4px}.wells em:first-child{margin-left:0}
+.pals{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pals button{width:33px;height:24px;border-radius:6px;overflow:hidden;display:flex;padding:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.pals button s{flex:1}
+.chk{display:flex;align-items:center;gap:10px;margin:10px 0 4px;cursor:pointer}
+.chk input{width:16px;height:16px;accent-color:var(--acc)}
+#kept[hidden]{display:none}
+#kept .hd{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}#kept .hd b{font-weight:500;color:var(--ink)}
+#kept .clr{margin-left:auto;font-size:12px;color:var(--mute)}#kept .clr:hover{color:var(--ink)}
+#keptList{display:flex;flex-wrap:wrap;gap:6px}
+#keptList .t{position:relative;width:44px;height:44px}
+#keptList .ld{width:44px;height:44px;border-radius:50%;overflow:hidden;border:1px solid var(--line);padding:0;display:block}
+#keptList img{width:100%;height:100%;object-fit:cover;display:block}
+#keptList .t.on .ld{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+#keptList .x{position:absolute;top:-4px;right:-4px;width:18px;height:18px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:11px;line-height:18px;display:none}
+#keptList .t:hover .x,#keptList .t:focus-within .x{display:block}
+/* full screen: the marble alone, filling the screen; the bar floats over it for a few seconds after the pointer moves */
+body.fs header,body.fs #panel{display:none}
+body.fs main{padding:0;display:block}
+body.fs #art{position:fixed;top:0;left:0;width:100vw;height:100vh;height:100svh;min-height:0;border-radius:0;min-width:0}
+body.fs #fsx{width:44px;height:44px;opacity:1;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}
+body.fs #bar{position:fixed;z-index:6;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(640px,calc(100vw - 24px));padding:12px 14px;border-radius:20px;background:rgba(243,241,236,.9);opacity:0;pointer-events:none;transition:opacity .35s}
+body.fs.peek #bar{opacity:1;pointer-events:auto}
+/* wide screens: the marble stays put and the panel scrolls on its own */
+@media(min-width:901px){#stage{position:sticky;top:8px}#panel{position:sticky;top:8px;max-height:calc(100vh - 72px);max-height:calc(100svh - 72px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}}
+@media(max-width:900px){
+  :root,body.panel{--dish:min(calc(100vw - 32px),720px)}
+  main,body.panel main{grid-template-columns:var(--dish);padding:4px 16px 32px;gap:18px}
+  #panel{width:var(--dish);min-width:260px}
+  /* with the panel open, the marble and its bar stay pinned at the top while the controls scroll under them */
+  body.panel{--dish:min(calc(100vw - 32px),52vh)}
+  body.panel #stage{position:sticky;top:0;z-index:3;background:var(--bg);padding:6px 0 10px;margin:0 auto}
+}
+@media(max-width:680px){.brow{flex-wrap:wrap;row-gap:10px}.brow .sp{display:none}#styles{order:9;width:100%;justify-content:space-between}#styles select{flex:1;width:auto}}
+@media(max-width:400px){.brow{gap:5px}.brow>.round{width:40px;height:40px}}
+/* touch screens: no hover, so the remove buttons always show; 16px text stops phones zooming into the menu */
+@media(hover:none){#keptList .x{display:block}}
+@media(pointer:coarse){select{font-size:16px}.prow input[type=range]{height:32px}}
+@media(prefers-reduced-motion:reduce){#news,#hint,body.fs #bar{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="mark"><i aria-hidden="true"></i>Marble <span>Studio</span></div></header>
+<main>
+ <div id="stage">
+  <div id="art" class="wait">
+   <div id="load">Setting up the studio…</div>
+   <canvas id="c" aria-label="The marble in a photo studio. Drag to turn the view, scroll or pinch to zoom."></canvas>
+   <button id="fsx" class="round" type="button" aria-label="Full screen" title="Full screen (F)"><svg class="out" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg><svg class="in" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5v6h6M13 11l7-7M11 19v-6H5M11 13l-7 7"/></svg></button>
+   <p id="news" role="status" aria-live="polite"></p>
+   <p id="hint" aria-hidden="true">Drag to turn · Scroll or pinch to zoom</p>
+  </div>
+  <div id="bar" class="brow">
+   <button id="play" class="round primary" type="button" aria-label="Roll the marble" title="Roll the marble (space)">
+    <svg class="pl" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M19.5 9.2A8 8 0 0 0 5 7.6M4.5 14.8A8 8 0 0 0 19 16.4"/><path d="M5 4v3.8h3.8M19 20v-3.8h-3.8"/></svg>
+    <svg class="pa" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+   </button>
+   <button id="rand" class="round" type="button" aria-label="Surprise me: a new marble" title="Surprise me (N)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
+   <button id="keep" class="round" type="button" aria-label="Keep this marble" title="Keep this marble (K)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg></button>
+   <button id="png" class="round" type="button" aria-label="Save a PNG image" title="Save a PNG image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
+   <button id="colorBtn" class="round" type="button" aria-expanded="false" aria-controls="colorPop" aria-label="Colors" title="Colors"><i class="dots"><s></s><s></s><s></s></i></button>
+   <button id="standBtn" class="round" type="button" aria-pressed="false" aria-label="Brass pedestal" title="Brass pedestal (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6.5" r="3.5"/><path d="M9.5 10.5h5M12 10.5v7M7.5 20.5c0-1.6 2-2.6 4.5-2.6s4.5 1 4.5 2.6z"/></svg></button>
+   <button id="hiliteBtn" class="round" type="button" aria-pressed="false" aria-label="Highlights" title="Highlights (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c.6 4.3 2.2 5.9 6.5 6.5-4.3.6-5.9 2.2-6.5 6.5-.6-4.3-2.2-5.9-6.5-6.5 4.3-.6 5.9-2.2 6.5-6.5z"/><path d="M18.5 15.5v4M16.5 17.5h4"/></svg></button>
+   <button id="panelBtn" class="round" type="button" aria-expanded="false" aria-controls="panel" aria-label="Show controls" title="Controls (C)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+   <span class="sp"></span>
+   <div id="styles"><button id="prevSty" class="round step" type="button" aria-label="Previous style" title="Previous style (←)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <select id="styleSel" aria-label="Style"></select>
+    <button id="nextSty" class="round step" type="button" aria-label="Next style" title="Next style (→)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+   <div id="colorPop" class="pop" role="dialog" aria-label="Colors" hidden>
+    <div class="pophd"><span>Colors</span><button id="shuf" class="round sm" type="button" aria-label="Shuffle colors" title="Shuffle colors"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button></div>
+   <div class="wells"><em>Pattern</em><input type="color" id="mC1" aria-label="Color 1" title="Color 1"><input type="color" id="mC2" aria-label="Color 2" title="Color 2"><input type="color" id="mC3" aria-label="Color 3" title="Color 3"><em>Glass</em><input type="color" id="mGlass" aria-label="Glass color" title="Glass color"></div>
+   <div class="pals" id="pals" role="group" aria-label="Palettes"></div>
+    <p class="poplab">Glass tints</p><div class="tints" id="tints" role="group" aria-label="Glass tints"></div>
+   </div>
+  </div>
+  <div id="startWrap"><button id="preL" class="round step" type="button" aria-label="Scroll marbles left" title="More marbles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div id="startRow" role="group" aria-label="Start from"><div class="pre" id="presets"></div></div>
+  <button id="preR" class="round step" type="button" aria-label="Scroll marbles right" title="More marbles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <p id="preName" aria-live="polite">Start from</p>
+ </div>
+ <aside id="panel" aria-label="Controls" hidden>
+  <div id="seedHd"><p id="seedLine"></p>
+   <button id="reroll" class="round sm" type="button" aria-label="New pattern, same look" title="New pattern, same look"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button>
+   <button id="undo" class="round sm" type="button" aria-label="Undo" title="Undo (⌘Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+   <button id="redo" class="round sm" type="button" aria-label="Redo" title="Redo (⇧⌘Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button></div>
+  <section class="sec" aria-label="Pattern"><h2>Pattern</h2><div id="shape"></div></section>
+  <section class="sec" aria-label="Glass"><h2>Glass</h2><div id="glass"></div>
+   <label class="chk"><input type="checkbox" id="mPontil">Pontil marks</label></section>
+  <section class="sec" aria-label="Stand"><h2>Stand</h2>
+   <div class="pill" id="stands" role="radiogroup" aria-label="Stand"></div>
+   <div class="pill" id="fins" role="radiogroup" aria-label="Pedestal finish" style="margin-top:8px"></div></section>
+  <section class="sec" aria-label="Light"><h2>Light</h2>
+   <div class="pill" id="lights" role="radiogroup" aria-label="Lighting"></div>
+   <div class="pill" id="backs" role="radiogroup" aria-label="Backdrop" style="margin-top:8px"></div>
+   <div id="lightc"></div>
+   <label class="chk"><input type="checkbox" id="hilite">Highlights</label></section>
+  <section id="kept" class="sec" hidden aria-label="Kept marbles"><div class="hd"><b>Kept</b><span id="keptCount"></span><button id="keptClear" class="clr" type="button">Clear all</button></div><div id="keptList"></div></section>
+ </aside>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const DEG = Math.PI / 180, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const pct = v => Math.round(v * 100) + '%';
+const halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const toHex = (h, s, l) => { const c = new THREE.Color(); c.setHSL(((h % 360) + 360) % 360 / 360, clamp(s, 0, 1), clamp(l, 0, 1)); return '#' + c.getHexString(); };
+
+// ---------- What a marble is ----------
+const STYLES = [['clear', 'Clear'], ['cat', "Cat's eye"], ['swirl', 'Swirl'], ['onion', 'Onionskin'], ['ribbon', 'Ribbon core'], ['crackle', 'Crackle'], ['nebula', 'Nebula'], ['latt', 'Latticinio'], ['lutz', 'Lutz'], ['stripe', 'Opaque stripes'], ['slag', 'Slag'], ['agate', 'Agate'], ['sulphide', 'Sulphide']];
+const MSTY = STYLES.map(s => s[0]);
+const SHAPE = [
+  {k:'mBands', l:'Bands', min:2, max:12, st:1, f:v => v},
+  {k:'mTwist', l:'Twist', min:-2, max:2, st:.05, f:v => (v > 0 ? '+' : '') + (+v).toFixed(2)},
+  {k:'mWidth', l:'Width', min:.05, max:1, st:.01, f:pct},
+  {k:'mCore', l:'Depth', min:.2, max:1, st:.01, f:pct},
+  {k:'mSoft', l:'Softness', min:0, max:1, st:.01, f:pct},
+];
+const GLASS = [
+  {k:'mTint', l:'Tint', min:0, max:1, st:.01, f:pct},
+  {k:'mMilk', l:'Milky', min:0, max:1, st:.01, f:pct},
+  {k:'mFrost', l:'Frosted', min:0, max:1, st:.01, f:pct},
+  {k:'mSpark', l:'Sparkle', min:0, max:1, st:.01, f:pct},
+  {k:'mBubble', l:'Bubbles', min:0, max:1, st:.01, f:pct},
+  {k:'mIrid', l:'Sheen', min:0, max:1, st:.01, f:pct},
+];
+const LIGHTC = [
+  {k:'light', l:'Angle', min:0, max:360, st:1, f:v => v + '°'},
+  {k:'lightH', l:'Height', min:20, max:80, st:1, f:v => v + '°'},
+  {k:'spot', l:'Spotlight', min:0, max:1, st:.01, f:pct},
+];
+const LIGHTS = [['soft', 'Softbox'], ['tent', 'Tent'], ['table', 'Table'], ['room', 'Room']];
+const BACKS = [['light', 'Warm'], ['white', 'White'], ['dark', 'Black']];
+const STANDS = [['floor', 'No stand'], ['pedestal', 'Pedestal']];
+const FINS = [['brass', 'Brass'], ['silver', 'Silver'], ['black', 'Black'], ['glass', 'Glass']];
+const LNOTE = {soft:'Studio softboxes: crisp window-shaped highlights and a focused spot of light in the shadow.',
+  tent:'Light tent: even, wraparound light. No light spots on the glass, only a soft gradient.',
+  table:'Light table: the marble sits on a glowing panel in a dark room, so its colors glow.',
+  room:'Room: an ordinary room with ceiling lights, which show as small bright specks.'};
+const BASE = {mStyle:'swirl', mBands:6, mTwist:.7, mWidth:.5, mCore:.55, mSoft:.25, mSpark:0, mBubble:0, mIrid:0, mPontil:false, hilite:false,
+  mC1:'#e8452c', mC2:'#f5c542', mC3:'#f4f1ea', mGlass:'#d9efe9', mTint:.15, mMilk:0, mFrost:0, seed:4821,
+  lightMode:'table', back:'light', light:235, lightH:48, spot:.3, roll:0, stand:'floor', standFin:'brass'};
+const PRESETS = [
+  ['Classic swirl', {mStyle:'swirl', mBands:6, mTwist:.7, mWidth:.5, mCore:.55, mSoft:.25, mC1:'#e8452c', mC2:'#f5c542', mC3:'#f4f1ea', mGlass:'#d9efe9', mTint:.15}],
+  ["Green cat's eye", {mStyle:'cat', mBands:4, mTwist:.2, mWidth:.5, mCore:.62, mSoft:.1, mC1:'#16834f', mC2:'#16834f', mC3:'#16834f', mGlass:'#d6efe2', mTint:.06}],
+  ['Latticinio', {mStyle:'latt', mBands:8, mTwist:.8, mWidth:.4, mCore:.75, mSoft:.1, mC1:'#e8452c', mC2:'#f5c542', mC3:'#f7f5ef', mGlass:'#dfeeea', mTint:.1, mBubble:.2, mPontil:true}],
+  ['Lutz', {mStyle:'lutz', mBands:6, mTwist:.5, mWidth:.5, mCore:.7, mSoft:.25, mC1:'#1f4fa8', mC2:'#c8893a', mC3:'#f7f5ef', mGlass:'#e8f0ee', mTint:.08, mBubble:.1, mPontil:true}],
+  ['Onionskin', {mStyle:'onion', mBands:9, mTwist:.4, mWidth:.5, mCore:.85, mSoft:.3, mC1:'#d9264a', mC2:'#f2b632', mC3:'#2c6fd1', mGlass:'#ffffff', mTint:.05}],
+  ['Cobalt clearie', {mStyle:'clear', mBands:4, mTwist:0, mWidth:.4, mCore:.7, mSoft:.3, mC1:'#1d4fbf', mC2:'#1d4fbf', mC3:'#1d4fbf', mGlass:'#1d55d8', mTint:.75}],
+  ['Night swirl', {mStyle:'swirl', mBands:3, mTwist:1.1, mWidth:.35, mCore:.45, mSoft:.2, mC1:'#f4f1ea', mC2:'#f4f1ea', mC3:'#8fb6e8', mGlass:'#16264f', mTint:.85}],
+  ['Ribbon core', {mStyle:'ribbon', mBands:8, mTwist:1.2, mWidth:.5, mCore:.75, mSoft:.25, mC1:'#e64d8c', mC2:'#3a2f9e', mC3:'#f7f4ee', mGlass:'#e6f3f5', mTint:.05}],
+  ['Nebula', {mStyle:'nebula', mBands:5, mTwist:.3, mWidth:.55, mCore:.9, mSoft:.5, mSpark:.55, mC1:'#3b1f8f', mC2:'#1fb0c9', mC3:'#f05aa5', mGlass:'#2a3358', mTint:.35}],
+  ['Yellow crackle', {mStyle:'crackle', mBands:5, mTwist:0, mWidth:.4, mCore:.9, mSoft:.3, mC1:'#fff3b0', mC2:'#fff3b0', mC3:'#ffffff', mGlass:'#e8c21a', mTint:.6}],
+  ['Sea glass', {mStyle:'clear', mBands:4, mTwist:0, mWidth:.4, mCore:.7, mSoft:.3, mC1:'#9fd8c4', mC2:'#9fd8c4', mC3:'#9fd8c4', mGlass:'#a6e3cf', mTint:.55, mMilk:.25, mFrost:.85}],
+  ['Milky moon', {mStyle:'swirl', mBands:4, mTwist:.5, mWidth:.7, mCore:.8, mSoft:.6, mC1:'#f4f1ea', mC2:'#9fb7d9', mC3:'#ffffff', mGlass:'#eef3f7', mTint:.05, mMilk:.55}],
+  ['Corkscrew', {mStyle:'stripe', mBands:2, mTwist:1.4, mWidth:.6, mSoft:.15, mC1:'#d7262e', mC2:'#f2b632', mC3:'#f4f0e6', mGlass:'#ffffff', mTint:0}],
+  ['Peppermint', {mStyle:'stripe', mBands:4, mTwist:.15, mWidth:.45, mSoft:.1, mC1:'#d3263a', mC2:'#2a55b8', mC3:'#fbfaf6', mGlass:'#ffffff', mTint:0}],
+  ['Clambroth', {mStyle:'stripe', mBands:12, mTwist:.25, mWidth:.14, mSoft:0, mC1:'#2a55b8', mC2:'#2a55b8', mC3:'#f6f3ec', mGlass:'#ffffff', mTint:0}],
+  ['Bumblebee', {mStyle:'stripe', mBands:2, mTwist:.35, mWidth:.6, mSoft:.25, mC1:'#2a1d14', mC2:'#2a1d14', mC3:'#f2c12e', mGlass:'#ffffff', mTint:0}],
+  ['Oxblood', {mStyle:'stripe', mBands:3, mTwist:.9, mWidth:.5, mSoft:.6, mC1:'#6e1414', mC2:'#6e1414', mC3:'#e9e4d6', mGlass:'#ffffff', mTint:0}],
+  ['Indian', {mStyle:'stripe', mBands:4, mTwist:.3, mWidth:.25, mSoft:.2, mC1:'#e8452c', mC2:'#f5f0e2', mC3:'#141414', mGlass:'#ffffff', mTint:0}],
+  ['Slag', {mStyle:'slag', mBands:5, mTwist:.8, mWidth:.5, mCore:.97, mSoft:.25, mC1:'#ffffff', mC2:'#ffffff', mC3:'#f7f4ee', mGlass:'#5a1f8a', mTint:.8}],
+  ['Agate', {mStyle:'agate', mBands:6, mTwist:.2, mWidth:.6, mCore:.6, mSoft:.25, mC1:'#7a3a1c', mC2:'#c9763a', mC3:'#efe6d4', mGlass:'#e8d6c0', mTint:.2}],
+  ['Mica', {mStyle:'clear', mSpark:.9, mC1:'#ffffff', mC2:'#ffffff', mC3:'#ffffff', mGlass:'#2f6fd0', mTint:.55}],
+  ['Oily', {mStyle:'stripe', mBands:3, mTwist:.5, mWidth:.5, mSoft:.5, mC1:'#1f3a6b', mC2:'#3d6b4a', mC3:'#1a1a1f', mGlass:'#ffffff', mTint:0, mIrid:.85}],
+  ['Sulphide', {mStyle:'sulphide', mCore:.6, mTwist:-.12, mC1:'#ffffff', mC2:'#ffffff', mC3:'#eceae4', mGlass:'#bcd9ee', mTint:.3, mBubble:.1}],
+  ["Joseph's coat", {mStyle:'onion', mBands:12, mTwist:.6, mWidth:.25, mCore:.9, mSoft:.15, mC1:'#d9264a', mC2:'#f2b632', mC3:'#1f8a5b', mGlass:'#ffffff', mTint:.05}],
+];
+// Each preset sets every look control, so nothing carries over from the last marble
+const LOOK = {mBands:5, mTwist:0, mWidth:.45, mCore:.7, mSoft:.3, mSpark:0, mBubble:0, mIrid:0, mPontil:false, mTint:.2, mMilk:0, mFrost:0};
+const PALS = [['Harvest', ['#d9541e', '#f2b134', '#6b8e23']], ['Ocean', ['#0f4c81', '#45c1d6', '#f4f1ea']], ['Candy', ['#ff5fa2', '#ffd23f', '#3bceac']],
+  ['Jewel', ['#7b2cbf', '#e0115f', '#0f9d58']], ['Fire', ['#c1121f', '#f77f00', '#fcbf49']], ['Earth', ['#8c4a2f', '#d8b384', '#3e5641']], ['Ink', ['#1c1c1e', '#f4f1ea', '#8a8d91']],
+  ['Classic', ['#e8452c', '#f5c542', '#f4f1ea']], ['Bumblebee', ['#f2b632', '#1d1d1f', '#f7f4ee']], ['Peppermint', ['#d7262e', '#2f9e5b', '#f7f5ef']], ['Oxblood', ['#6e1423', '#c9a66b', '#efe6d4']],
+  ['Neon', ['#ff2bd6', '#00e5ff', '#c6ff00']], ['Sunset', ['#ff5e5b', '#ffb347', '#6a4c93']], ['Lagoon', ['#00a6a6', '#efca08', '#08415c']], ['Tropic', ['#ff7f11', '#2ec4b6', '#e71d36']],
+  ['Berry', ['#9d0759', '#e0479e', '#f6d6e8']], ['Forest', ['#1b4332', '#74c69d', '#d8f3dc']], ['Copper', ['#b5651d', '#4a7c59', '#f2e8cf']], ['Ice', ['#a2d2ff', '#ffffff', '#5e7ce2']],
+  ['Pastel', ['#ffc8dd', '#bde0fe', '#cdeac0']], ['Midnight', ['#14213d', '#fca311', '#e5e5e5']]];
+const GLASSES = ['#1d55d8', '#1e9e4a', '#c81e2a', '#e0952b', '#e8c21a', '#2bb3c0', '#7e4fb0', '#16264f', '#a6e3cf', '#eef3f7', '#f28c28', '#5fc46a'];
+
+// ---------- State, undo, remembering ----------
+const KEY = 'marble-studio-v1';
+let saved = null; try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
+// damaged saved data must never stop the page: take only fields of the right type, and only real numbers
+const clean = o => { const s = {...BASE}; if (isObj(o)) for (const k in BASE) if (k in o && typeof o[k] === typeof BASE[k] && (typeof o[k] !== 'number' || Number.isFinite(o[k]))) s[k] = o[k];
+  if (!MSTY.includes(s.mStyle)) s.mStyle = 'swirl'; if (!LIGHTS.some(l => l[0] === s.lightMode)) s.lightMode = 'table'; if (!BACKS.some(b => b[0] === s.back)) s.back = 'light';
+  if (!STANDS.some(b => b[0] === s.stand)) s.stand = 'floor'; if (!FINS.some(b => b[0] === s.standFin)) s.standFin = 'brass'; return s; };
+const hotS = window.claude && window.claude.hot && window.claude.hot.data && window.claude.hot.data.S;
+if (!isObj(saved)) saved = null;
+let S = clean(hotS || (saved && saved.S) || BASE);
+// version 2 made the light table the default look: earlier visits move to it once (before undo starts, so undo can't bring the old light back)
+if (saved && saved.S && !saved.v && !hotS) S.lightMode = 'table';
+let tray = saved && Array.isArray(saved.tray) ? saved.tray.filter(t => isObj(t) && typeof t.img === 'string' && t.img.startsWith('data:image/') && isObj(t.S)).slice(0, 40) : [];
+const hist = [JSON.stringify(S)]; let hi = 0;
+function persist() { try { localStorage.setItem(KEY, JSON.stringify({S, tray, v:2})); } catch (e) {} }
+if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({S}));
+function commit() {
+  const j = JSON.stringify(S); if (j === hist[hi]) return;
+  hist.splice(hi + 1); hist.push(j); if (hist.length > 80) hist.shift(); hi = hist.length - 1; undoBtns(); persist();
+}
+function undoBtns() { $('undo').disabled = hi <= 0; $('redo').disabled = hi >= hist.length - 1; }
+
+const newsEl = $('news'); let tt;
+function toast(m) { newsEl.textContent = m; newsEl.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => newsEl.classList.remove('show'), 2600); }
+
+// ---------- Controls ----------
+const slider = c => `<div class="prow"><label for="${c.k}">${c.l}</label><input type="range" id="${c.k}" min="${c.min}" max="${c.max}" step="${c.st}"><output id="${c.k}o"></output></div>`;
+$('shape').innerHTML = SHAPE.map(slider).join('');
+$('glass').innerHTML = GLASS.map(slider).join('');
+$('lightc').innerHTML = LIGHTC.map(slider).join('');
+const pills = (list, k) => list.map(([v, l]) => `<button type="button" role="radio" data-k="${k}" data-v="${v}" title="${(LNOTE[v] || l).replace(/"/g, '')}">${l}</button>`).join('');
+$('styleSel').innerHTML = STYLES.map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
+$('lights').innerHTML = pills(LIGHTS, 'lightMode');
+$('backs').innerHTML = pills(BACKS, 'back');
+$('stands').innerHTML = pills(STANDS, 'stand');
+$('fins').innerHTML = pills(FINS, 'standFin');
+// Preview balls: soft patches of the marble's colors in its glass, shaded round like a sphere (darker toward
+// the edge, a soft sheen up top), with no center point or sharp highlight
+const ball = v => { const a = v.mC1, b = v.mC2, c = v.mC3, g = v.mStyle === 'stripe' || v.mStyle === 'agate' ? c : v.mGlass;
+  const shade = 'radial-gradient(circle at 40% 32%,rgba(255,255,255,.38),rgba(255,255,255,0) 38%),radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.28) 100%)';
+  return v.mStyle === 'clear' ? `${shade},${g}`
+    : `${shade},radial-gradient(ellipse 60% 45% at 28% 62%,${a},transparent 70%),radial-gradient(ellipse 55% 50% at 72% 40%,${b},transparent 70%),radial-gradient(ellipse 50% 40% at 50% 85%,${c},transparent 70%),${g}`; };
+$('presets').innerHTML = PRESETS.map(([n, v], i) => `<button type="button" data-i="${i}" aria-label="${n.replace(/"/g, '')}" title="${n.replace(/"/g, '')}"><b style="background:${ball(v)}"></b></button>`).join('');
+$('tints').innerHTML = GLASSES.map(c => `<button type="button" data-c="${c}" aria-label="Glass ${c}" title="Glass tint" style="--c:${c}"></button>`).join('');
+$('pals').innerHTML = PALS.map(([n, c], i) => `<button type="button" data-i="${i}" aria-label="${n} colors" title="${n}">${c.map(x => `<s style="background:${x}"></s>`).join('')}</button>`).join('');
+const ALL = [...SHAPE, ...GLASS, ...LIGHTC];
+function sync() {
+  for (const c of ALL) { $(c.k).value = S[c.k]; $(c.k + 'o').textContent = c.f(+S[c.k]); }
+  for (const k of ['mC1', 'mC2', 'mC3', 'mGlass']) $(k).value = S[k];
+  $('mPontil').checked = S.mPontil; $('hilite').checked = !!S.hilite;
+  document.querySelectorAll('.pill button').forEach(b => b.setAttribute('aria-checked', S[b.dataset.k] === b.dataset.v));
+  $('styleSel').value = S.mStyle;
+  $('backs').style.display = S.lightMode === 'table' ? 'none' : '';
+  $('fins').style.display = S.stand === 'pedestal' ? '' : 'none';
+  $('standBtn').setAttribute('aria-pressed', S.stand === 'pedestal'); $('hiliteBtn').setAttribute('aria-pressed', !!S.hilite);
+  document.querySelectorAll('#tints button').forEach(b => b.setAttribute('aria-current', b.dataset.c === S.mGlass));
+  $('colorBtn').querySelectorAll('s').forEach((d, i) => d.style.background = S[['mC1', 'mC2', 'mGlass'][i]]);
+  document.querySelectorAll('#presets button').forEach(b => b.setAttribute('aria-current', +b.dataset.i === preOn));
+  const pl = $('play'); pl.classList.toggle('on', !!rolling); pl.setAttribute('aria-label', rolling ? 'Stop rolling' : 'Roll the marble'); pl.dataset.tip = rolling ? 'Stop rolling (space)' : 'Roll the marble (space)';
+  $('seedLine').innerHTML = `${preOn >= 0 ? PRESETS[preOn][0].replace(/</g, '') : STYLES.find(x => x[0] === S.mStyle)[1]}<span>Pattern ${S.seed}</span>`;
+  undoBtns(); stillUp();
+}
+let rolling = false, preOn = -1;
+// ---------- The color popover ----------
+// Bar icons: move each title into a quick label (shown by CSS on hover and focus)
+document.querySelectorAll('#bar .round[title]').forEach(b => { b.dataset.tip = b.title; b.removeAttribute('title'); });
+// Start from names: the marble under the pointer, else the one you started from
+{ const nm = $('preName'), cur = () => { const b = document.querySelector('#presets button[aria-current=true]'); return b ? 'Start from · ' + b.getAttribute('aria-label') : 'Start from'; };
+  $('presets').addEventListener('pointerover', e => { const b = e.target.closest('button'); if (b) nm.textContent = b.getAttribute('aria-label'); });
+  $('presets').addEventListener('focusin', e => { const b = e.target.closest('button'); if (b) nm.textContent = b.getAttribute('aria-label'); });
+  const back = () => nm.textContent = cur();
+  requestAnimationFrame(() => requestAnimationFrame(back));   // name the marble you open with, if it is a preset
+  $('presets').addEventListener('pointerleave', back); $('presets').addEventListener('focusout', back); $('presets').addEventListener('click', () => setTimeout(back, 0)); }
+// The Start from row: arrows on both sides page through it, and a mouse wheel scrolls it sideways
+{ const row = $('startRow'), ends = () => { const m = row.scrollWidth - row.clientWidth;
+    $('preL').disabled = row.scrollLeft < 4; $('preR').disabled = row.scrollLeft > m - 4; };
+  const page = d => row.scrollBy({left: d * Math.max(120, row.clientWidth * .8), behavior: 'smooth'});
+  $('preL').onclick = () => page(-1); $('preR').onclick = () => page(1);
+  row.addEventListener('scroll', ends, {passive:true}); addEventListener('resize', ends);
+  row.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && row.scrollWidth > row.clientWidth) { e.preventDefault(); row.scrollLeft += e.deltaY; } }, {passive:false});
+  requestAnimationFrame(ends); setTimeout(ends, 500); }
+function setPop(open) {
+  $('colorPop').hidden = !open; $('colorBtn').setAttribute('aria-expanded', open);
+  // below the bar (over the Start from row, so the marble stays in view) when it fits on screen; else above
+  if (open) { const pp = $('colorPop'); pp.classList.remove('up'); const r = pp.getBoundingClientRect(); if (r.bottom > innerHeight - 8 && r.height + 20 < $('bar').getBoundingClientRect().top) pp.classList.add('up'); }
+  if (open) $('colorPop').querySelector('button,input').focus();
+}
+$('colorBtn').onclick = () => setPop($('colorPop').hidden);
+document.addEventListener('pointerdown', e => { if (!$('colorPop').hidden && !e.target.closest('#colorPop,#colorBtn')) setPop(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('colorPop').hidden) { e.stopPropagation(); setPop(false); $('colorBtn').focus(); } });   // Esc closes only the popover, not full screen too
+
+// ---------- Tray of kept marbles ----------
+let trayOn = -1;
+function showTray() {
+  $('kept').hidden = !tray.length; $('keptCount').textContent = tray.length;
+  $('keptList').innerHTML = tray.map((t, i) => `<div class="t${i === trayOn ? ' on' : ''}"><button type="button" class="ld" data-i="${i}" aria-label="Load kept marble ${i + 1}"><img alt="" src="${t.img.replace(/"/g, '')}"></button><button type="button" class="x" data-x="${i}" aria-label="Remove kept marble ${i + 1}">×</button></div>`).join('');
+}
+
+// ---------- Without 3D: a still picture of the marble ----------
+// Shown when the device can't run the 3D view. The picture follows the presets and colors, and the
+// buttons that need 3D (roll, image, full screen, keep) are switched off.
+let nogl = false;
+function noGL(msg) {
+  nogl = true; document.body.classList.add('nogl');
+  $('load').innerHTML = `<div style="width:100%"><div id="still"></div><p></p></div>`; $('load').querySelector('p').textContent = msg;
+  for (const id of ['play', 'png', 'keep', 'standBtn', 'hiliteBtn']) $(id).disabled = true;
+  stillUp();
+}
+// The controls that still mean something without 3D: presets, palettes, colors, style and the sliders
+let stillMode = false;
+function wireStill() {
+  stillMode = true;
+  const set0 = o => { Object.assign(S, o); sync(); commit(); };
+  $('presets').onclick = e => { const b = e.target.closest('button'); if (b) { preOn = +b.dataset.i; set0(Object.assign({}, LOOK, PRESETS[preOn][1])); } };
+  $('pals').onclick = e => { const b = e.target.closest('button'); if (b) { const c = PALS[+b.dataset.i][1]; set0({mC1:c[0], mC2:c[1], mC3:c[2]}); } };
+  $('tints').onclick = e => { const b = e.target.closest('button'); if (b) set0({mGlass:b.dataset.c}); };
+  for (const k of ['mC1', 'mC2', 'mC3', 'mGlass']) { $(k).oninput = e => { S[k] = e.target.value; stillUp(); }; $(k).onchange = commit; }
+  $('styleSel').onchange = e => { preOn = -1; set0({mStyle:e.target.value}); };
+  document.querySelectorAll('.pill').forEach(g => g.onclick = e => { const b = e.target.closest('button'); if (b) set0({[b.dataset.k]:b.dataset.v}); });
+  for (const c of ALL) { $(c.k).oninput = e => { S[c.k] = +e.target.value; $(c.k + 'o').textContent = c.f(S[c.k]); }; $(c.k).onchange = commit; }
+  $('undo').onclick = () => { hi = Math.max(0, hi - 1); S = clean(JSON.parse(hist[hi])); sync(); persist(); };
+  $('redo').onclick = () => { hi = Math.min(hist.length - 1, hi + 1); S = clean(JSON.parse(hist[hi])); sync(); persist(); };
+}
+function stillUp() { if (nogl && $('still')) $('still').style.background = ball(S); }
+
+// ---------- Side panel, full screen, hints ----------
+// The panel is closed when the page opens, as in Flow Studio; the sliders button (or C) shows and hides it
+function setPanel(on) { const pn = $('panel'), b = $('panelBtn'); pn.hidden = !on; document.body.classList.toggle('panel', on); b.setAttribute('aria-expanded', on); b.setAttribute('aria-label', on ? 'Hide controls' : 'Show controls'); }
+$('panelBtn').onclick = () => setPanel($('panel').hidden);
+let peekT;
+function setFull(on) { document.body.classList.toggle('fs', on); $('fsx').setAttribute('aria-label', on ? 'Leave full screen' : 'Full screen'); if (on) peek(); }
+function peek() { document.body.classList.add('peek'); clearTimeout(peekT); peekT = setTimeout(() => document.body.classList.remove('peek'), 2600); }
+$('fsx').onclick = () => setFull(!document.body.classList.contains('fs'));
+addEventListener('pointermove', () => { if (document.body.classList.contains('fs')) peek(); });
+// The how-to hint: shown on the first few visits only, and gone as soon as the marble is touched
+let hintN = 0; try { hintN = +localStorage.getItem('marble-hint') || 0; localStorage.setItem('marble-hint', hintN + 1); } catch (e) {}
+const hideHint = () => $('hint').classList.remove('show');
+if (hintN < 3) setTimeout(() => { $('hint').classList.add('show'); setTimeout(hideHint, 4200); }, 900);
+['pointerdown', 'wheel'].forEach(t => $('c').addEventListener(t, () => { hideHint(); try { localStorage.setItem('marble-hint', 9); } catch (e) {} }, {once:true, passive:true}));
+showTray();
+
+// Graceful steps down for older and weaker devices, remembered for this visit:
+//   0  full quality;  1  light (fewer pixels and steps, no smoothing passes);  2  no 3D: a still picture of the marble
+// A device moves down a step if its graphics reset, if it is very slow, or if the marble's shader won't build.
+let LITE = 0; try { LITE = +(sessionStorage.getItem('marble-lite') || 0) || 0; } catch (e) {}
+if (new URLSearchParams(location.search).has('lite')) LITE = +new URLSearchParams(location.search).get('lite') || 1;
+function stepDown(why) {
+  try { sessionStorage.setItem('marble-lite', String(LITE + 1)); } catch (e) {}
+  toast(why); setTimeout(() => location.reload(), 1400);
+}
+let renderer = null;
+if (window.THREE && THREE.RoomEnvironment && LITE < 2) {
+  try { renderer = new THREE.WebGLRenderer({canvas:$('c'), antialias:LITE === 0, alpha:false, preserveDrawingBuffer:true, powerPreference:'high-performance'}); }
+  catch (e) { renderer = null; }
+}
+if (!renderer) {
+  noGL(!window.THREE ? "The 3D engine didn't load, so this is a still picture. Check your connection and reload."
+    : LITE >= 2 ? "This device struggled with the 3D view, so this is a still picture. Colors and presets still work."
+    : "This device can't show 3D here, so this is a still picture. Colors and presets still work.");
+  wireStill(); sync();
+} else {
+$('load').remove();
+const canvas = $('c'), view = $('art');
+// Phones and tablets: fewer pixels, fewer steps through the glass, and fewer smoothing passes, so the
+// marble stays responsive; the frame rate is watched and the resolution steps down further if needed
+const MOBILE = matchMedia('(pointer:coarse)').matches || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
+let pr = LITE ? 1 : Math.min(devicePixelRatio, MOBILE ? 1.5 : 2);
+renderer.setPixelRatio(pr);
+// Smoothing and floor light need half-float render targets; most devices have them, and older ones fall back
+const HFT = renderer.capabilities.isWebGL2 || renderer.extensions.has('EXT_color_buffer_half_float') || renderer.extensions.has('EXT_color_buffer_float') ? THREE.HalfFloatType : THREE.UnsignedByteType;
+let CAN_REFINE = HFT === THREE.HalfFloatType && !LITE;
+let LV = LITE ? 'lo' : MOBILE ? 'fast' : 'full';
+let PR0 = pr, LV0 = LV;   // the quality to return to whenever the marble is still
+// If the graphics reset (common on older phones when memory runs short), come back one step lighter
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); stepDown('The graphics were reset. Reloading in a lighter mode…'); });
+renderer.outputEncoding = THREE.sRGBEncoding;
+// Khronos PBR Neutral tone mapping: colors below the highlights pass through unchanged, so saturated
+// reds and cobalts stay true (ACES shifts their hue and dulls them). Only the brightest values roll off.
+THREE.ShaderChunk.tonemapping_pars_fragment = THREE.ShaderChunk.tonemapping_pars_fragment.replace(
+  'vec3 CustomToneMapping( vec3 color ) { return color; }',
+  `vec3 CustomToneMapping( vec3 color ) {
+  color *= toneMappingExposure;
+  float x = min( color.r, min( color.g, color.b ) );
+  float offset = x < 0.08 ? x - 6.25 * x * x : 0.04;
+  color -= offset;
+  float peak = max( color.r, max( color.g, color.b ) );
+  if ( peak < 0.76 ) return color;
+  float d = 0.24, newPeak = 1.0 - d * d / ( peak + d - 0.76 );
+  color *= newPeak / peak;
+  float g = 1.0 - 1.0 / ( 0.15 * ( peak - newPeak ) + 1.0 );
+  return mix( color, vec3( newPeak ), g );
+}`);
+renderer.toneMapping = THREE.CustomToneMapping;
+renderer.toneMappingExposure = .8;
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+// What the glass reflects. Room: three.js's furnished room, whose many small ceiling lights show as specks on
+// small curves. Softboxes: a dim studio lit by one big overhead box and two tall strips, as in product
+// photography, so glass shows a few long, soft highlights. Light table: a dark room over a glowing panel.
+function softTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, 256, 256);
+  x.filter = 'blur(14px)'; x.fillStyle = '#fff';
+  x.beginPath(); x.roundRect ? x.roundRect(40, 40, 176, 176, 30) : x.rect(40, 40, 176, 176); x.fill();
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+}
+// Real softboxes are far brighter than the room, so their reflections burn to white even in clear glass.
+// The boxes are SOFTK times brighter than before; the soft fill they spread is scaled back by DIFFK so
+// surfaces keep their brightness and only the reflections gain.
+const SOFTK = 7, DIFFK = .3;
+// The soft light table: a round pool of light that fades smoothly into a dark warm gray, so the glow reads
+// as light rather than as a white panel on black, and glass never reflects a hard bright-to-black edge
+// (that edge flickers into grain along curved glass)
+const GLOW_K = .42, TAB_E = 1, TABLE_SKY = '#4a4642', TABLE_FLOOR = '#3a3733';
+const GLOW_TEX = (() => {   // a round glow that fades to nothing, with no edge anywhere
+  const N = 256, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), im = x.createImageData(N, N);
+  const enc = v => v <= .0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - .055;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const u = (i + .5) / N * 4 - 2, v = (j + .5) / N * 4 - 2;   // the plane spans two glow radii each way
+    const k = Math.round(255 * enc(Math.exp(-3 * (u * u + v * v)))), o = (j * N + i) * 4;
+    im.data[o] = im.data[o + 1] = im.data[o + 2] = k; im.data[o + 3] = 255;
+  }
+  x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+})();
+// The backdrop behind the table: dark overhead, lifting to a warm gray at the horizon, so the lit floor
+// melts into it instead of meeting black at a hard line
+const SKY_GRAD = (() => { const c = document.createElement('canvas'); c.width = 4; c.height = 256; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#2b2826'); g.addColorStop(.36, '#3a3633'); g.addColorStop(.5, '#6a645e'); g.addColorStop(1, '#6a645e');
+  x.fillStyle = g; x.fillRect(0, 0, 4, 256); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; })();
+function studioScene(kind) {
+  const sc = new THREE.Scene(), tex = softTex();
+  const box = (w, h, x, y, z, k, look = [0, 0, 0]) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map:tex, side:THREE.DoubleSide, toneMapped:false}));
+    m.material.color.setScalar(k); m.position.set(x, y, z); m.lookAt(...look); sc.add(m);
+  };
+  const room = new THREE.Mesh(new THREE.BoxGeometry(44, 26, 44), new THREE.MeshBasicMaterial({side:THREE.BackSide, toneMapped:false}));
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(44, 44), new THREE.MeshBasicMaterial({toneMapped:false}));
+  fl.rotation.x = -Math.PI / 2; fl.position.y = -7; sc.add(room, fl);
+  if (kind === 'tent') {
+    // A light tent: the piece sits inside translucent white fabric lit from outside, so the light
+    // wraps evenly around it. No light source has an edge, so glass shows no spots or windows, only a
+    // smooth gradient: brightest overhead, softer at the sides, darker toward the floor.
+    sc.remove(room, fl);
+    const g = new THREE.SphereGeometry(20, 64, 32), pos = g.attributes.position, col = [];
+    for (let i = 0; i < pos.count; i++) {
+      const y = pos.getY(i) / 20, k = y > 0 ? 1.1 + 1.1 * Math.pow(y, 1.5) : 1.1 - .75 * Math.pow(-y, 1.3);   // no crease at the horizon: it shows as a line in glass
+      col.push(k * 1.4, k * 1.39, k * 1.36);   // brighter fabric: more light wrapping around
+    }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    sc.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({vertexColors:true, side:THREE.BackSide, toneMapped:false})));
+    return sc;
+  }
+  if (kind === 'table') {   // a dim room and the edgeless pool of light below
+    sc.remove(fl); room.material.color.setScalar(.05);
+    const pool = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshBasicMaterial({map:GLOW_TEX, toneMapped:false}));
+    pool.material.color.setScalar(3); pool.rotation.x = -Math.PI / 2; pool.position.y = -6.9; sc.add(pool);
+    // (no overhead light: the user prefers marbles lit only from below here, without a highlight on top)
+  } else {
+    room.material.color.setScalar(.12); fl.material.color.setScalar(.3);
+    box(16, 12, 0, 12.5, 2, 5.5 * SOFTK);            // big overhead softbox
+    box(5, 18, -16, 2, 5, 4.2 * SOFTK);              // tall strip, front left: the key
+    box(3.5, 16, 15, 1, -7, 2.2 * SOFTK);            // narrower strip, back right: rim light
+    box(18, 6, 0, -2, -21, .6);                      // a soft glow on the back wall
+  }
+  return sc;
+}
+const ENV = {};
+function envFor(k) {
+  if (!ENV[k]) ENV[k] = pmrem.fromScene(k === 'room' ? new THREE.RoomEnvironment() : studioScene(k), 0.04).texture;
+  return ENV[k];
+}
+scene.environment = envFor('soft');
+// Tent with shine: the same glowing fabric, plus the softbox's big overhead box and key strip seen
+// through it, so glass keeps the soft wrap-around light but gains crisp, window-like highlights.
+// They sit where the softbox studio puts them, so the shine turns with the light angle the same way.
+const TENT_FABRIC = .62;
+const TENT_SHINE = [[16, 12, 0, 12.5, 2, 26], [5, 18, -16, 2, 5, 22], [3.5, 16, 15, 1, -7, 8]];
+{
+  const sc = studioScene('tent'), tex = softTex();
+  sc.children[0].material.color.setScalar(TENT_FABRIC);   // a little dimmer fabric, so the windows stand out against it
+  for (const [w, h, x, y, z, k] of TENT_SHINE) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map:tex, side:THREE.DoubleSide, toneMapped:false}));
+    m.material.color.setScalar(k); m.position.set(x * .9, y * .9, z * .9); m.lookAt(0, 0, 0); sc.add(m);
+  }
+  ENV.tent = pmrem.fromScene(sc, 0.04).texture;
+}
+const camera = new THREE.PerspectiveCamera(30, 1, .1, 6000);
+const lin = h => new THREE.Color(h).convertSRGBToLinear();
+
+// The studio: a seamless sweep (floor fading into the backdrop) the marble sits on
+const skyMat = new THREE.MeshBasicMaterial({side:THREE.BackSide, fog:false});
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(2000, 32, 16), skyMat));
+const floorMat = new THREE.MeshStandardMaterial({roughness:.95, envMapIntensity:.4});
+const floor = new THREE.Mesh(new THREE.CircleGeometry(2000, 72), floorMat);
+floor.rotation.x = -Math.PI / 2; scene.add(floor);
+scene.fog = new THREE.Fog(0, 250, 1500);
+// The light table: a soft pool of light under the pieces, in a dim room
+const tab = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({map:GLOW_TEX, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false, fog:false}));
+tab.material.color.setScalar(1.6 * GLOW_K); tab.rotation.x = -Math.PI / 2; tab.position.y = .03; tab.visible = false; tab.renderOrder = -1; scene.add(tab);
+const hemi = new THREE.HemisphereLight(0xffffff, 0x8a857c, .25);
+const key = new THREE.DirectionalLight(0xffffff, 1.0);
+scene.add(hemi, key);
+const CR = 512, rtOpt = {type:HFT, depthBuffer:false};
+const rtA = new THREE.WebGLRenderTarget(CR, CR, rtOpt), rtB = new THREE.WebGLRenderTarget(CR, CR, rtOpt);
+const uL = {value:new THREE.Vector3(0, 1, 0)}, uBox = {value:new THREE.Vector3(0, 0, 50)};
+const cVert = `precision highp float;
+attribute vec3 position; attribute vec3 normal; attribute vec4 color; attribute vec2 thick;
+uniform mat4 modelMatrix; uniform vec3 uL; uniform vec3 uBox;
+varying vec4 vC; varying float vF;
+void main() {
+  vec4 w = modelMatrix * vec4(position, 1.0);
+  vec3 p = w.xyz - uL * (w.y / uL.y);
+  float nl = abs(dot(normalize(mat3(modelMatrix) * normal), uL));
+  vC = color;
+  vF = 1.0 + 1.1 * pow(1.0 - nl, 3.0) + 0.55 * thick.y;
+  gl_Position = vec4((p.x - uBox.x) / uBox.z, (p.z - uBox.y) / uBox.z, 0.0, 1.0);
+}`;
+const cFrag = `precision highp float;
+uniform float uSolid; varying vec4 vC; varying float vF;
+void main() {
+  float a = vC.a;
+  vec3 T = mix(vec3(1.0), vC.rgb, clamp(a * 1.6, 0.0, 1.0)) * (1.0 - 0.3 * a);
+  T = mix(T, vC.rgb * 0.12, uSolid);
+  gl_FragColor = vec4(sqrt(T * max(vF, 0.15)), 1.0);
+}`;
+const cScene = new THREE.Scene();
+const bU = {tMap:{value:null}, uDir:{value:new THREE.Vector2()}};
+const bMat = new THREE.RawShaderMaterial({uniforms:bU, depthTest:false, depthWrite:false,
+  vertexShader:`precision highp float; attribute vec3 position; varying vec2 vUv;
+void main() { vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+  fragmentShader:`precision highp float; uniform sampler2D tMap; uniform vec2 uDir; varying vec2 vUv;
+void main() {
+  vec3 s = texture2D(tMap, vUv).rgb * 0.2270;
+  s += (texture2D(tMap, vUv + uDir * 1.3846).rgb + texture2D(tMap, vUv - uDir * 1.3846).rgb) * 0.3162;
+  s += (texture2D(tMap, vUv + uDir * 3.2308).rgb + texture2D(tMap, vUv - uDir * 3.2308).rgb) * 0.0703;
+  gl_FragColor = vec4(s, 1.0);
+}`});
+const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bMat); quad.frustumCulled = false;
+const qScene = new THREE.Scene(); qScene.add(quad);
+const qCam = new THREE.Camera();
+// Accumulate several floor-light passes (for the soft light of high-quality images)
+const rtC = new THREE.WebGLRenderTarget(CR, CR, rtOpt);
+const aU = {tMap:{value:null}, uScale:{value:1}};
+const aQuad = new THREE.Mesh(quad.geometry, new THREE.RawShaderMaterial({uniforms:aU, depthTest:false, depthWrite:false,
+  blending:THREE.CustomBlending, blendEquation:THREE.AddEquation, blendSrc:THREE.OneFactor, blendDst:THREE.OneFactor,
+  vertexShader:`precision highp float; attribute vec3 position; varying vec2 vUv;
+void main() { vUv = position.xy * 0.5 + 0.5; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+  fragmentShader:`precision highp float; uniform sampler2D tMap; uniform float uScale; varying vec2 vUv;
+void main() { gl_FragColor = vec4(texture2D(tMap, vUv).rgb * uScale, 1.0); }`}));
+aQuad.frustumCulled = false;
+const aScene = new THREE.Scene(); aScene.add(aQuad);
+const tCau = {value:rtA.texture};
+// Spotlight: a pool of light around the set; the floor and backdrop fall off into shade outside it.
+const SPOT = {value:new THREE.Vector3(0, 0, 40)}, SPOTON = {value:0};
+const SPOT_GLSL = `float spotF(vec2 xz) { return mix(1.0, 0.06 + 0.94 * smoothstep(uSpot.z * 1.7, uSpot.z * 0.45, length(xz - uSpot.xy)), uSpotOn); }`;
+const AR = 256, rtAo = new THREE.WebGLRenderTarget(AR, AR, rtOpt), rtAo2 = new THREE.WebGLRenderTarget(AR, AR, rtOpt);
+const uAoBox = {value:new THREE.Vector3(0, 0, 50)}, tAo = {value:rtAo.texture};
+const aoMat = new THREE.RawShaderMaterial({uniforms:{uAoBox}, side:THREE.DoubleSide, depthTest:false, depthWrite:false,
+  blending:THREE.CustomBlending, blendEquation:THREE.MaxEquation, blendSrc:THREE.OneFactor, blendDst:THREE.OneFactor,
+  vertexShader:`precision highp float; attribute vec3 position; uniform mat4 modelMatrix; uniform vec3 uAoBox; varying float vY;
+void main() { vec4 w = modelMatrix * vec4(position, 1.0); vY = w.y;
+  gl_Position = vec4((w.x - uAoBox.x) / uAoBox.z, (w.z - uAoBox.y) / uAoBox.z, 0.0, 1.0); }`,
+  fragmentShader:`precision highp float; varying float vY;
+void main() { float y = max(vY, 0.0); gl_FragColor = vec4(exp(-y / 0.35), exp(-y / 2.5), 0.0, 1.0); }`});
+function causticSurface(m) {
+  const U = {tCau, uBox, uStr:{value:.8}, uGlow:{value:0}, uSpot:SPOT, uSpotOn:SPOTON, tAo, uAoBox, uAo:{value:0}, uTabE:{value:new THREE.Vector4()}};
+  m.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, U);
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vXZ;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvXZ = (modelMatrix * vec4(transformed, 1.0)).xz;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform sampler2D tCau; uniform vec3 uBox; uniform float uStr; uniform float uGlow; varying vec2 vXZ;\nuniform vec3 uSpot; uniform float uSpotOn;\nuniform sampler2D tAo; uniform vec3 uAoBox; uniform float uAo; uniform vec4 uTabE;\n' + SPOT_GLSL)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      {
+        vec2 q = (vXZ - uBox.xy) / uBox.z * 0.5 + 0.5;
+        vec3 c = (q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0) ? texture2D(tCau, q).rgb : vec3(1.0);
+        c = mix(vec3(1.0), c, uStr);
+        reflectedLight.directDiffuse *= c;
+        reflectedLight.indirectDiffuse *= mix(vec3(1.0), c, 0.9);
+        // On a black surface, let the colored light glow a little so it still reads.
+        reflectedLight.indirectDiffuse += uGlow * (c - vec3(min(min(c.r, c.g), c.b)) + max(c - 1.0, vec3(0.0)));
+        float sp = spotF(vXZ);
+        reflectedLight.directDiffuse *= sp; reflectedLight.indirectDiffuse *= sp;
+        vec2 qa = (vXZ - uAoBox.xy) / uAoBox.z * 0.5 + 0.5;
+        float occ = 0.0;
+        if (uAo > 0.0 && qa.x > 0.0 && qa.x < 1.0 && qa.y > 0.0 && qa.y < 1.0) {
+          vec2 ao = texture2D(tAo, qa).rg;
+          occ = clamp(0.85 * ao.r + 0.35 * ao.g, 0.0, 0.92) * uAo;
+          reflectedLight.directDiffuse *= 1.0 - occ; reflectedLight.indirectDiffuse *= 1.0 - occ;
+        }
+        // The light table's glow, part of the surface itself so a piece still darkens it where it touches,
+        // and tinted by the light that comes through colored glass (uTabE: center x, z, radius, brightness)
+        if (uTabE.w > 0.0) {
+          vec2 g = (vXZ - uTabE.xy) / uTabE.z;
+          reflectedLight.indirectDiffuse += uTabE.w * exp(-3.0 * dot(g, g)) * mix(vec3(1.0), c, 0.75) * (1.0 - 0.8 * occ);
+        }
+      }`);
+  };
+  return U;
+}
+const floorU = causticSurface(floorMat);
+const uClr = {value:0};
+const SPHERE = new THREE.SphereGeometry(1, 96, 64);
+const MU = {envMap:{value:scene.environment}, uEnvI:{value:.85}, uGlint:{value:1}, uTopG:{value:0}, uTab:{value:new THREE.Vector4()}, uFogR:{value:new THREE.Vector2(250, 1500)}, uLw:{value:new THREE.Vector3(0, 1, 0)}, uEnvR:{value:new THREE.Vector2(1, 0)},
+  uSkyC:{value:new THREE.Color()}, uFloorA:{value:new THREE.Color()}, uFloorK:{value:.7}, uFloorY:{value:0},
+  uPed:{value:0}, uPedA:{value:new THREE.Color()}, tCau, uBox, uCauF:{value:.8}, uCauP:{value:.8},
+  uSpot:SPOT, uSpotOn:SPOTON, uClr, uJit:{value:0}};
+function envDefs() {
+  const h = scene.environment.image.height, mx = Math.log2(h) - 2;
+  return {ENVMAP_TYPE_CUBE_UV:'', CUBEUV_TEXEL_WIDTH:1 / (3 * Math.max(Math.pow(2, mx), 112)), CUBEUV_TEXEL_HEIGHT:1 / h, CUBEUV_MAX_MIP:mx + '.0'};
+}
+const mVert = `varying vec3 vPos;
+void main() { vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+const mFrag = `#include <common>
+uniform sampler2D envMap; uniform float uEnvI, uGlint, uTopG; uniform vec4 uTab; uniform vec2 uEnvR, uFogR;
+#include <cube_uv_reflection_fragment>
+// The studio turned about the vertical, so its key light sits where the light angle says
+vec3 er(vec3 d) { return vec3(uEnvR.x * d.x - uEnvR.y * d.z, d.y, uEnvR.y * d.x + uEnvR.x * d.z); }
+uniform vec3 uCam, uLo, uCenter, uLw; uniform mat3 uRot; uniform float uR, uIrid; uniform vec3 uGlow;
+uniform int uStyle; uniform float uBands, uTwist, uWidth, uCore, uSoft, uSpark, uMilk, uFrost, uSteps, uJit, uBub, uPon;
+uniform vec3 uC1, uC2, uC3, uTintAbs, uMilkC, uSeedOff, uFocus;
+uniform vec3 uSkyC, uFloorA, uPedA; uniform float uFloorK, uFloorY, uPed, uCauF, uCauP, uClr;
+uniform sampler2D tCau; uniform vec3 uBox;
+uniform vec3 uSpot; uniform float uSpotOn;
+varying vec3 vPos;
+${SPOT_GLSL}
+float h13(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
+vec3 h33(vec3 p) { p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }
+float vn(vec3 p) {
+  vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(h13(i), h13(i + vec3(1, 0, 0)), f.x), mix(h13(i + vec3(0, 1, 0)), h13(i + vec3(1, 1, 0)), f.x), f.y),
+             mix(mix(h13(i + vec3(0, 0, 1)), h13(i + vec3(1, 0, 1)), f.x), mix(h13(i + vec3(0, 1, 1)), h13(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
+float fbm(vec3 p) { return 0.55 * vn(p) + 0.3 * vn(p * 2.03 + 1.7) + 0.15 * vn(p * 4.01 + 3.1); }
+vec3 pick(float k) { k = mod(k, 3.0); return k < 0.5 ? uC1 : k < 1.5 ? uC2 : uC3; }
+void add(inout vec4 o, vec3 c, float d) { float t = o.a + d; if (t > 1e-5) o.rgb = (o.rgb * o.a + c * d) / t; o.a = t; }
+float band(float d, float w) { float e = 0.003 + 0.016 * uSoft; return 1.0 - smoothstep(w * (1.0 - 0.85 * uSoft) - e, w + e, d); }
+// Distance to the nearest of uBands flat vanes through the axis, and that vane's number
+vec2 vane(vec3 p, float warp) {
+  float rr = length(p.xz), a = atan(p.z, p.x) + uTwist * 3.14159 * p.y + warp;
+  float s = a * uBands / 6.28318, k = floor(s + 0.5);
+  return vec2(abs(sin((s - k) * 6.28318 / uBands)) * rr, mod(k, uBands));
+}
+// Sulphides: a small fish of white clay set inside clear glass. Signed distances (negative inside),
+// in the ball's own space; the fish swims upright along the marble's axis and faces +x.
+float sdE(vec3 p, vec3 r) { float k0 = length(p / r), k1 = length(p / (r * r)); return k0 * (k0 - 1.0) / max(k1, 1e-5); }
+float smin(float a, float b, float k) { float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0); return mix(b, a, h) - k * h * (1.0 - h); }
+// A thin fin: a 2D shape (signed distance d2 in the fin's plane) given thickness th, with fine ridges for its rays
+float fin(float d2, float z, float th) { vec2 w = vec2(d2, abs(z) - th); return min(max(w.x, w.y), 0.0) + length(max(w, 0.0)); }
+float fig0(vec3 p) {        // a fish, swimming toward +x, its body bent a little as if mid-stroke
+  p.z += 0.1 * (p.x + 0.05) * (p.x + 0.05) - 0.02;
+  vec2 xy = p.xy;
+  // body: a deep rounded front tapering to a slim stalk at the tail
+  float d = sdE(p - vec3(0.04, 0.0, 0.0), vec3(0.3, 0.19, 0.095));
+  d = smin(d, sdE(p - vec3(-0.24, 0.0, 0.0), vec3(0.17, 0.065, 0.04)), 0.09);
+  float body = d;
+  // scales behind the gill: offset rows of tiny bumps; a groove for the gill cover; a mouth line
+  if (p.x < 0.16 && p.x > -0.36) d += 0.0022 * sin(p.x * 115.0) * sin(p.y * 115.0 + p.x * 57.5) * smoothstep(0.16, 0.08, p.x);
+  float gx = 0.15 - 0.35 * p.y * p.y; d += 0.007 * exp(-(p.x - gx) * (p.x - gx) * 5000.0) * step(abs(p.y), 0.15);
+  float ml = (p.y + 0.02 + 0.5 * (0.34 - p.x)) * 70.0; d += 0.006 * exp(-ml * ml) * smoothstep(0.26, 0.31, p.x);
+  // eye: a small bulge with a dimpled pupil, on both sides
+  vec3 e = vec3(0.24, 0.045, sign(p.z) * 0.07);
+  d = smin(d, length(p - e) - 0.032, 0.012);
+  d = max(d, -(length(p - e - vec3(0.004, 0.0, sign(p.z) * 0.026)) - 0.016));
+  // tail: a forked fan with rays
+  vec2 t = xy - vec2(-0.36, 0.0); float ang = atan(t.y, -t.x), r = length(t);
+  float R = 0.27 - 0.1 * cos(clamp(ang / 0.65, -1.0, 1.0) * 1.5708);
+  float tail = fin(max(r - R, (abs(ang) - 0.66) * r), p.z, 0.007 + 0.0035 * sin(ang * 26.0) + 0.012 * smoothstep(0.12, 0.0, r));
+  d = smin(d, tail, 0.03);
+  // dorsal and anal fins along the back and belly, with rays; pectoral fins at the sides
+  float dor = sdE(vec3(xy - vec2(-0.05, 0.17), 0.0), vec3(0.18, 0.1, 1.0));
+  dor = max(dor, 0.12 - p.y + 0.4 * max(p.x - 0.05, 0.0));
+  d = smin(d, fin(dor, p.z, 0.008 + 0.003 * sin(p.x * 110.0)), 0.025);
+  float an = max(sdE(vec3(xy - vec2(-0.17, -0.12), 0.0), vec3(0.1, 0.07, 1.0)), p.y + 0.09);
+  d = smin(d, fin(an, p.z, 0.008 + 0.003 * sin(p.x * 110.0)), 0.02);
+  vec3 q = p - vec3(0.1, -0.06, sign(p.z) * 0.09); q.xy = mat2(0.82, 0.57, -0.57, 0.82) * q.xy;
+  d = smin(d, sdE(q, vec3(0.09, 0.035, 0.012)) + 0.002 * sin(q.y * 140.0), 0.02);
+  return d;
+}
+float fig(vec3 p) {
+  float tw = uTwist * 3.14159, cs = cos(tw), sn = sin(tw), s = 0.9 + 0.5 * uCore;
+  p.xz = mat2(cs, -sn, sn, cs) * p.xz;
+  return fig0(p / s + vec3(-0.14, 0.0, 0.0)) * s;   // centered in the ball
+}
+vec3 figN(vec3 p) {
+  const vec2 e = vec2(1.0, -1.0) * 0.0025;
+  return normalize(e.xyy * fig(p + e.xyy) + e.yyx * fig(p + e.yyx) + e.yxy * fig(p + e.yxy) + e.xxx * fig(p + e.xxx));
+}
+// The color inside at point p of the unit ball: rgb, and density per unit length
+vec4 field(vec3 p, float rad) {
+  vec4 o = vec4(0.0);
+  if (uStyle == 1) {            // cat's eye: leaf-shaped vanes meeting in the middle
+    float lim = uCore * 0.95, leaf = sqrt(max(0.0, 1.0 - rad * rad / (lim * lim)));
+    // at least three thin vanes, each tapering to a point, and each a little lighter or darker than the next
+    // so they read as separate blades rather than one leaf
+    float nb = max(uBands, 3.0), rr = length(p.xz), a = atan(p.z, p.x) + uTwist * 3.14159 * p.y + (vn(p * 2.0 + uSeedOff) - 0.5) * 0.5;
+    float sv = a * nb / 6.28318, k = floor(sv + 0.5), vx = abs(sin((sv - k) * 6.28318 / nb)) * rr, vy = mod(k, nb);
+    add(o, pick(vy) * (0.7 + 0.25 * leaf) * (mod(vy, 2.0) < 0.5 ? 1.0 : 0.82), band(vx, (uWidth * 0.035 + 0.006) * leaf + 0.004) * step(rr, lim * 0.6 * max(0.0, 1.0 - p.y * p.y / (lim * lim))) * 45.0);   // narrow, pointed leaves
+  } else if (uStyle == 2) {     // swirl: meandering bands in a layer under the surface
+    float w0 = fbm(p * 1.4 + uSeedOff), ro = 0.92, ri = 0.92 - 0.55 * uCore;
+    float m = smoothstep(ri - 0.05, ri + 0.03, rad) * (1.0 - smoothstep(ro - 0.03, ro, rad));
+    vec2 v = vane(p, (w0 - 0.5) * 3.0);
+    float st = 0.93 + 0.07 * sin(v.x * 9.0 + w0 * 6.0);   // a faint pulled-strand texture
+    add(o, pick(v.y) * st, band(v.x, uWidth * 0.075 * rad + 0.006) * m * 26.0);
+    add(o, mix(uC3, vec3(1.0), 0.3), m * uSoft * 0.12 * smoothstep(0.5, 0.75, vn(p * 3.0 + uSeedOff)));
+  } else if (uStyle == 3) {     // onionskin: a dense skin of streaky color just under clear glass
+    float n = fbm(vec3(p.x * 2.6, p.y * 0.45, p.z * 2.6) + uSeedOff);
+    // gentler waves, plus fine streaks drawn out from pole to pole, so the bands look stretched, not printed
+    float tw = uTwist * 3.14159 * p.y; vec2 qz = vec2(cos(tw) * p.x - sin(tw) * p.z, sin(tw) * p.x + cos(tw) * p.z);   // twisted with the bands
+    float st = vn(vec3(qz.x * 22.0, p.y * 2.2, qz.y * 22.0) + uSeedOff * 2.0);
+    float a = atan(p.z, p.x) + uTwist * 3.14159 * p.y + (n - 0.5) * 1.7 + (st - 0.5) * 0.35, s = a * uBands / 6.28318;
+    float fi = floor(s), fr = fract(s), bw = 0.08 + 0.3 * uSoft;   // colors blend across each seam
+    vec3 c = mix(pick(mod(fi, uBands)), pick(mod(fi + 1.0, uBands)), smoothstep(1.0 - bw, 1.0, fr));
+    c = mix(c, vec3(0.95), smoothstep(0.75 - 0.3 * uWidth, 0.98, abs(fr - 0.5) * 2.0) * 0.6);
+    // long flecks of frit: lighter and darker slivers, stretched along the marble
+    float fk = vn(vec3(qz.x * 55.0, p.y * 5.0, qz.y * 55.0) + uSeedOff * 3.0);
+    c = mix(c, vec3(1.0), smoothstep(0.72, 0.85, fk) * 0.55); c *= 1.0 - smoothstep(0.78, 0.92, 1.0 - fk) * 0.35;
+    float cov = step(fbm(p * 2.5 + uSeedOff + 7.0), uCore + 0.12);
+    float m = smoothstep(0.66, 0.69, rad) * (1.0 - smoothstep(0.77, 0.785, rad));   // deep enough that a clear rim shows
+    float fl = vn(vec3(qz.x * 38.0, p.y * 9.0, qz.y * 38.0) + uSeedOff);   // speckled frit, drawn out along the marble
+    add(o, c * (0.72 + 0.45 * fl), m * cov * 40.0);
+    add(o, mix(uC3, vec3(1.0), 0.55), step(rad, 0.68) * 8.0);
+  } else if (uStyle == 4) {     // ribbon core: a twisted flat ribbon with fine threads around it
+    float tw = uTwist * 3.14159 * p.y, cs = cos(tw), sn = sin(tw);
+    vec2 q = vec2(cs * p.x - sn * p.z, sn * p.x + cs * p.z);
+    float hw = uCore * 0.45 * sqrt(max(0.0, 1.0 - p.y * p.y)), th = 0.02 + 0.05 * uWidth;
+    float rib = (1.0 - smoothstep(hw - 0.02, hw, abs(q.x))) * band(abs(q.y), th);
+    add(o, mix(uC1, uC2, smoothstep(hw * 0.55, hw * 0.75, abs(q.x))), rib * 35.0);
+    // the threads lie on a shell that follows the ball's curve (narrowing toward the poles) and twist with the ribbon
+    float rr = length(p.xz), rs = min(0.86, uCore * 0.6 + 0.28) * sqrt(max(0.0, 1.0 - p.y * p.y / 0.8));
+    float shell = (1.0 - smoothstep(0.025, 0.045, abs(rr - rs))) * (1.0 - smoothstep(0.7, 0.85, abs(p.y)));
+    float a = atan(p.z, p.x) - uTwist * 3.14159 * p.y, s = a * uBands / 6.28318;
+    float d = abs(fract(s) - 0.5) / uBands * 6.28318 * rr;
+    add(o, uC3, shell * (1.0 - smoothstep(0.01, 0.02, d)) * 24.0);
+  } else if (uStyle == 5) {     // crackle: the glass is shattered inside and fused again; the cracks catch the light
+    vec3 g = p * (3.0 + uBands * 0.4) + uSeedOff;
+    vec3 id = floor(g), f = fract(g), r1 = vec3(0.0), r2 = vec3(1.0); float d1 = 8.0, d2 = 8.0;
+    for (int z = -1; z <= 1; z++) for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+      vec3 b = vec3(float(x), float(y), float(z)), r = b + h33(id + b) - f; float d = dot(r, r);
+      if (d < d1) { d2 = d1; r2 = r1; d1 = d; r1 = r; } else if (d < d2) { d2 = d; r2 = r; }
+    }
+    float e = sqrt(d2) - sqrt(d1);
+    // thin cracks with clear glass between them; each crack is a flat face, so it flashes when it faces the
+    // light and nearly vanishes when it doesn't
+    vec3 cn = normalize(r2 - r1 + 1e-4);
+    // the cracks lie in a layer under the surface (as when hot glass is dropped in water), deeper with Core, so
+    // looking in you see a network of closed cells rather than a tangle of overlapping lines
+    float ci = 0.93 - 0.45 * uCore, cl = smoothstep(ci - 0.03, ci + 0.04, rad) * (1.0 - smoothstep(0.92, 0.95, rad));
+    // lit by the key light and from below alike, so cracks catch light all over the ball, not just the top
+    // cracks are the edges between irregular cells, so they close into a network; each face catches the light
+    // by its own angle (with a little light from below too)
+    float gl = 0.35 + 1.5 * pow(abs(dot(cn, uLo)), 4.0) + 0.3 * pow(abs(cn.y), 2.0);
+    add(o, mix(uC1, uC3, 0.3) * gl, (1.0 - smoothstep(0.0, 0.014 + 0.035 * uWidth, e)) * cl * (7.0 + 6.0 * (1.0 - uSoft)));
+  } else if (uStyle == 6) {     // nebula: soft clouds of color
+    vec3 q = p * 2.0 + uSeedOff;
+    q += 0.8 * (vec3(vn(q + 3.0), vn(q + 7.0), vn(q + 11.0)) - 0.5);
+    float n = fbm(q * 1.3);
+    float d = smoothstep(0.44 - 0.22 * uWidth, 0.72, n) * (1.0 - smoothstep(uCore - 0.1, uCore, rad));
+    vec3 c = mix(uC1, uC2, smoothstep(0.3, 0.7, vn(q * 2.0 + 5.0)));
+    add(o, mix(c, uC3, smoothstep(0.62, 0.85, n)) * 1.15, d * (2.5 + 5.0 * (1.0 - uSoft)));
+  }
+  else if (uStyle == 7) {     // latticinio: a basket of fine white threads twisted both ways round a core
+    float rr = length(p.xz), rc = uCore * 0.55 * sqrt(max(0.0, 1.0 - p.y * p.y * 0.85));
+    float a = atan(p.z, p.x), n = max(3.0, floor(uBands * 0.75)), tw = (0.5 + uTwist * 0.7) * 3.14159 * p.y;
+    float s1 = (a + tw) * n / 6.28318, s2 = (a - tw) * n / 6.28318;
+    float d1 = abs(fract(s1) - 0.5) / n * 6.28318 * rr, d2 = abs(fract(s2) - 0.5) / n * 6.28318 * rr;
+    // threads are round, soft-edged tubes: a wider falloff than the march step, so no step can skip over one
+    // (that made them look notched); the density is lower to keep the same overall whiteness
+    // threads: solid round tubes, brighter along their middle and shaded at the sides, so they read as rods
+    float th = 0.016 + 0.03 * uWidth, ds = abs(rr - rc), dn = min(d1, d2);
+    float sh = 1.0 - smoothstep(th * 0.8, th * 1.4, ds);
+    float net = 1.0 - smoothstep(th * 0.6, th * 1.1, dn);
+    float pf = clamp(max(ds / (th * 1.4), dn / (th * 1.1)), 0.0, 1.0);
+    add(o, mix(uC3, vec3(1.0), 0.15) * (0.62 + 0.38 * sqrt(1.0 - pf * pf)), net * sh * 34.0);
+    // a thin colored strand down the middle, as in many latticinio cores
+    // a colored core down the middle, twisted like a candy stick, as in many latticinio marbles
+    float rs = 0.05 * (1.0 - smoothstep(0.5, 0.72, abs(p.y)));
+    float cr = clamp(rr / max(rs, 1e-3), 0.0, 1.0);   // shaded across its width so it reads as a round rod, not a flat stick
+    add(o, mix(uC1, uC2, smoothstep(-0.25, 0.25, sin(a * 2.0 + p.y * 16.0 * (0.4 + uTwist)))) * (0.55 + 0.45 * sqrt(1.0 - cr * cr)), (1.0 - smoothstep(rs * 0.5, rs, rr)) * 40.0);
+  } else if (uStyle == 8) {     // lutz: swirled bands, every other one of goldstone that glitters
+    float w0 = fbm(p * 1.2 + uSeedOff), ro = 0.9, ri = 0.9 - 0.5 * uCore;
+    float m = smoothstep(ri - 0.05, ri + 0.03, rad) * (1.0 - smoothstep(ro - 0.03, ro, rad));
+    vec2 v = vane(p, (w0 - 0.5) * 2.0);
+    float b = band(v.x, uWidth * 0.08 * rad + 0.008) * m;
+    if (mod(v.y, 2.0) < 0.5) add(o, uC1, b * 26.0);
+    else {
+      // goldstone: tiny flat copper crystals in brown glass; each faces its own way, so only some flash
+      vec3 g = p * 45.0 + uSeedOff, id = floor(g); float fl = step(h13(id), 0.55) * (1.0 - smoothstep(0.08, 0.38, length(fract(g) - 0.5)));
+      float sp = pow(abs(dot(normalize(h33(id + 5.0) - 0.5), uLo)), 6.0);
+      vec3 base = mix(uC2, vec3(0.42, 0.18, 0.07), 0.55) * 0.55;
+      add(o, base + fl * vec3(1.0, 0.72, 0.4) * (0.2 + 3.5 * sp), b * 22.0);
+      add(o, uC3, (1.0 - smoothstep(0.0, 0.01, abs(v.x - uWidth * 0.08 * rad - 0.006))) * m * 14.0);   // a white edge to the gold band
+    }
+  }
+  else if (uStyle == 9) {     // surface stripes on opaque glass: clambroth, peppermint, corkscrew, bumblebee, Indian, patch
+    float w0 = fbm(p * 1.6 + uSeedOff);
+    float a = atan(p.z, p.x) + uTwist * 3.14159 * p.y + (w0 - 0.5) * 2.4 * uSoft, s = a * uBands / 6.28318, k = floor(s + 0.5);
+    float hs = 3.14159 * max(length(p.xz), 0.05) / uBands;   // half the gap between stripes; Band width is a share of it
+    vec3 c = mix(uC3, mod(k, 2.0) < 0.5 ? uC1 : uC2, band(abs(s - k) * 2.0 * hs, uWidth * hs));
+    // under a thin skin of clear glass, so the surface has depth and gloss over the color instead of looking painted
+    add(o, c * (0.94 + 0.06 * vn(p * 30.0 + uSeedOff)), (1.0 - smoothstep(0.93, 0.945, rad)) * 80.0);
+  } else if (uStyle == 10) {    // slag: opaque white swirled through deep colored glass
+    float tw = uTwist * 3.14159 * p.y, cs = cos(tw), sn = sin(tw);
+    vec3 q = vec3(cs * p.x - sn * p.z, p.y, sn * p.x + cs * p.z);
+    q += 0.5 * (vec3(vn(q * 2.0 + uSeedOff), vn(q * 2.0 + uSeedOff + 4.0), vn(q * 2.0 + uSeedOff + 8.0)) - 0.5);
+    float n = fbm(vec3(q.x * 3.0, q.y * 0.9, q.z * 3.0) + uSeedOff);
+    float wisp = smoothstep(0.62 - 0.22 * uWidth, 0.66 - 0.2 * uWidth + 0.12 * uSoft, n);
+    add(o, mix(uC3, uC1, 0.15 * vn(q * 5.0)), wisp * step(rad, uCore) * 30.0);
+  } else if (uStyle == 11) {    // agate: fortification banding, layer on layer around a hidden center
+    // the center of the layers sits off to one side, so the surface cuts across many rings, as in a polished stone
+    vec3 q = p - 0.75 * normalize(h33(uSeedOff) - 0.5 + vec3(0.0, 0.0, 0.01));
+    // the rings follow the stone's lumpy shape rather than perfect circles
+    float d = length(q * vec3(1.0, 0.85, 1.0)) + (fbm(p * 1.3 + uSeedOff) - 0.5) * (0.22 + 0.25 * uSoft);
+    float t = d * (2.5 + uBands * 0.9) + uTwist * 2.0;
+    float broad = 0.5 + 0.5 * sin(t * 0.9);                  // wide layers of the two main colors
+    float fine = pow(0.5 + 0.5 * cos(t * 6.28318), 6.0);     // thin, sharp lines between them
+    vec3 c = mix(uC1, uC2, smoothstep(0.25, 0.75, broad));
+    c = mix(c, uC3, fine * (0.5 + 0.5 * uWidth));
+    // cloudy, half-translucent stone between the lines, denser along them
+    float dens = (5.0 + 28.0 * uCore) * mix(0.55, 1.0, max(fine, 1.0 - broad));
+    add(o, c * (0.92 + 0.16 * vn(p * 14.0 + uSeedOff)), (1.0 - smoothstep(0.935, 0.95, rad)) * dens);
+  }
+  // Air bubbles caught in the glass: small spheres whose rims catch the light
+  if (uBub > 0.0 && rad < 0.93) {
+    vec3 g = p * 5.0 + uSeedOff * 1.7, id = floor(g), r = h33(id + 2.0);
+    if (r.x < uBub * 0.6) {
+      vec3 c = id + 0.25 + 0.5 * h33(id + 4.0); float rb = 0.04 + 0.1 * r.y * r.y, d = length(g - c);
+      add(o, vec3(1.0), (1.0 - smoothstep(0.0, 0.035, abs(d - rb))) * 5.0);
+    }
+  }
+  if (uMilk > 0.0) add(o, uMilkC, uMilk * uMilk * 6.0);
+  return o;
+}
+vec3 floorAt(vec3 h, float ped) {
+  vec2 q = (h.xz - uBox.xy) / uBox.z * 0.5 + 0.5;
+  vec3 c = (q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0) ? texture2D(tCau, q).rgb : vec3(1.0);
+  c = mix(vec3(1.0), c, ped > 0.5 ? uCauP : uCauF);
+  vec3 base = (ped > 0.5 ? uPedA : uFloorA) * (uFloorK * c + 0.5 * mix(vec3(1.0), c, 0.9)) * spotF(h.xz);
+  if (uTab.w > 1.5) {   // a soft round glow with no edge (uTab.z is its radius)
+    vec2 g = (h.xz - uTab.xy) / uTab.z; base += vec3(2.4 * (uTab.w - 2.0)) * exp(-3.0 * dot(g, g));   // uTab.w - 2 is its brightness
+  } else if (uTab.w > 0.5) {   // the light table's glowing panel
+    vec2 d = abs(h.xz - uTab.xy) - uTab.z * 0.42; float e = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
+    base += vec3(2.4) * (1.0 - smoothstep(-uTab.z * 0.02, uTab.z * 0.04, e));
+  }
+  return base;
+}
+// What the ray sees after it leaves the marble: the stand top, the floor (fading into the backdrop), or the backdrop
+vec3 behind(vec3 P, vec3 d) {
+  if (d.y < -0.001) {
+    if (uPed > 0.0) { float t = -P.y / d.y; vec3 h = P + d * t; if (t > 0.0 && length(h.xz - uSpot.xy) < uPed) return floorAt(h, 1.0); }
+  }
+  // The backdrop, plus the studio's lights. A real marble catches the softboxes
+  // and shows them small, bent and upside down; that is most of what makes it shine.
+  vec3 e = textureCubeUV(envMap, er(d), 0.0).rgb * uEnvI;
+  // the backdrop darkens gently as it rises out of the light, as a studio sweep does; through a clear ball
+  // that shows upside down: the lit floor above, a soft horizon, the dimmer backdrop below
+  vec3 sky = uSkyC * (1.0 - 0.3 * smoothstep(0.0, 0.5, d.y)) + e * smoothstep(0.5, 2.5, dot(e, vec3(0.2126, 0.7152, 0.0722)));
+  if (d.y < -0.001) {   // the floor curves up into the backdrop, with no seam at the horizon
+    float t = (uFloorY - P.y) / d.y; vec3 h = P + d * t;
+    // the floor stays visible until close to the horizon, so a clear ball shows it (and the shadow on it)
+    // upside down and magnified in its upper half, the strongest sign that light really passes through it
+    return mix(floorAt(h, 0.0), sky, max(smoothstep(uFogR.x, uFogR.y, t), smoothstep(-0.06, 0.0, d.y)));
+  }
+  return sky;
+}
+// Fresnel reflectance of glass (index 1.5) from inside or outside; 1.0 past the critical angle
+float fres(vec3 d, vec3 n, float eta) {
+  float c = abs(dot(d, n)), s2 = eta * eta * (1.0 - c * c);
+  if (s2 >= 1.0) return 1.0;
+  float ct = sqrt(1.0 - s2), rs = (eta * c - ct) / (eta * c + ct), rp = (c - eta * ct) / (c + eta * ct);
+  return 0.5 * (rs * rs + rp * rp);
+}
+void main() {
+  vec3 rd = normalize(vPos - uCam), n = normalize(vPos);
+  float cosi = clamp(-dot(rd, n), 0.0, 1.0);
+  vec3 rt = refract(rd, n, 1.0 / 1.5);
+  float L = max(-2.0 * dot(vPos, rt), 0.0), dt = L / uSteps;
+  float jit = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))) + uJit);
+  vec3 acc = vec3(0.0), T = vec3(1.0); bool inside = false;
+  // A sulphide's figure has thin fins that fixed steps would skip, so find it first by stepping by its distance
+  float tHit = 1e9;
+  if (uStyle == 12) {
+    float t = 0.0;
+    for (int k = 0; k < 96; k++) {
+      float dd = fig(vPos + rt * t);
+      if (dd < 0.0005) { tHit = t; break; }
+      t += max(dd * 0.8, 0.0015); if (t > L) break;
+    }
+  }
+  for (int i = 0; i < 200; i++) {
+    if (float(i) >= uSteps) break;
+    float ts = (float(i) + jit) * dt;
+    vec3 p = vPos + rt * ts;
+    float rad = length(p);
+    if (ts >= tHit) {
+      // The ray reaches the figure: shade it as matte clay with a silvery sheen,
+      // which is how the thin layer of air around a sulphide figure catches the light
+      vec3 h = vPos + rt * tHit, fn = figN(h);
+      float df = max(dot(fn, uLo), 0.0), vd = max(dot(fn, -rt), 0.0);
+      float sp = pow(max(dot(reflect(rt, fn), uLo), 0.0), 24.0);
+      vec3 fc = mix(uC3, vec3(0.94, 0.95, 0.97), 0.4) * (0.8 + 0.55 * df + 0.12 * fn.y)
+              + vec3(0.92, 0.95, 1.0) * (0.85 * pow(1.0 - vd, 2.5) + 0.7 * sp);   // the bright silvery film of air around it
+      acc += T * fc; T = vec3(0.0); break;
+    }
+    vec4 f = field(p, rad);
+    // Crossing the edge of a cane: find where between this step and the last the edge is, and count only
+    // the part of the step that is really inside. Counting whole steps rounds a thin sheet's thickness to a
+    // whole number of steps, differently from pixel to pixel, which shows as dots and stripes.
+    float len = dt; bool inNow = f.a > 0.5;
+    if (i > 0 && inNow != inside) {
+      float lo = ts - dt, hi = ts;   // the edge lies between lo and hi
+      for (int k = 0; k < 5; k++) { float m = 0.5 * (lo + hi); vec3 q = vPos + rt * m; if ((field(q, length(q)).a > 0.5) == inNow) hi = m; else lo = m; }
+      float e = 0.5 * (lo + hi);
+      if (inNow) { len = ts - e; p = vPos + rt * (0.5 * (e + ts)); }            // entering: the stretch from the edge to here
+      else { len = e - (ts - dt); p = vPos + rt * (0.5 * (ts - dt + e)); }     // leaving: the stretch from the last step to the edge
+      rad = length(p); f = field(p, rad);
+    }
+    inside = inNow;
+    if (f.a > 0.0) {
+      float a = 1.0 - exp(-f.a * len);
+      float sh = 0.62 + 0.5 * (dot(p / max(rad, 1e-3), uLo) * 0.5 + 0.5);
+      // Body: look a little way toward the light. If more cane is there, this point is in the cane's own
+      // shadow; if not, it is a lit face. Opaque cane then reads as solid, bright on one side and shaded on the other.
+      if (f.a > 0.5) {
+        vec3 qs = p + uLo * 0.045; float occ = smoothstep(0.5, 8.0, field(qs, length(qs)).a);
+        // thin latticinio threads shade each other only lightly (strong shading broke them into dashes)
+        sh *= mix(1.28, uStyle == 7 ? 1.05 : 0.7, occ);
+      }
+      acc += T * f.rgb * a * sh;
+      T *= 1.0 - a;
+    }
+    // Light the ball gathers from the key, glowing in the colored glass on the side away from the light
+    vec3 gp = p + uLo * 0.55; acc += T * uGlow * exp(-dot(gp, gp) * 5.0) * dt;
+    T *= exp(-uTintAbs * dt);
+    if (uSpark > 0.0) {         // flecks of metal, like aventurine, that glint as the view turns
+      vec3 g = p * 14.0 + uSeedOff * 3.0, id = floor(g), r = h33(id);
+      if (r.x < uSpark * 0.5) {
+        // flakes of different sizes and brightness; each is a tiny mirror facing its own way, so only about one
+        // in five flashes at a time, and the rest stay dim
+        vec3 r2 = h33(id + 17.0);
+        float d = length(g - id - 0.2 - 0.6 * h33(id + 9.0)), sz = 0.1 + 0.22 * r2.x * r2.x;
+        float tw = pow(fract(r.y * 7.0 + dot(rd, r - 0.5) * 2.0), 10.0) * step(0.78, r2.y);
+        acc += T * (1.0 - smoothstep(0.0, sz, d)) * (0.12 + 0.4 * r2.z + 7.0 * tw) * mix(vec3(1.0, 0.78, 0.45), vec3(1.0), r.z) * dt * 14.0;
+      }
+    }
+    if (max(T.r, max(T.g, T.b)) < 0.004) break;
+  }
+  // Out the far side: bend again, and see the room behind, plus the light focused through the ball
+  vec3 pe = vPos + rt * L, no = normalize(pe);
+  // Part of the light leaving through the far side reflects back inside instead (Fresnel, from glass to air):
+  // it crosses the ball again and leaves on another side. That second path is what puts bright slivers of
+  // the softboxes around the rim of a real marble.
+  float Fi = fres(rt, no, 1.5);
+  vec3 ro = refract(rt, -no, 1.5); if (dot(ro, ro) < 0.01) ro = reflect(rt, -no);
+  vec3 row = normalize(uRot * ro);
+  vec3 bg = Fi < 1.0 ? (behind(uCenter + uRot * (pe * uR), row) + vec3(1.0, 0.98, 0.94) * (pow(max(dot(row, uLw), 0.0), 5.0) * 1.6 + pow(max(dot(row, uLw), 0.0), 40.0) * 2.5) * (1.0 - uFrost * 0.7)) * (1.0 - Fi) : vec3(0.0);
+  {
+    vec3 r2 = reflect(rt, no), p2 = pe + r2 * max(-2.0 * dot(pe, r2), 0.0), n2 = normalize(p2);
+    vec3 o2 = refract(r2, -n2, 1.5); if (dot(o2, o2) < 0.01) o2 = reflect(r2, -n2);
+    float L2 = length(p2 - pe), a2 = (1.0 - fres(r2, n2, 1.5)) * Fi;
+    // the core and threads block some of the bounced light; the glass tint colors it
+    bg += behind(uCenter + uRot * (p2 * uR), normalize(uRot * o2)) * a2 * exp(-uTintAbs * L2) * mix(1.0, 0.35, uCore * step(0.5, float(uStyle)));
+  }
+  bg = mix(bg, uSkyC * 0.5 + uFloorA * 0.5, uFrost * 0.7);
+  vec3 fp = pe + uLo; float fg = exp(-dot(fp, fp) * 4.5);
+  bg += uFocus * fg * 1.1; acc *= 1.0 + 0.6 * fg;
+  // The surface: reflections of the studio and the key light
+  vec3 nw = normalize(uRot * n), vw = normalize(uRot * rd), rw = reflect(vw, nw);
+  float rough = mix(0.02, 0.5, uFrost);
+  vec3 env = textureCubeUV(envMap, er(rw), rough).rgb * uEnvI;
+  vec3 swp = rw.y < 0.0 ? mix(uFloorA * (uFloorK + 0.5), uSkyC, smoothstep(-0.45, 0.0, rw.y)) : uSkyC;
+  env = mix(env, swp + env * smoothstep(0.5, 2.5, dot(env, vec3(0.2126, 0.7152, 0.0722))), 0.55);
+  float F = fres(rd, n, 1.0 / 1.5);
+  float ks = max(dot(rw, uLw), 0.0);
+  vec3 refl = env + vec3(1.0) * uGlint * (pow(ks, mix(1500.0, 40.0, uFrost)) * mix(60.0, 1.5, uFrost) + pow(ks, 50.0) * 0.5);
+  refl *= mix(1.0, spotF(uCenter.xz), 0.5);
+  // A broad, dim reflection of the room's ceiling: on the light table it wraps gloss over the top of the ball,
+  // so even a dense, opaque marble reads as polished glass rather than a painted ball
+  refl += uTopG * vec3(0.95, 0.96, 1.0) * (0.25 * smoothstep(0.3, 0.8, rw.y) + smoothstep(0.84, 0.95, rw.y));   // dim room above, a soft round panel straight overhead
+  if (uIrid > 0.0) {   // an oily rainbow film on the surface, its colors shifting with the angle
+    float ph = 2.2 * (1.0 - cosi) + 1.4 * vn(n * 2.5 + uSeedOff);
+    vec3 film = 0.55 + 0.45 * cos(6.28318 * (ph + vec3(0.0, 0.33, 0.67)));
+    refl = mix(refl, refl * film * 1.5 + film * 0.35, uIrid);
+  }
+  vec3 surf = uFrost * 0.35 * (uMilkC * 0.5 + 0.5) * (0.35 + 0.65 * max(dot(nw, uLw), 0.0));
+  // Pontil marks: the two small rough spots where the marble was cut from the rod, at the ends of its twist
+  float pole = uPon * smoothstep(0.975, 0.988, abs(n.y));
+  surf += pole * 0.4 * (0.6 + 0.4 * vn(n * 90.0)) * (0.5 + 0.5 * max(dot(nw, uLw), 0.0));
+  refl *= 1.0 - 0.75 * pole;
+  vec3 inner = acc + surf;
+  vec3 col = refl * F + (1.0 - F) * (inner + T * bg);
+  // Against a light backdrop the very edge of a real marble shows as a fine dark line (light there glances
+  // off inside instead of coming through), which keeps its outline crisp on white
+  col *= 1.0 - 0.42 * pow(1.0 - cosi, 6.0) * smoothstep(0.4, 0.8, dot(uSkyC, vec3(0.2126, 0.7152, 0.0722)));
+  float alpha = 1.0;
+  if (uClr > 0.5) {
+    vec3 c0 = refl * F + (1.0 - F) * inner;
+    alpha = clamp(1.0 - (1.0 - F) * dot(T, vec3(1.0 / 3.0)) * (1.0 - 0.6 * uFrost), 0.0, 1.0);
+    alpha = max(alpha, clamp(max(c0.r, max(c0.g, c0.b)), 0.0, 1.0));
+    col = alpha > 0.002 ? c0 / alpha : vec3(0.0);
+  }
+  gl_FragColor = vec4(col, alpha);
+  #include <tonemapping_fragment>
+  #include <encodings_fragment>
+  gl_FragColor.rgb *= gl_FragColor.a;
+}`;
+// The marble's floor light: tinted shade with a bright spot where the ball focuses the light, as a lens does
+const mcVert = `precision highp float; attribute vec3 position; attribute vec3 normal;
+uniform mat4 modelMatrix; uniform vec3 uL; uniform vec3 uBox; varying float vNL;
+void main() {
+  vec4 w = modelMatrix * vec4(position, 1.0); vec3 p = w.xyz - uL * (w.y / uL.y);
+  vNL = abs(dot(normalize(mat3(modelMatrix) * normal), uL));
+  gl_Position = vec4((p.x - uBox.x) / uBox.z, (p.z - uBox.y) / uBox.z, 0.0, 1.0);
+}`;
+// A glass ball is a strong lens (focus about 1.5 radii from its center). Light through it gathers into a
+// bright spot inside its shadow: tight and hot when the floor is near the focus, wider when the light is
+// low and the floor is far past it. uLens: x = the spot's size (in ball radii), y = its brightness, set so
+// the spot holds all the light that went through the ball. The shadow's edge stays dark: light that grazes
+// the ball reflects away instead of passing through.
+const uLens = {value:new THREE.Vector2(.2, 20)}, uShade = {value:new THREE.Vector2(1, 1)};   // x: shadow density, y: lens spot strength
+const mcFrag = `precision highp float; uniform vec3 uTc; uniform float uOp; uniform vec2 uLens, uShade; varying float vNL;
+void main() {
+  float q = 1.0 - vNL * vNL;   // where this point lands, as (distance from the shadow's center / radius)^2
+  float f = uLens.y * (0.8 * exp(-q / (uLens.x * uLens.x)) + 0.05 * exp(-q / (4.0 * uLens.x * uLens.x)));   // a hot core and a faint halo
+  // Clear glass lets most light through: its shadow is pale and tinted inside, with a darker ring near the
+  // edge (where light glances off the ball instead of passing through) around the bright focused spot
+  float clearT = 0.12 + 0.3 * (1.0 - smoothstep(0.5, 1.0, q));
+  vec3 T = uTc * mix(clearT + f * uShade.y, 0.08, uOp);
+  T = mix(vec3(1.0), T, uShade.x);
+  gl_FragColor = vec4(sqrt(max(T, vec3(0.0))), 1.0);
+}`;
+const M3 = new THREE.Matrix3();
+function makeMarble(group) {
+  const U = {uCam:{value:new THREE.Vector3()}, uRot:{value:new THREE.Matrix3()}, uLo:{value:new THREE.Vector3()}, uCenter:{value:new THREE.Vector3()}, uR:{value:1},
+    uStyle:{value:2}, uBub:{value:0}, uPon:{value:0}, uBands:{value:5}, uTwist:{value:0}, uWidth:{value:.5}, uCore:{value:.7}, uSoft:{value:.3}, uSpark:{value:0}, uMilk:{value:0}, uFrost:{value:0}, uSteps:{value:72},
+    uC1:{value:new THREE.Color()}, uC2:{value:new THREE.Color()}, uC3:{value:new THREE.Color()}, uTintAbs:{value:new THREE.Vector3()}, uMilkC:{value:new THREE.Color()},
+    uSeedOff:{value:new THREE.Vector3()}, uFocus:{value:new THREE.Color()}, uGlow:{value:new THREE.Color()}, uIrid:{value:0}, ...MU};
+  const mm = new THREE.Mesh(SPHERE, new THREE.ShaderMaterial({uniforms:U, vertexShader:mVert, fragmentShader:mFrag, defines:envDefs(), fog:false}));
+  mm.visible = false; group.add(mm);
+  mm.onBeforeRender = (rr, sc, cam) => {
+    const rad = U.uR.value;
+    U.uRot.value.setFromMatrix4(mm.matrixWorld).multiplyScalar(1 / rad);
+    U.uCam.value.copy(cam.position); mm.worldToLocal(U.uCam.value);
+    mm.getWorldPosition(U.uCenter.value);
+    U.uLo.value.copy(MU.uLw.value).applyMatrix3(M3.copy(U.uRot.value).transpose());
+  };
+  const cU = {uL, uBox, uLens, uShade, uTc:{value:new THREE.Color(1, 1, 1)}, uOp:{value:0}};
+  const cm = new THREE.Mesh(SPHERE, new THREE.RawShaderMaterial({uniforms:cU, vertexShader:mcVert, fragmentShader:mcFrag, side:THREE.DoubleSide, depthTest:false, depthWrite:false,
+    blending:THREE.CustomBlending, blendEquation:THREE.AddEquation, blendSrc:THREE.DstColorFactor, blendDst:THREE.ZeroFactor}));
+  cm.frustumCulled = false; cm.visible = false; cScene.add(cm);
+  return {mm, mU:U, mcMesh:cm, mcU:cU};
+}
+// How much each style fills the ball with color (for its floor light)
+const MCOV = {clear:0, cat:.2, swirl:.35, onion:.95, ribbon:.3, crackle:.25, nebula:.45, latt:.3, lutz:.4, stripe:1, slag:.5, agate:1, sulphide:.3};
+const WHITE = new THREE.Color(1, 1, 1);
+function setMarble(r, p, lv) {
+  const U = r.mU, rad = p.mDiam / 2;
+  r.mm.scale.setScalar(rad); r.mm.position.set(0, rad, 0);
+  r.mm.rotation.set(p.tilt * DEG, p.turn * DEG, 0, 'YXZ');
+  r.mcMesh.scale.setScalar(rad); r.mcMesh.position.set(+p.x, +p.lift + rad, +p.z);
+  U.uR.value = rad;
+  U.uStyle.value = MSTY.indexOf(p.mStyle);
+  U.uBands.value = +p.mBands; U.uTwist.value = +p.mTwist; U.uWidth.value = +p.mWidth; U.uCore.value = +p.mCore;
+  U.uBub.value = +p.mBubble; U.uPon.value = p.mPontil ? 1 : 0;
+  U.uSoft.value = +p.mSoft; U.uSpark.value = +p.mSpark; U.uMilk.value = +p.mMilk; U.uFrost.value = +p.mFrost;
+  const c1 = lin(p.mC1), c2 = lin(p.mC2), c3 = lin(p.mC3), g = lin(p.mGlass);
+  U.uC1.value.copy(c1); U.uC2.value.copy(c2); U.uC3.value.copy(c3);
+  const k = p.mTint * 1.6;
+  U.uTintAbs.value.set(-Math.log(Math.max(g.r, .02)) * k, -Math.log(Math.max(g.g, .02)) * k, -Math.log(Math.max(g.b, .02)) * k);
+  U.uMilkC.value.copy(g).lerp(WHITE, .65);
+  // colored glass glows where the ball gathers the light; clear glass hardly at all
+  const sat = Math.max(g.r, g.g, g.b) - Math.min(g.r, g.g, g.b);
+  U.uGlow.value.copy(g).multiplyScalar(3.2 * sat * Math.min(1, p.mTint * 2) * (1 - p.mFrost * .5) / Math.max(g.r, g.g, g.b, .05));
+  const rnd = mulberry(+p.seed || 1); U.uSeedOff.value.set(rnd() * 50, rnd() * 50, rnd() * 50);
+  U.uSteps.value = {lo:36, fast:40, full:80, hq:160}[lv] || 80;
+  // Light through the ball: the glass color, then the colors inside by how much they fill it
+  const tint = new THREE.Color(Math.pow(g.r, k * 1.6), Math.pow(g.g, k * 1.6), Math.pow(g.b, k * 1.6));
+  const avg = c1.clone().add(c2).add(c3).multiplyScalar(1 / 3), cov = MCOV[p.mStyle] * (.5 + .5 * p.mCore);
+  const tc = WHITE.clone().lerp(avg, cov).multiply(tint).lerp(U.uMilkC.value, p.mMilk * .5);
+  r.mcU.uTc.value.copy(tc);
+  U.uIrid.value = +p.mIrid || 0;
+  r.mcU.uOp.value = clamp(Math.max(p.mStyle === 'onion' ? .85 * p.mCore : p.mStyle === 'stripe' ? 1 : p.mStyle === 'agate' ? .6 + .4 * p.mCore : cov * .4, p.mMilk * .8, p.mFrost * .85), 0, 1);
+  U.uFocus.value.copy(tint).lerp(avg, cov * .5).multiplyScalar(1 - r.mcU.uOp.value);
+}
+
+// ---------- The marble ----------
+const RAD = 1.25;   // a 2.5 cm marble
+const group = new THREE.Group(); scene.add(group);
+const M = makeMarble(group);
+M.mm.visible = M.mcMesh.visible = true;
+// ---------- The pedestal: a short turned stand with a cup that cradles the marble ----------
+// Proportions follow display stands for real marbles: about one marble tall, a foot narrower than the
+// marble, a sturdy stem with a ring, and a cup whose rim rises around the marble's base so it plainly sits in it.
+const PED_LIFT = 2.6;          // the marble's bottom above the floor, about one marble diameter
+const CUP_R = .74;             // the cup's rim radius
+const pedGeo = (() => {
+  const Y = PED_LIFT, sph = r => Y + RAD - Math.sqrt(RAD * RAD - r * r);   // the marble's surface above radius r
+  const p = [[0, 0], [.8, 0], [.84, .02], [.86, .06], [.84, .1], [.76, .13], [.5, .17], [.3, .23], [.2, .32], [.16, .45],
+    [.14, .8], [.13, Y - .9], [.14, Y - .72],
+    [.2, Y - .66], [.22, Y - .6], [.2, Y - .54], [.14, Y - .5],                     // the ring partway up the stem
+    [.13, Y - .42], [.17, Y - .28], [.28, Y - .16], [.44, Y - .06], [.6, Y + .04], [.71, Y + .14],
+    [CUP_R + .03, sph(CUP_R) + .04], [CUP_R + .01, sph(CUP_R) + .07], [CUP_R - .03, sph(CUP_R) + .06]];   // the rounded lip
+  for (let r = CUP_R - .06; r > 0; r -= .06) p.push([r, sph(r) - .004]);           // the cup's inside, just under the marble
+  p.push([0, Y - .004]);
+  const g = new THREE.LatheGeometry(p.map(([x, y]) => new THREE.Vector2(x, y)), 128);
+  // space the texture evenly along the profile (by length, not by point), so the brushed grain is even
+  const arc = [0]; for (let j = 1; j < p.length; j++) arc.push(arc[j - 1] + Math.hypot(p[j][0] - p[j - 1][0], p[j][1] - p[j - 1][1]));
+  const uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setY(k, arc[k % p.length] / arc[p.length - 1]);
+  return g;
+})();
+// Brushed metal: fine grooves running around the stand, as left by turning it on a lathe. A strip of
+// streaks, each line a slightly different roughness and depth, used for both roughness and bump.
+const BRUSH = (() => {
+  const W = 8, H = 2048, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d'), im = x.createImageData(W, H);
+  let v = .8;
+  for (let y = 0; y < H; y++) {
+    v = v * .55 + (.62 + Math.random() * .38) * .45;                    // streaks a few pixels wide, not pure noise
+    const s = Math.random() < .015 ? .35 : 0;                           // the odd deeper scratch
+    const g = Math.round(255 * Math.max(0, v - s));
+    for (let i = 0; i < W; i++) { const o = (y * W + i) * 4; im.data[o] = im.data[o + 1] = im.data[o + 2] = g; im.data[o + 3] = 255; }
+  }
+  x.putImageData(im, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 3); t.anisotropy = 8;
+  return t;
+})();
+// Metals are polished so they mirror the studio; the glass one is real glass (light passes through it)
+// except on phones, where a lighter smoky glass stands in for it
+let pedEK = 1;   // the stand's reflection strength for the current light
+const FINISH = {brass:{c:'#c9a253', m:1, r:.5, br:1}, silver:{c:'#b9bcc2', m:1, r:.46, br:1, ek:.75}, black:{c:'#141416', m:0, r:.12, cc:1}, glass:{c:'#eef5f1', m:0, r:.03}};
+const pedMat = new THREE.MeshPhysicalMaterial({envMapIntensity:1.5});
+const ped = new THREE.Mesh(pedGeo, pedMat); scene.add(ped);
+// its shadow on the floor, drawn into the floor-light pass along the key light like the marble's
+const pedSh = new THREE.Mesh(pedGeo, new THREE.RawShaderMaterial({uniforms:{uL, uBox, uK:{value:.12}}, vertexShader:mcVert, side:THREE.DoubleSide, depthTest:false, depthWrite:false,
+  fragmentShader:`precision highp float; uniform float uK; varying float vNL; void main() { gl_FragColor = vec4(vec3(uK), 1.0); }`,
+  blending:THREE.CustomBlending, blendEquation:THREE.AddEquation, blendSrc:THREE.DstColorFactor, blendDst:THREE.ZeroFactor}));
+pedSh.frustumCulled = false; cScene.add(pedSh);
+const onPed = () => S.stand === 'pedestal';
+// the stand's cast shadow: glass lets most light through; on the light table the light comes from below, so
+// there is no cast shadow at all, only the soft contact shading under the foot
+const pedK = () => S.lightMode === 'table' ? .94 : S.standFin === 'glass' ? .55 : .12;
+const lift = () => onPed() ? PED_LIFT : 0;
+function setStand() {
+  ped.visible = pedSh.visible = onPed();
+  const f = FINISH[S.standFin] || FINISH.brass;
+  const glass = S.standFin === 'glass', real = glass && !MOBILE && !LITE;
+  pedMat.color.copy(lin(glass && !real ? '#2a3033' : f.c)); pedMat.metalness = f.m; pedMat.roughness = f.r;
+  pedMat.clearcoat = f.cc || 0; pedMat.clearcoatRoughness = .05;
+  pedMat.roughnessMap = pedMat.bumpMap = f.br ? BRUSH : null; pedMat.bumpScale = .012;   // metals are brushed
+  pedMat.transmission = real ? 1 : 0; pedMat.thickness = real ? .5 : 0; pedMat.ior = 1.5;
+  // real glass has a faint green-gray body, deepest where it is thickest, so the stand reads as glass, not air
+  pedMat.attenuationColor.set(real ? '#b9d2c6' : '#ffffff'); pedMat.attenuationDistance = real ? (S.lightMode === 'tent' ? .7 : 2.5) : Infinity;
+  // a thin dark film at the glazing angle keeps the glass stand's outline visible even against a pale tent
+  pedMat.sheen = real ? 1 : 0; pedMat.sheenColor.set(real ? '#203a30' : '#000000'); pedMat.sheenRoughness = .35;
+
+  pedMat.transparent = glass && !real; pedMat.opacity = glass && !real ? .3 : 1;
+  pedMat.envMapIntensity = glass ? 2.2 : (f.br ? 1.05 : 1.5) * (f.ek || 1) * pedEK; pedMat.needsUpdate = true;
+  pedSh.material.uniforms.uK.value = pedK();
+  group.position.y = lift();
+}
+// the marble sits tipped back a little, so its pole (where twisted bands gather to a point) isn't aimed at you
+const TILT = -26;
+const piece = () => ({...S, mDiam:RAD * 2, tilt:TILT, turn:S.roll, x:0, z:0, lift:lift()});
+
+// Light through the marble onto the floor, and the dark line where it touches
+function blur(src, n, a, b, px) {
+  for (let k = 0; k < n; k++) {
+    bU.tMap.value = k ? a.texture : src.texture; bU.uDir.value.set(px, 0); renderer.setRenderTarget(b); renderer.render(qScene, qCam);
+    bU.tMap.value = b.texture; bU.uDir.value.set(0, px); renderer.setRenderTarget(a); renderer.render(qScene, qCam);
+  }
+}
+// How soft the marble's shadow is under each light: big sources give soft edges
+const SHBLUR = {soft:3.2, tent:9, table:2.4, room:1.6};
+// Shadow density and lens spot strength: a tent wraps light all round, so only a pale shadow and a faint spot
+const SHADE = {soft:[.85, 1], tent:[.38, .18], table:[.14, .7], room:[.95, 1]};
+function floorLight() {
+  scene.updateMatrixWorld();
+  const L = uL.value.copy(key.position).normalize(), sx = L.x / L.y, sz = L.z / L.y, ym = lift() + RAD * 2;
+  uBox.value.set(-sx * ym * .5, -sz * ym * .5, RAD * 1.15 + Math.hypot(sx, sz) * ym * .5 + 2);
+  const pc = renderer.getClearColor(new THREE.Color()), pa = renderer.getClearAlpha();
+  renderer.setClearColor(0xffffff, 1); renderer.setRenderTarget(rtA); renderer.render(cScene, qCam);
+  {   // many small blur passes rather than a few wide ones, so a soft shadow has no ghost edges
+    const n = {soft:6, tent:14, table:8, room:2}[S.lightMode];
+    blur(rtA, n, rtA, rtB, SHBLUR[S.lightMode] * Math.sqrt(2 / n) / CR);
+  }
+  uAoBox.value.set(0, 0, RAD * 1.35 + 3);
+  renderer.setClearColor(0x000000, 1);
+  // (a glass foot lets you see the floor under it, so it leaves out the dark contact line there)
+  const pv = pedSh.visible; if (S.standFin === 'glass') pedSh.visible = false;
+  cScene.overrideMaterial = aoMat; renderer.setRenderTarget(rtAo); renderer.render(cScene, qCam); cScene.overrideMaterial = null;
+  pedSh.visible = pv;
+  blur(rtAo, 2, rtAo, rtAo2, 1.2 / AR);
+  renderer.setRenderTarget(null); renderer.setClearColor(pc, pa);
+}
+
+// The light table, softened: instead of a hard-edged white panel on black, a round pool of light that
+// fades smoothly into a dark warm gray, so the glow reads as light rather than as a white object.
+const GLOW_R = 11;   // the radius of the table's pool of light (the soft table itself is shared with Glass Form Studio)
+function look() {
+  const lm = S.lightMode, table = lm === 'table', tent = lm === 'tent';
+  const env = envFor(lm);
+  if (scene.environment !== env) { scene.environment = env; MU.envMap.value = env; }
+  const dark = S.back === 'dark' || table, white = S.back === 'white' && !table;
+  view.classList.toggle('dark', dark);
+  const sky = lin(table ? TABLE_SKY : dark ? '#161617' : white ? '#f7f6f3' : tent ? '#f4f2ee' : '#cfcac2').multiplyScalar(1 - .8 * S.spot);
+  // the stand keeps the softbox studio's reflections under the table light, so polished metal stays clean
+  const pe = table ? envFor('soft') : null; if (pedMat.envMap !== pe) { pedMat.envMap = pe; pedMat.needsUpdate = true; }
+  // on the dark table, a full-strength softbox reflection makes metal look like bright plastic; dim it so the
+  // brass keeps the contrast of polished metal in a dim room
+  pedSh.material.uniforms.uK.value = pedK();
+  // in the all-white tent there is nothing for clear glass to show, so the glass stand takes a deeper tint there
+  if (S.standFin === 'glass' && pedMat.transmission > 0) pedMat.attenuationDistance = tent ? .7 : 2.5;
+  pedEK = table ? .55 : 1; if (S.standFin !== 'glass') { const f = FINISH[S.standFin] || FINISH.brass; pedMat.envMapIntensity = (f.br ? 1.05 : 1.5) * (f.ek || 1) * pedEK; }
+  // A soft horizon: the backdrop sits a little darker than the lit floor, and the floor stays visible far
+  // out before it fades, so the room has a gentle horizon that a clear marble shows upside down
+  const hz = table ? 1 : dark ? .75 : white ? .82 : tent ? .84 : .7;
+  sky.multiplyScalar(hz);
+  scene.fog.near = table ? 250 : 700; scene.fog.far = table ? 1500 : 4500; MU.uFogR.value.set(scene.fog.near, scene.fog.far);
+  skyMat.color = table ? new THREE.Color(1, 1, 1).multiplyScalar(1 - .8 * S.spot) : sky; scene.fog.color = sky;
+  if ((skyMat.map === SKY_GRAD) !== table) { skyMat.map = table ? SKY_GRAD : null; skyMat.needsUpdate = true; }
+  floorMat.color = lin(table ? TABLE_FLOOR : dark ? '#1e1e20' : white ? '#f3f2ef' : '#ddd9d1');
+  key.intensity = table ? .3 : lm === 'soft' ? .8 : tent ? .35 : 1;
+  hemi.color.set(table ? 0x202024 : 0xffffff); hemi.groundColor.set(table ? 0xffffff : 0x8a857c);
+  hemi.intensity = table ? 1.1 : lm === 'soft' ? .32 : .25;
+  MU.uGlint.value = lm === 'room' ? 1 : table && S.hilite ? .15 : 0;
+  MU.uEnvI.value = lm === 'room' ? .85 : table ? .7 : 1;
+  // Highlights (off unless chosen): a soft overhead reflection and the key light's glint on the marble
+  MU.uTopG.value = S.hilite ? (table ? 11 : 4) : 0;
+  const dk = lm === 'soft' ? DIFFK : tent ? .45 : 1;
+  floorMat.envMapIntensity = tent ? .62 : .4 * dk;
+  const a = S.light * DEG, e = S.lightH * DEG;
+  // turn the studio so its key softbox (built at about 163 degrees) sits at the light angle
+  const ra = -(a - 162.6 * DEG); MU.uEnvR.value.set(Math.cos(ra), Math.sin(ra));
+  uShade.value.set(...SHADE[lm]);
+  {   // the lens spot: the floor is 1/sin(e) radii from the ball's center along the light
+    const sR = (lift() + RAD) / (RAD * Math.sin(e)), k = Math.min(1, Math.max(.06, Math.abs(sR - 1.42) * .45));
+    uLens.value.set(k, Math.min(25, .85 / (k * k)));
+  }
+  key.position.set(Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)).multiplyScalar(165);
+  floorU.uStr.value = table ? .22 : .8;   // lit from below, the table shows only a faint, tight trace under the marble
+  floorU.uGlow.value = dark && !table ? .35 : 0;
+  floorU.uAo.value = 1;
+  SPOT.value.set(0, 0, 5.5); SPOTON.value = +S.spot;
+  MU.uLw.value.copy(key.position).normalize();
+  MU.uSkyC.value.copy(sky); MU.uFloorA.value.copy(floorMat.color); MU.uFloorK.value = Math.sin(e);
+  tab.visible = false; floorU.uTabE.value.set(0, 0, GLOW_R, table ? 2.3 * GLOW_K * TAB_E : 0);   // the floor draws the glow itself, under the contact shadow
+  MU.uTab.value.set(0, 0, GLOW_R, table ? 2 + 1.45 * GLOW_K : 0);   // brighter pool, seen through the glass too
+  MU.uFloorY.value = 0; MU.uPed.value = 0; MU.uCauF.value = floorU.uStr.value; MU.uCauP.value = .8;
+  floorLight();
+  dirty = true;
+}
+let dirty = true;
+let standWas = null;
+function update() {
+  setStand(); setMarble(M, piece(), LV); look();
+  const k = S.stand + S.standFin; if (k !== standWas) { const first = standWas === null; standWas = k; if (!first || onPed()) frame(); }
+}
+
+// ---------- Camera: orbit around the marble ----------
+const orb = {theta:.3, phi:1.1, r:10.5, target:new THREE.Vector3(0, RAD * .9, 0)};
+// Frame the marble, or the marble and its pedestal together
+let baseR = 10.5;
+// on the pedestal the view fits the whole stand, aimed a little above its middle so the marble stays large (about 35% of the frame)
+function frame() { const top = lift() + RAD * 2; orb.target.y = onPed() ? top * .5 : RAD * .9; baseR = onPed() ? top * 2.85 : 8.8; orb.r = clamp(baseR * Math.max(1, 1.1 / camera.aspect), 4.5, 60); place(); }
+function place() {
+  orb.phi = clamp(orb.phi, .2, 1.52); orb.r = clamp(orb.r, 4.5, 60);
+  const sp = Math.sin(orb.phi);
+  camera.position.set(sp * Math.sin(orb.theta), Math.cos(orb.phi), sp * Math.cos(orb.theta)).multiplyScalar(orb.r).add(orb.target);
+  camera.lookAt(orb.target); dirty = true;
+}
+const ptrs = new Map(), pt = {x:0, y:0}; let pinch = 0;
+canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY}); pt.x = e.clientX; pt.y = e.clientY; view.style.cursor = 'grabbing'; });
+canvas.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return;
+  ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if (ptrs.size === 1) { const k = 3 / Math.max(300, canvas.clientHeight); orb.theta -= (e.clientX - pt.x) * k; orb.phi -= (e.clientY - pt.y) * k; }
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) orb.r *= pinch / d; pinch = d; }
+  pt.x = e.clientX; pt.y = e.clientY; place();
+});
+const up = e => { ptrs.delete(e.pointerId); pinch = 0; view.style.cursor = ''; };
+canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+// Scroll zooms, except in the stacked layout, where scrolling over the marble scrolls the page
+// (pinch, or Ctrl/Cmd and scroll, still zooms there)
+const stacked = matchMedia('(max-width:900px)');
+canvas.addEventListener('wheel', e => {
+  if (stacked.matches && !e.ctrlKey && !e.metaKey) return;
+  e.preventDefault(); orb.r *= Math.exp(e.deltaY * .0015); place();
+}, {passive:false});
+
+const onSize = () => {
+  const w = view.clientWidth, h = view.clientHeight; if (!w || !h || busy) return;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  orb.r = clamp(baseR * Math.max(1, 1.1 / camera.aspect), 4.5, 60); place();
+};
+if (window.ResizeObserver) new ResizeObserver(onSize).observe(view); else { addEventListener('resize', onSize); onSize(); }
+
+
+// Refine while still: once the view stops moving, render again with the camera nudged by a fraction of a
+// pixel and the marble traced in fine steps, and average the passes before tone mapping. Edges, highlights
+// and the bands inside come out clean, without grain or stair steps.
+const REF_N = MOBILE ? 12 : 24, rtJ = new THREE.WebGLRenderTarget(1, 1, {type:HFT}), rtSum = new THREE.WebGLRenderTarget(1, 1, {type:HFT, depthBuffer:false});
+const shU = {tMap:{value:null}, uScale:{value:1}};
+const shQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({uniforms:shU, depthTest:false, depthWrite:false,
+  vertexShader:`varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
+  fragmentShader:`uniform sampler2D tMap; uniform float uScale; varying vec2 vUv;
+void main() { gl_FragColor = vec4(texture2D(tMap, vUv).rgb * uScale, 1.0);
+  #include <tonemapping_fragment>
+  #include <encodings_fragment>
+}`}));
+shQuad.frustumCulled = false;
+const shScene = new THREE.Scene(); shScene.add(shQuad);
+let refN = 0;
+function refine() {
+  const w = renderer.domElement.width, h = renderer.domElement.height;
+  if (rtJ.width !== w || rtJ.height !== h) { rtJ.setSize(w, h); rtSum.setSize(w, h); }
+  const pc = renderer.getClearColor(new THREE.Color()), pa = renderer.getClearAlpha();
+  if (refN === 1) { renderer.setRenderTarget(rtSum); renderer.setClearColor(0x000000, 1); renderer.clear(); renderer.setClearColor(pc, pa); }
+  const tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping;   // tone mapping happens once, on the average
+  camera.setViewOffset(w, h, halton(refN, 2) - .5, halton(refN, 3) - .5, w, h); MU.uJit.value = halton(refN, 5);
+  const st = M.mU.uSteps.value; M.mU.uSteps.value = Math.max(st, 192);
+  renderer.setRenderTarget(rtJ); renderer.render(scene, camera);
+  M.mU.uSteps.value = st; renderer.toneMapping = tm;
+  camera.clearViewOffset(); MU.uJit.value = 0;
+  renderer.autoClear = false; aU.tMap.value = rtJ.texture; aU.uScale.value = 1;
+  renderer.setRenderTarget(rtSum); renderer.render(aScene, qCam); renderer.autoClear = true;
+  refN++;
+  renderer.setRenderTarget(null);
+  // show the average only once there are enough passes; after a big change (a new style or preset) wait
+  // longer, so the picture appears already smooth instead of visibly sharpening
+  if (refN >= 3 && (!hold || refN > HOLD_N)) { hold = 0; shU.tMap.value = rtSum.texture; shU.uScale.value = 1 / (refN - 1); renderer.render(shScene, qCam); reveal(); }
+}
+
+let busy = false, last = 0, slow = 30, prT = 0, checked = false, frames = 0, slowN = 0;
+let jitN = 0;
+// Smooth arrival: the first picture and any big change are shown only once a few smoothing passes are done
+let hold = 0, smoothNext = false;
+const HOLD_N = Math.min(REF_N - 1, MOBILE ? 6 : 10);
+const reveal = () => view.classList.remove('wait');
+setTimeout(reveal, 3500);   // never stay hidden, whatever happens
+(function loop(t) {
+  requestAnimationFrame(loop);
+  if (busy) return;
+  if (rolling) { const dt = last ? Math.min(t - last, 100) : 16; S.roll = (S.roll + dt * .02) % 360; M.mm.rotation.set(TILT * DEG, S.roll * DEG, 0, 'YXZ'); dirty = true; }
+  // Watch the frame rate while things move; if it drags, render fewer pixels (and then take fewer steps
+  // through the glass). Gaps from a hidden or background page are not slowness, so they are ignored.
+  // The moment the marble is still again, full quality comes back for the settled picture.
+  const moving = rolling || ptrs.size;
+  if (moving && last && t - last < 250 && !document.hidden) {
+    slow = slow * .9 + (t - last) * .1;
+    // Fewer steps through the glass hardly shows now that cane edges are measured exactly, so that comes
+    // first; resolution is trimmed only after, a little at a time, and stays sharp on high-density screens
+    if (slow > 40 && t - prT > 1000) {
+      const prMin = MOBILE ? 1 : Math.min(PR0, 1.25);
+      if (LV === 'full') { LV = 'fast'; setMarble(M, piece(), LV); }
+      else if (pr > Math.max(prMin, PR0 - .5)) { pr = Math.max(prMin, PR0 - .5, pr - .25); renderer.setPixelRatio(pr); renderer.setSize(view.clientWidth, view.clientHeight, false); }
+      else if (LV !== 'lo') { LV = 'lo'; setMarble(M, piece(), LV); }
+      else if (pr > prMin) { pr = Math.max(prMin, pr - .25); renderer.setPixelRatio(pr); renderer.setSize(view.clientWidth, view.clientHeight, false); }
+      prT = t; slow = 30; dirty = true;
+    }
+  }
+  if (!moving && (pr !== PR0 || LV !== LV0)) {
+    pr = PR0; LV = LV0; renderer.setPixelRatio(pr); renderer.setSize(view.clientWidth, view.clientHeight, false);
+    setMarble(M, piece(), LV); slow = 30; dirty = true;
+  }
+  last = t;
+  if (!dirty) { if (CAN_REFINE && refN > 0 && refN < REF_N && !rolling && !ptrs.size) refine(); return; }
+  if (smoothNext && checked && CAN_REFINE && !moving) { smoothNext = false; dirty = false; refN = 1; hold = 1; return; }   // keep the old picture until the new one is smooth
+  smoothNext = false; hold = 0;
+  const t0 = performance.now();
+  // a new noise offset each moving frame, so the sampling pattern flickers as fine grain instead of a fixed weave
+  jitN = (jitN + .618034) % 1; MU.uJit.value = jitN;
+  renderer.render(scene, camera); dirty = false; refN = 1;
+  if (moving) reveal();
+  if (!checked) {   // the first frame: did the marble's shader build on this device?
+    checked = true; if (CAN_REFINE) hold = 1; else reveal();
+    const pg = renderer.properties.get(M.mm.material).currentProgram;
+    if (pg && pg.diagnostics && pg.diagnostics.runnable === false) { busy = true; try { sessionStorage.setItem('marble-lite', '2'); } catch (e) {} noGL("This device's graphics can't draw the glass, so this is a still picture. Colors and presets still work."); wireStill(); sync(); return; }
+  }
+  // Very slow frames on a weak device: switch to the light mode on the spot
+  // (for the first few frames, wait for the GPU to finish, so the time measured is the real drawing time)
+  if (!LITE && frames < 12 && !document.hidden) { frames++; renderer.getContext().finish(); const ms = performance.now() - t0; if (frames > 4 && ms > 110 && ++slowN >= 3) goLite(); }
+})(0);
+function goLite() {
+  LITE = 1; LV = LV0 = 'lo'; CAN_REFINE = false; pr = PR0 = 1; renderer.setPixelRatio(1);
+  renderer.setSize(view.clientWidth, view.clientHeight, false);
+  try { sessionStorage.setItem('marble-lite', '1'); } catch (e) {}
+  update(); toast('Switched to a lighter mode for this device.');
+}
+
+// ---------- Controls ----------
+const set = (o, keep) => { if ('mStyle' in o || Object.keys(o).length >= 3) smoothNext = true; Object.assign(S, o); sync(); update(); if (keep !== false) commit(); };
+for (const c of ALL) {
+  $(c.k).addEventListener('input', e => { S[c.k] = +e.target.value; $(c.k + 'o').textContent = c.f(S[c.k]); update(); });
+  $(c.k).addEventListener('change', commit);
+}
+for (const k of ['mC1', 'mC2', 'mC3', 'mGlass']) { $(k).addEventListener('input', e => { S[k] = e.target.value; update(); }); $(k).addEventListener('change', commit); }
+$('mPontil').onchange = e => set({mPontil:e.target.checked});
+$('hilite').onchange = e => set({hilite:e.target.checked});
+document.querySelectorAll('.pill').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (b) set({[b.dataset.k]:b.dataset.v}); }));
+// opening on a marble that matches a preset (as the first visit does): treat it as chosen from Start from
+{ const i = PRESETS.findIndex(([, v]) => Object.keys(v).every(k => S[k] === v[k])); if (i >= 0) { preOn = i; sync(); } }
+const setStyle = v => { preOn = -1; set({mStyle:v}); };
+$('styleSel').onchange = e => setStyle(e.target.value);
+const stepStyle = d => setStyle(MSTY[(MSTY.indexOf(S.mStyle) + d + MSTY.length) % MSTY.length]);
+$('prevSty').onclick = () => stepStyle(-1); $('nextSty').onclick = () => stepStyle(1);
+$('presets').onclick = e => { const b = e.target.closest('button'); if (b) { trayOn = -1; preOn = +b.dataset.i; showTray(); set({...LOOK, ...PRESETS[preOn][1]}); toast(PRESETS[preOn][0]); } };
+$('pals').onclick = e => { const b = e.target.closest('button'); if (!b) return; const [c1, c2, c3] = PALS[+b.dataset.i][1]; set({mC1:c1, mC2:c2, mC3:c3}); };
+function randomColors(rnd = Math.random) {
+  const h = rnd() * 360, s = .6 + rnd() * .35;
+  return {mC1:toHex(h, s, .42 + rnd() * .15), mC2:toHex(h + (rnd() < .5 ? 35 : 150) + rnd() * 20, s, .5 + rnd() * .15), mC3:rnd() < .5 ? '#f4f1ea' : toHex(h + 200, s * .8, .55)};
+}
+$('shuf').onclick = () => set(randomColors());
+// a glass tint: clear glass needs some tint to show its color, so a tint of nothing gets a little
+$('tints').onclick = e => { const b = e.target.closest('button'); if (b) set({mGlass:b.dataset.c, mTint:Math.max(+S.mTint, .25)}); };
+$('standBtn').onclick = () => set({stand:S.stand === 'pedestal' ? 'floor' : 'pedestal'});
+$('hiliteBtn').onclick = () => set({hilite:!S.hilite});
+$('reroll').onclick = () => set({seed:1 + Math.floor(Math.random() * 99999)});
+$('rand').onclick = () => {
+  const rnd = Math.random, pr0 = PRESETS[Math.floor(rnd() * PRESETS.length)][1], gl = GLASSES[Math.floor(rnd() * GLASSES.length)];
+  const m = {...LOOK, ...pr0, seed:1 + Math.floor(rnd() * 99999)};
+  if (pr0.mStyle === 'clear' || pr0.mStyle === 'crackle') { m.mGlass = gl; m.mC1 = m.mC2 = m.mC3 = '#ffffff'; if (pr0.mStyle === 'crackle') m.mC1 = m.mC3 = '#fff6d8'; }
+  else if (rnd() < .7) Object.assign(m, randomColors(rnd));
+  if (pr0.mStyle === 'swirl' && rnd() < .4) { m.mGlass = gl; m.mTint = .7; m.mC1 = m.mC2 = '#f4f1ea'; }
+  if (pr0.mStyle === 'cat') { m.mGlass = gl; m.mTint = .04 + rnd() * .08; }
+  m.mTwist = clamp(Math.round((m.mTwist + (rnd() - .5) * .6) * 20) / 20, -2, 2);
+  m.mBubble = rnd() < .3 ? Math.round(rnd() * 30) / 100 : m.mBubble;
+  trayOn = -1; preOn = -1; showTray(); set(m);
+};
+const jump = d => { hi = clamp(hi + d, 0, hist.length - 1); S = clean(JSON.parse(hist[hi])); preOn = -1; sync(); update(); persist(); };
+$('undo').onclick = () => jump(-1); $('redo').onclick = () => jump(1);
+// Play rolls the marble slowly in place; pause stops it where it is
+const setRoll = on => { rolling = on; sync(); if (!rolling) commit(); dirty = true; };
+$('play').onclick = () => setRoll(!rolling);
+addEventListener('keydown', e => {
+  if (e.target.closest('input, select, textarea')) return;
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); jump(e.shiftKey ? 1 : -1); return; }
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key;
+  if (k === ' ' && !e.target.closest('button')) { e.preventDefault(); setRoll(!rolling); }
+  else if (k === 'n' || k === 'N') $('rand').click();
+  else if (k === 'k' || k === 'K') $('keep').click();
+  else if (k === 'p' || k === 'P') $('standBtn').click();
+  else if (k === 'h' || k === 'H') $('hiliteBtn').click();
+  else if (k === 'c' || k === 'C') setPanel($('panel').hidden);
+  else if (k === 'f' || k === 'F') setFull(!document.body.classList.contains('fs'));
+  else if (k === 'Escape' && document.body.classList.contains('fs')) setFull(false);
+  else if (k === 'ArrowLeft') stepStyle(-1); else if (k === 'ArrowRight') stepStyle(1);
+});
+
+// Keep: a small picture of the marble goes into the tray
+$('keep').onclick = () => {
+  const v = new THREE.Vector3(0, RAD, 0).project(camera), w = canvas.width, h = canvas.height;
+  const cx = (v.x * .5 + .5) * w, cy = (-v.y * .5 + .5) * h;
+  const top = new THREE.Vector3(0, RAD * 2, 0).project(camera), rp = Math.abs((-top.y * .5 + .5) * h - cy);
+  const side = Math.max(40, rp * 2.6), c = document.createElement('canvas'); c.width = c.height = 128;
+  c.getContext('2d').drawImage(canvas, cx - side / 2, cy - side / 2, side, side, 0, 0, 128, 128);
+  tray.unshift({S:{...S}, img:c.toDataURL('image/jpeg', .85)}); tray = tray.slice(0, 40); trayOn = 0;
+  showTray(); persist(); toast('Kept. Your kept marbles are at the bottom of the controls.');
+  $('keep').classList.add('flash'); setTimeout(() => $('keep').classList.remove('flash'), 900);
+};
+$('keptClear').onclick = () => { tray = []; trayOn = -1; showTray(); persist(); };
+$('keptList').onclick = e => {
+  const x = e.target.closest('[data-x]'); if (x) { tray.splice(+x.dataset.x, 1); trayOn = -1; showTray(); persist(); return; }
+  const b = e.target.closest('[data-i]'); if (!b) return;
+  trayOn = +b.dataset.i; preOn = -1; showTray(); set(clean(tray[trayOn].S));
+};
+
+// PNG: render larger, refined, then offer the file
+let dl = null;
+if (window.claude && window.claude.use) window.claude.use('downloads').then(x => dl = x).catch(() => {});
+$('png').onclick = async () => {
+  busy = true; $('png').disabled = true;
+  const w = view.clientWidth, h = view.clientHeight, sc = Math.min(3, (MOBILE ? 1600 : 2400) / Math.max(w, h)), W = Math.round(w * sc), H = Math.round(h * sc);
+  let blob = null;
+  try {
+    renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+    setMarble(M, piece(), 'hq'); look();
+    renderer.render(scene, camera); refN = 1;
+    while (CAN_REFINE && refN < REF_N) refine();
+    blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+  } catch (err) { blob = null; }
+  renderer.setPixelRatio(pr); renderer.setSize(w, h, false); setMarble(M, piece(), LV);
+  busy = false; dirty = true; $('png').disabled = false; onSize();   // catch up with any resize that happened during the save
+  if (!blob) { toast("Couldn't make the image."); return; }
+  const filename = `marble-${S.mStyle}-${S.seed}.png`;
+  if (!dl) {   // a plain web page (not inside Claude): an ordinary browser download
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Saved the image'); return;
+  }
+  try { await dl.save({filename, data:blob}); toast('Saved the image'); }
+  catch (err) { if (!(err && (err.code === 'declined' || err.code === 'rate_limited'))) toast("Couldn't save the image."); }
+};
+
+// ---------- Start from: a small render of each preset, so the previews show the real patterns ----------
+// Drawn once, a moment after the page opens, at a low resolution; they replace the painted placeholder balls.
+let thumbsDone = false;
+function thumbs() {
+  if (thumbsDone) return; if (busy || rolling || ptrs.size) { setTimeout(thumbs, 1500); return; }
+  thumbsDone = true; busy = true;
+  const w = view.clientWidth, h = view.clientHeight, N = 256, O = 96;   // drawn large, then shrunk smoothly for clean edges on sharp screens
+  const cam = new THREE.PerspectiveCamera(30, 1, .1, 200), d = 5.1, el = 14 * DEG;
+  cam.position.set(0, RAD + d * Math.sin(el), d * Math.cos(el)); cam.lookAt(0, RAD, 0);
+  const c2 = document.createElement('canvas'); c2.width = c2.height = O; const x2 = c2.getContext('2d'); x2.imageSmoothingEnabled = true; x2.imageSmoothingQuality = 'high';
+  const c1 = document.createElement('canvas'); c1.width = c1.height = N / 2; const x1 = c1.getContext('2d'); x1.imageSmoothingQuality = 'high';
+  try {
+    renderer.setPixelRatio(1); renderer.setSize(N, N, false);
+    ped.visible = pedSh.visible = false; group.position.y = 0;
+    const btns = document.querySelectorAll('#presets button b');
+    PRESETS.forEach(([n, v], i) => {
+      setMarble(M, Object.assign({}, piece(), LOOK, v, {lift:0, turn:25, mDiam:RAD * 2}), 'full');
+      renderer.render(scene, cam);
+      x1.drawImage(canvas, 0, 0, N, N, 0, 0, N / 2, N / 2); x2.drawImage(c1, 0, 0, N / 2, N / 2, 0, 0, O, O);   // halve in steps, so every pixel is averaged
+      if (btns[i]) btns[i].style.background = `url(${c2.toDataURL('image/jpeg', .88)}) center/cover`;
+    });
+  } catch (e) {}
+  renderer.setPixelRatio(pr); renderer.setSize(w, h, false);
+  busy = false; update(); dirty = true; onSize();
+}
+setTimeout(thumbs, 1200);
+
+sync(); update(); place();
+}
+
+
+}
+</script>
+</body>
+</html>
