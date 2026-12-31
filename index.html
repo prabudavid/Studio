@@ -92,10 +92,10 @@
       </div>
     </a>
     <a class="card" href="marble-studio/index.html">
-      <img class="pv" src="marble-studio/preview.jpg" alt="" width="1600" height="1000" loading="lazy">
+      <video class="pv" src="marble-studio/preview.mp4" poster="marble-studio/preview.jpg" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
       <div class="body">
         <h2>Marble <span>Studio</span></h2>
-        <p>Design glass marbles: swirls, latticinio, onionskin, crackle, agate and more. Pick colors and glass, set one on a stand, roll it on a light table, and save it as a picture.</p>
+        <p>Design glass marbles: swirls, latticinio, onionskin, crackle, agate and more. Pick colors and glass, set one on a stand, roll it on a light table, and share it as a picture sized for posts or stories.</p>
         <span class="go">Open Marble Studio <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
       </div>
     </a>
@@ -133,7 +133,7 @@
   size(); window.addEventListener('resize', size);
   if (still) { for (let i = 0; i < 160; i++) step(); } else loop();
 })();
-// The Paper Cut, Morphogen and Snow Globe previews are looping clips; hold them on their first frame for people who prefer less motion.
+// The Paper Cut, Morphogen, Snow Globe and Marble previews are looping clips; hold them on their first frame for people who prefer less motion.
 (function () {
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   document.querySelectorAll('video.pv').forEach(v => { v.removeAttribute('autoplay'); v.pause(); });
