@@ -67,6 +67,29 @@ select{height:36px;min-width:150px;padding:0 30px 0 14px;border:1.25px solid var
 .pill{display:flex;border:1.25px solid var(--line);border-radius:22px;padding:3px;gap:2px}
 .pill button{height:32px;padding:0 11px;border-radius:16px;color:var(--mute);font-size:12.5px;white-space:nowrap;flex:1}
 .pill button[aria-checked=true]{background:var(--ink);color:var(--bg)}
+/* Save or share: a picture in a shape made for social posts */
+#share{position:fixed;inset:0;z-index:60;background:rgba(24,22,20,.42);display:grid;place-items:center;padding:16px}
+#share[hidden]{display:none}
+#share .box{background:var(--panel);border-radius:22px;width:min(440px,100%);max-height:calc(100svh - 32px);overflow:auto;display:flex;flex-direction:column;gap:14px;padding:16px 16px 18px;box-shadow:0 30px 60px -20px rgba(0,0,0,.35)}
+#share .hd{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#share h2{margin:0 0 0 4px;font:600 15px/1.2 Inter,system-ui,sans-serif}
+#share .hd .round{width:36px;height:36px}
+#shareFr{position:relative;background:#d6d1c9;border-radius:14px;height:min(44svh,400px);display:grid;place-items:center;overflow:hidden}
+#shareImg{display:block;max-width:calc(100% - 28px);max-height:calc(100% - 28px);border-radius:6px;box-shadow:0 10px 24px -12px rgba(0,0,0,.45);transition:opacity .25s}
+#shareFr.busy #shareImg{opacity:.35}
+#shareMsg{position:absolute;inset:auto 0 12px;text-align:center;font:500 12px/1 Inter,system-ui,sans-serif;color:var(--ink);opacity:0;transition:opacity .2s}
+#shareFr.busy #shareMsg{opacity:.75}
+.fmts{display:flex;border:1.25px solid var(--line);border-radius:22px;padding:3px;gap:2px}
+.fmts button{height:34px;padding:0 8px;border-radius:17px;color:var(--mute);font-size:12.5px;white-space:nowrap;flex:1}
+.fmts button span{opacity:.6;margin-left:4px}
+.fmts button[aria-checked=true]{background:var(--ink);color:var(--bg)}
+#share .acts{display:flex;gap:8px}
+#share .acts button{flex:1;height:46px;border-radius:23px;border:1.25px solid var(--line);font:500 14px/1 Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px}
+#share .acts button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#share .acts button[hidden]{display:none}
+#share .acts .pri{background:var(--ink);border-color:var(--ink);color:#fff}
+#share .acts button:disabled{opacity:.45}
+@media(max-width:680px){#share{place-items:end stretch;padding:0}#share .box{width:100%;border-radius:22px 22px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}#shareFr{height:min(50svh,440px)}}
 /* Start from: one row of marbles under the bar, scrolling sideways, fading at the ends */
 #startWrap{width:var(--dish);max-width:100%;display:flex;align-items:center;gap:6px;margin-top:12px}
 #startWrap .step{width:36px;height:36px;flex:none}#startWrap .step svg{width:16px;height:16px}#startWrap .step:disabled{opacity:.3;cursor:default}
@@ -80,7 +103,6 @@ select{height:36px;min-width:150px;padding:0 30px 0 14px;border:1.25px solid var
 .dots{display:grid;grid-template-columns:1fr 1fr;gap:2px;width:20px}
 .dots s{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}.dots s:last-child{grid-column:1/3;justify-self:center}
 #standBtn[aria-pressed=true]{background:#e9dcbc;border-color:#c9a24f;color:#7a5a17}
-#hiliteBtn[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
 .pop{position:absolute;left:min(232px,calc(100% - 300px));top:calc(100% + 10px);z-index:20;width:min(300px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 14px 14px;box-shadow:0 18px 40px -16px rgba(0,0,0,.35)}
 .pop[hidden]{display:none}
 .pop .pals{display:grid;grid-template-columns:repeat(7,1fr);gap:6px 5px}.pop .pals button{width:auto;height:22px}
@@ -156,10 +178,9 @@ body.fs.peek #bar{opacity:1;pointer-events:auto}
    </button>
    <button id="rand" class="round" type="button" aria-label="Surprise me: a new marble" title="Surprise me (N)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
    <button id="keep" class="round" type="button" aria-label="Keep this marble" title="Keep this marble (K)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg></button>
-   <button id="png" class="round" type="button" aria-label="Save a PNG image" title="Save a PNG image"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
+   <button id="png" class="round" type="button" aria-label="Save or share a picture" title="Save or share (S)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
    <button id="colorBtn" class="round" type="button" aria-expanded="false" aria-controls="colorPop" aria-label="Colors" title="Colors"><i class="dots"><s></s><s></s><s></s></i></button>
    <button id="standBtn" class="round" type="button" aria-pressed="false" aria-label="Brass pedestal" title="Brass pedestal (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6.5" r="3.5"/><path d="M9.5 10.5h5M12 10.5v7M7.5 20.5c0-1.6 2-2.6 4.5-2.6s4.5 1 4.5 2.6z"/></svg></button>
-   <button id="hiliteBtn" class="round" type="button" aria-pressed="false" aria-label="Highlights" title="Highlights (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c.6 4.3 2.2 5.9 6.5 6.5-4.3.6-5.9 2.2-6.5 6.5-.6-4.3-2.2-5.9-6.5-6.5 4.3-.6 5.9-2.2 6.5-6.5z"/><path d="M18.5 15.5v4M16.5 17.5h4"/></svg></button>
    <button id="panelBtn" class="round" type="button" aria-expanded="false" aria-controls="panel" aria-label="Show controls" title="Controls (C)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
    <span class="sp"></span>
    <div id="styles"><button id="prevSty" class="round step" type="button" aria-label="Previous style" title="Previous style (←)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -196,6 +217,21 @@ body.fs.peek #bar{opacity:1;pointer-events:auto}
   <section id="kept" class="sec" hidden aria-label="Kept marbles"><div class="hd"><b>Kept</b><span id="keptCount"></span><button id="keptClear" class="clr" type="button">Clear all</button></div><div id="keptList"></div></section>
  </aside>
 </main>
+<div id="share" hidden role="dialog" aria-modal="true" aria-labelledby="shareT">
+ <div class="box">
+  <div class="hd"><h2 id="shareT">Save or share</h2><button id="shareX" class="round" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="shareFr"><img id="shareImg" alt="Preview of your marble picture"><p id="shareMsg">Making the picture…</p></div>
+  <div class="fmts" id="fmts" role="radiogroup" aria-label="Picture shape">
+   <button type="button" role="radio" data-f="square" aria-checked="false">Post<span>1:1</span></button>
+   <button type="button" role="radio" data-f="portrait" aria-checked="true">Portrait<span>4:5</span></button>
+   <button type="button" role="radio" data-f="story" aria-checked="false">Story<span>9:16</span></button>
+  </div>
+  <div class="acts">
+   <button id="shareGo" class="pri" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M6 12v7h12v-7"/></svg>Share</button>
+   <button id="shareDl" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Save image</button>
+  </div>
+ </div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
 <script>
@@ -332,7 +368,7 @@ function sync() {
   $('styleSel').value = S.mStyle;
   $('backs').style.display = S.lightMode === 'table' ? 'none' : '';
   $('fins').style.display = S.stand === 'pedestal' ? '' : 'none';
-  $('standBtn').setAttribute('aria-pressed', S.stand === 'pedestal'); $('hiliteBtn').setAttribute('aria-pressed', !!S.hilite);
+  $('standBtn').setAttribute('aria-pressed', S.stand === 'pedestal');
   document.querySelectorAll('#tints button').forEach(b => b.setAttribute('aria-current', b.dataset.c === S.mGlass));
   $('colorBtn').querySelectorAll('s').forEach((d, i) => d.style.background = S[['mC1', 'mC2', 'mGlass'][i]]);
   document.querySelectorAll('#presets button').forEach(b => b.setAttribute('aria-current', +b.dataset.i === preOn));
@@ -383,7 +419,7 @@ let nogl = false;
 function noGL(msg) {
   nogl = true; document.body.classList.add('nogl');
   $('load').innerHTML = `<div style="width:100%"><div id="still"></div><p></p></div>`; $('load').querySelector('p').textContent = msg;
-  for (const id of ['play', 'png', 'keep', 'standBtn', 'hiliteBtn']) $(id).disabled = true;
+  for (const id of ['play', 'png', 'keep', 'standBtn']) $(id).disabled = true;
   stillUp();
 }
 // The controls that still mean something without 3D: presets, palettes, colors, style and the sliders
@@ -1494,7 +1530,6 @@ $('shuf').onclick = () => set(randomColors());
 // a glass tint: clear glass needs some tint to show its color, so a tint of nothing gets a little
 $('tints').onclick = e => { const b = e.target.closest('button'); if (b) set({mGlass:b.dataset.c, mTint:Math.max(+S.mTint, .25)}); };
 $('standBtn').onclick = () => set({stand:S.stand === 'pedestal' ? 'floor' : 'pedestal'});
-$('hiliteBtn').onclick = () => set({hilite:!S.hilite});
 $('reroll').onclick = () => set({seed:1 + Math.floor(Math.random() * 99999)});
 $('rand').onclick = () => {
   const rnd = Math.random, pr0 = PRESETS[Math.floor(rnd() * PRESETS.length)][1], gl = GLASSES[Math.floor(rnd() * GLASSES.length)];
@@ -1520,8 +1555,9 @@ addEventListener('keydown', e => {
   if (k === ' ' && !e.target.closest('button')) { e.preventDefault(); setRoll(!rolling); }
   else if (k === 'n' || k === 'N') $('rand').click();
   else if (k === 'k' || k === 'K') $('keep').click();
+  else if (k === 's' || k === 'S') openShare();
   else if (k === 'p' || k === 'P') $('standBtn').click();
-  else if (k === 'h' || k === 'H') $('hiliteBtn').click();
+  else if (k === 'h' || k === 'H') set({hilite:!S.hilite});
   else if (k === 'c' || k === 'C') setPanel($('panel').hidden);
   else if (k === 'f' || k === 'F') setFull(!document.body.classList.contains('fs'));
   else if (k === 'Escape' && document.body.classList.contains('fs')) setFull(false);
@@ -1546,31 +1582,84 @@ $('keptList').onclick = e => {
   trayOn = +b.dataset.i; preOn = -1; showTray(); set(clean(tray[trayOn].S));
 };
 
-// PNG: render larger, refined, then offer the file
+// Save or share: the picture is made in a shape for social posts, previewed, then shared through the
+// phone's own share sheet (Instagram, Messages, Photos...) or saved as a file
 let dl = null;
 if (window.claude && window.claude.use) window.claude.use('downloads').then(x => dl = x).catch(() => {});
-$('png').onclick = async () => {
-  busy = true; $('png').disabled = true;
-  const w = view.clientWidth, h = view.clientHeight, sc = Math.min(3, (MOBILE ? 1600 : 2400) / Math.max(w, h)), W = Math.round(w * sc), H = Math.round(h * sc);
-  let blob = null;
+const FMTS = {square:[1, 1], portrait:[4, 5], story:[9, 16]};
+let fmt = 'portrait', pic = null, picUrl = '', making = false;
+try { const f = localStorage.getItem('marble-fmt'); if (FMTS[f]) fmt = f; } catch (e) {}
+const picName = () => `marble-${S.mStyle}-${S.seed}-${fmt}.png`;
+const picFile = b => new File([b], picName(), {type:'image/png'});
+const canShare = () => { try { return !!(navigator.share && navigator.canShare && navigator.canShare({files:[new File([new Blob(['x'], {type:'image/png'})], 'x.png', {type:'image/png'})]})); } catch (e) { return false; } };
+async function makePic(f) {
+  const [a, b] = FMTS[f], W = MOBILE ? 1080 : 1440, H = Math.round(W * b / a);
+  const vw = view.clientWidth, vh = view.clientHeight, r0 = orb.r, fit = asp => Math.max(1, 1.1 / asp);
+  busy = true; let blob = null;
   try {
     renderer.setPixelRatio(1); renderer.setSize(W, H, false);
-    setMarble(M, piece(), 'hq'); look();
+    camera.aspect = W / H; camera.updateProjectionMatrix();
+    orb.r = r0 * fit(W / H) / fit(vw / vh) * (onPed() ? .9 : .66); place();   // closer than the studio view, so the marble fills a post; keeps your zoom
+    setMarble(M, piece(), 'hq'); look(); hold = 0;
     renderer.render(scene, camera); refN = 1;
     while (CAN_REFINE && refN < REF_N) refine();
     blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
   } catch (err) { blob = null; }
-  renderer.setPixelRatio(pr); renderer.setSize(w, h, false); setMarble(M, piece(), LV);
-  busy = false; dirty = true; $('png').disabled = false; onSize();   // catch up with any resize that happened during the save
-  if (!blob) { toast("Couldn't make the image."); return; }
-  const filename = `marble-${S.mStyle}-${S.seed}.png`;
+  renderer.setPixelRatio(pr); setMarble(M, piece(), LV);
+  busy = false; dirty = true; onSize(); orb.r = r0; place();   // back to the view as it was (and catch up with any resize)
+  return blob;
+}
+async function preview() {
+  if (making) return; making = true;
+  const fr = $('shareFr'); fr.classList.add('busy'); $('shareGo').disabled = $('shareDl').disabled = true;
+  document.querySelectorAll('#fmts button').forEach(b => b.setAttribute('aria-checked', b.dataset.f === fmt));
+  await new Promise(r => setTimeout(r, 30));   // let the sheet appear before the GPU gets busy
+  const f = fmt, b = await makePic(f); making = false;
+  if (f !== fmt) return preview();   // the shape changed while it was drawing
+  fr.classList.remove('busy');
+  if (!b) { toast("Couldn't make the image."); return; }
+  pic = b; if (picUrl) URL.revokeObjectURL(picUrl); picUrl = URL.createObjectURL(b); $('shareImg').src = picUrl;
+  $('shareGo').disabled = $('shareDl').disabled = false;
+}
+let shareFrom = null;
+function openShare() {
+  if (busy) return;
+  shareFrom = document.activeElement; $('share').hidden = false; pic = null;
+  $('shareGo').hidden = !canShare();
+  (canShare() ? $('shareGo') : $('shareDl')).focus();
+  preview();
+}
+function closeShare() { $('share').hidden = true; if (shareFrom && shareFrom.focus) shareFrom.focus(); }
+$('png').onclick = openShare;
+$('shareX').onclick = closeShare;
+$('share').addEventListener('pointerdown', e => { if (e.target === $('share')) closeShare(); });
+$('share').addEventListener('keydown', e => {
+  e.stopPropagation();   // keys belong to the sheet while it is open (no rolling or style changes behind it)
+  if (e.key === 'Escape') closeShare();
+  if (e.key === 'Tab') {   // keep focus inside the sheet
+    const f = [...$('share').querySelectorAll('button:not([hidden]):not(:disabled)')]; if (!f.length) return;
+    const i = f.indexOf(document.activeElement);
+    if (e.shiftKey && i <= 0) { f[f.length - 1].focus(); e.preventDefault(); } else if (!e.shiftKey && i === f.length - 1) { f[0].focus(); e.preventDefault(); }
+  }
+});
+$('fmts').onclick = e => { const b = e.target.closest('button'); if (!b || b.dataset.f === fmt) return; fmt = b.dataset.f; try { localStorage.setItem('marble-fmt', fmt); } catch (e) {} preview(); };
+$('shareGo').onclick = async () => {
+  if (!pic) return;
+  const data = {files:[picFile(pic)]};   // the picture alone: on iPhones, added text can hide Instagram and Save Image
+  try { await navigator.share(data); }
+  catch (err) { if (!(err && err.name === 'AbortError')) { toast("Sharing isn't available here, so the image was saved instead."); saveFile(); } }
+};
+async function saveFile() {
+  if (!pic) return;
+  const filename = picName();
   if (!dl) {   // a plain web page (not inside Claude): an ordinary browser download
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(pic); a.download = filename;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('Saved the image'); return;
   }
-  try { await dl.save({filename, data:blob}); toast('Saved the image'); }
+  try { await dl.save({filename, data:pic}); toast('Saved the image'); }
   catch (err) { if (!(err && (err.code === 'declined' || err.code === 'rate_limited'))) toast("Couldn't save the image."); }
-};
+}
+$('shareDl').onclick = saveFile;
 
 // ---------- Start from: a small render of each preset, so the previews show the real patterns ----------
 // Drawn once, a moment after the page opens, at a low resolution; they replace the painted placeholder balls.
