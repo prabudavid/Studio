@@ -100,15 +100,19 @@ select{height:36px;min-width:150px;padding:0 30px 0 14px;border:1.25px solid var
 .pre{display:flex;gap:4px;padding:4px 14px;width:max-content}
 .pre button{width:48px;flex:none;scroll-snap-align:center}
 /* the color button: three dots showing the marble's colors; its popover sits above the bar */
-#bar{position:relative}
+#bar{position:relative;width:var(--dish);max-width:100%;display:grid;grid-template-columns:repeat(4,auto) minmax(0,200px);justify-content:space-between;align-items:center;gap:10px 6px}
+#bar .brow{display:contents}
+#bar .brow>:last-child{justify-self:end}
+#bar #styles{order:0;width:100%;min-width:0;height:44px;gap:0;padding:0 4px;border:1.25px solid var(--line);border-radius:22px;justify-content:space-between}#bar #styles .step{width:34px;height:34px;border:0}#bar #styles .step:hover{background:rgba(0,0,0,.06)}#bar #styleSel{flex:1;width:auto;min-width:0;height:40px;border:0;padding:0 4px;text-align:center;text-align-last:center;background-image:none;cursor:pointer;font-size:14px}
+#shufBtn{position:absolute;top:10px;left:10px;width:34px;height:34px;z-index:5;color:#333;border-color:rgba(0,0,0,.12);background:rgba(255,255,255,.55)}#shufBtn svg{width:16px;height:16px}
 .dots{display:grid;grid-template-columns:1fr 1fr;gap:2px;width:20px}
 .dots s{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}.dots s:last-child{grid-column:1/3;justify-self:center}
-#standBtn[aria-pressed=true]{background:#e9dcbc;border-color:#c9a24f;color:#7a5a17}
-#bubBtn[hidden],#shufBtn[hidden]{display:none}
+#standBtn[aria-pressed=true]{background:#e2eff0;border-color:#8db8bd;color:#2c5a60}
+#shufBtn[hidden]{display:none}
 #scatBtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#bubBtn[aria-pressed=false] svg{opacity:.45}
+
 #litBtn[aria-pressed=true]{background:#fff6dc;border-color:#d9b85c;color:#7a5a17}
-.pop{position:absolute;left:min(232px,calc(100% - 300px));top:calc(100% + 10px);z-index:20;width:min(300px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 14px 14px;box-shadow:0 18px 40px -16px rgba(0,0,0,.35)}
+.pop{position:absolute;left:0;top:calc(100% + 10px);z-index:20;width:min(300px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 14px 14px;box-shadow:0 18px 40px -16px rgba(0,0,0,.35)}
 .pop[hidden]{display:none}
 .pop .pals{display:grid;grid-template-columns:repeat(7,1fr);gap:6px 5px}.pop .pals button{width:auto;height:22px}
 .pop.up{top:auto;bottom:calc(100% + 10px)}
@@ -173,28 +177,18 @@ body.fs.peek #bar{opacity:1;pointer-events:auto}
    <div id="load">Setting up the studio…</div>
    <canvas id="c" aria-label="The marble in a photo studio. Drag to turn the view, scroll or pinch to zoom."></canvas>
    <button id="fsx" class="round" type="button" aria-label="Full screen" title="Full screen (F)"><svg class="out" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg><svg class="in" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5v6h6M13 11l7-7M11 19v-6H5M11 13l-7 7"/></svg></button>
+   <button id="shufBtn" class="round" type="button" aria-label="Rearrange the scattered marbles" title="Rearrange (R)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8a7.5 7.5 0 0 0-13.2-1.6M5 4v3.6h3.6M5 16a7.5 7.5 0 0 0 13.2 1.6M19 20v-3.6h-3.6"/></svg></button>
    <p id="news" role="status" aria-live="polite"></p>
    <p id="hint" aria-hidden="true">Drag to turn · Scroll or pinch to zoom</p>
   </div>
-  <div id="bar" class="brow">
-   <button id="play" class="round primary" type="button" aria-label="Roll the marble" title="Roll the marble (space)">
+  <div id="bar">
+   <div class="brow r1"><button id="rand" class="round" type="button" aria-label="Surprise me: a new marble" title="Surprise me (N)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button><button id="colorBtn" class="round" type="button" aria-expanded="false" aria-controls="colorPop" aria-label="Colors" title="Colors"><i class="dots"><s></s><s></s><s></s></i></button><button id="litBtn" class="round" type="button" aria-pressed="false" aria-label="Lit view: the marble under a softbox" title="Lit view (L)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 19.5 12 5l8.5 14.5z"/><path d="M12 5v14.5M8.2 19.5 12 13l3.8 6.5"/></svg></button><button id="scatBtn" class="round" type="button" aria-pressed="false" aria-label="Scatter a few marbles on the table" title="Scatter marbles (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 21h19"/><circle cx="7" cy="13.5" r="4.5"/><circle cx="15" cy="15.5" r="2.5"/><circle cx="20" cy="16.3" r="1.7"/></svg></button><div id="styles"><button id="prevSty" class="round step" type="button" aria-label="Previous style" title="Previous style (←)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <select id="styleSel" aria-label="Style"></select>
+    <button id="nextSty" class="round step" type="button" aria-label="Next style" title="Next style (→)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+   <div class="brow r2"><button id="play" class="round primary" type="button" aria-label="Roll the marble" title="Roll the marble (space)">
     <svg class="pl" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M19.5 9.2A8 8 0 0 0 5 7.6M4.5 14.8A8 8 0 0 0 19 16.4"/><path d="M5 4v3.8h3.8M19 20v-3.8h-3.8"/></svg>
     <svg class="pa" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
-   </button>
-   <button id="rand" class="round" type="button" aria-label="Surprise me: a new marble" title="Surprise me (N)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
-   <button id="keep" class="round" type="button" aria-label="Keep this marble" title="Keep this marble (K)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg></button>
-   <button id="png" class="round" type="button" aria-label="Save or share a picture" title="Save or share (S)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
-   <button id="colorBtn" class="round" type="button" aria-expanded="false" aria-controls="colorPop" aria-label="Colors" title="Colors"><i class="dots"><s></s><s></s><s></s></i></button>
-   <button id="standBtn" class="round" type="button" aria-pressed="false" aria-label="Brass pedestal" title="Brass pedestal (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6.5" r="3.5"/><path d="M9.5 10.5h5M12 10.5v7M7.5 20.5c0-1.6 2-2.6 4.5-2.6s4.5 1 4.5 2.6z"/></svg></button>
-   <button id="litBtn" class="round" type="button" aria-pressed="false" aria-label="Lit view: the marble under a softbox" title="Lit view (L)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 19.5 12 5l8.5 14.5z"/><path d="M12 5v14.5M8.2 19.5 12 13l3.8 6.5"/></svg></button>
-   <button id="scatBtn" class="round" type="button" aria-pressed="false" aria-label="Scatter a few marbles on the table" title="Scatter marbles (M)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 21h19"/><circle cx="7" cy="13.5" r="4.5"/><circle cx="15" cy="15.5" r="2.5"/><circle cx="20" cy="16.3" r="1.7"/></svg></button>
-   <button id="shufBtn" class="round" type="button" aria-label="Rearrange the scattered marbles" title="Rearrange (R)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8a7.5 7.5 0 0 0-13.2-1.6M5 4v3.6h3.6M5 16a7.5 7.5 0 0 0 13.2 1.6M19 20v-3.6h-3.6"/></svg></button>
-   <button id="bubBtn" class="round" type="button" aria-pressed="true" aria-label="Bubbles in the glass" title="Bubbles (B)" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="14" r="4"/><circle cx="16.5" cy="7.5" r="2.5"/><circle cx="17" cy="16.5" r="1.5"/></svg></button>
-   <button id="panelBtn" class="round" type="button" aria-expanded="false" aria-controls="panel" aria-label="Show controls" title="Controls (C)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
-   <span class="sp"></span>
-   <div id="styles"><button id="prevSty" class="round step" type="button" aria-label="Previous style" title="Previous style (←)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <select id="styleSel" aria-label="Style"></select>
-    <button id="nextSty" class="round step" type="button" aria-label="Next style" title="Next style (→)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+   </button><button id="standBtn" class="round" type="button" aria-pressed="false" aria-label="Pedestal" title="Pedestal (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6.5" r="3.5"/><path d="M9.5 10.5h5M12 10.5v7M7.5 20.5c0-1.6 2-2.6 4.5-2.6s4.5 1 4.5 2.6z"/></svg></button><button id="panelBtn" class="round" type="button" aria-expanded="false" aria-controls="panel" aria-label="Show controls" title="Controls (C)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button><button id="keep" class="round" type="button" aria-label="Keep this marble" title="Keep this marble (K)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg></button><button id="png" class="round" type="button" aria-label="Save or share a picture" title="Save or share (S)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button></div>
    <div id="colorPop" class="pop" role="dialog" aria-label="Colors" hidden>
     <div class="pophd"><span>Colors</span><button id="shuf" class="round sm" type="button" aria-label="Shuffle colors" title="Shuffle colors"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button></div>
    <div class="wells"><em>Pattern</em><input type="color" id="mC1" aria-label="Color 1" title="Color 1"><input type="color" id="mC2" aria-label="Color 2" title="Color 2"><input type="color" id="mC3" aria-label="Color 3" title="Color 3"><em>Glass</em><input type="color" id="mGlass" aria-label="Glass color" title="Glass color"></div>
@@ -286,7 +280,7 @@ const LNOTE = {soft:'Studio softboxes: crisp window-shaped highlights and a focu
   room:'Room: an ordinary room with ceiling lights, which show as small bright specks.'};
 const BASE = {mStyle:'swirl', mBands:6, mTwist:.7, mWidth:.5, mCore:.55, mSoft:.25, mSpark:0, mBubble:0, mIrid:0, mPontil:false, hilite:false,
   mC1:'#e8452c', mC2:'#f5c542', mC3:'#f4f1ea', mGlass:'#d9efe9', mTint:.15, mMilk:0, mFrost:0, seed:4821,
-  lightMode:'table', back:'light', light:235, lightH:48, spot:.3, roll:0, stand:'floor', standFin:'brass'};
+  lightMode:'table', back:'light', light:235, lightH:48, spot:.3, roll:0, stand:'floor', standFin:'glass'};
 const PRESETS = [
   ['Classic swirl', {mStyle:'swirl', mBands:6, mTwist:.7, mWidth:.5, mCore:.55, mSoft:.25, mC1:'#e8452c', mC2:'#f5c542', mC3:'#f4f1ea', mGlass:'#d9efe9', mTint:.15}],
   ["Green cat's eye", {mStyle:'cat', mBands:4, mTwist:.2, mWidth:.5, mCore:.62, mSoft:.1, mC1:'#16834f', mC2:'#16834f', mC3:'#16834f', mGlass:'#d6efe2', mTint:.06}],
@@ -330,17 +324,19 @@ const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
 // damaged saved data must never stop the page: take only fields of the right type, and only real numbers
 const clean = o => { const s = {...BASE}; if (isObj(o)) for (const k in BASE) if (k in o && typeof o[k] === typeof BASE[k] && (typeof o[k] !== 'number' || Number.isFinite(o[k]))) s[k] = o[k];
   if (!MSTY.includes(s.mStyle)) s.mStyle = 'swirl'; if (!LIGHTS.some(l => l[0] === s.lightMode)) s.lightMode = 'table'; if (!BACKS.some(b => b[0] === s.back)) s.back = 'light';
-  if (!STANDS.some(b => b[0] === s.stand)) s.stand = 'floor'; if (!FINS.some(b => b[0] === s.standFin)) s.standFin = 'brass'; return s; };
+  if (!STANDS.some(b => b[0] === s.stand)) s.stand = 'floor'; if (!FINS.some(b => b[0] === s.standFin)) s.standFin = 'glass'; return s; };
 const hotS = window.claude && window.claude.hot && window.claude.hot.data && window.claude.hot.data.S;
 if (!isObj(saved)) saved = null;
 let S = clean(hotS || (saved && saved.S) || BASE);
 // version 2 made the light table the default look: earlier visits move to it once (before undo starts, so undo can't bring the old light back)
 if (saved && saved.S && !saved.v && !hotS) S.lightMode = 'table';
+// version 3 made the glass stand the default: earlier visits move to it once
+if (saved && saved.S && !(saved.v >= 3) && !hotS) S.standFin = 'glass';
 S.hilite = false;   // every visit opens without highlights, even if they were on last time
 if (S.mStyle === 'sulphide') S.roll = 30;   // the figure shows side-on, not edge-on (see figFix)
 let tray = saved && Array.isArray(saved.tray) ? saved.tray.filter(t => isObj(t) && typeof t.img === 'string' && t.img.startsWith('data:image/') && isObj(t.S)).slice(0, 40) : [];
 const hist = [JSON.stringify(S)]; let hi = 0;
-function persist() { try { localStorage.setItem(KEY, JSON.stringify({S, tray, v:2})); } catch (e) {} }
+function persist() { try { localStorage.setItem(KEY, JSON.stringify({S, tray, v:3})); } catch (e) {} }
 if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({S}));
 function commit() {
   const j = JSON.stringify(S); if (j === hist[hi]) return;
@@ -376,7 +372,6 @@ function sync() {
   for (const c of ALL) { $(c.k).value = S[c.k]; $(c.k + 'o').textContent = c.f(+S[c.k]); }
   for (const k of ['mC1', 'mC2', 'mC3', 'mGlass']) $(k).value = S[k];
   $('mPontil').checked = S.mPontil; $('clean').checked = !(+S.mBubble > 0);
-  $('bubBtn').hidden = S.mStyle !== 'clear'; $('bubBtn').setAttribute('aria-pressed', +S.mBubble > 0);   // only clear glass shows it on the bar
   $('hilite').checked = !!S.hilite;
   document.querySelectorAll('.pill button').forEach(b => b.setAttribute('aria-checked', S[b.dataset.k] === b.dataset.v));
   $('styleSel').value = S.mStyle;
@@ -1836,7 +1831,6 @@ $('mPontil').onchange = e => set({mPontil:e.target.checked});
 let bubWas = 0;
 const bubToggle = off => { if (off) { bubWas = +S.mBubble || 0; set({mBubble:0}); } else set({mBubble:bubWas > 0 ? bubWas : .3}); };
 $('clean').onchange = e => bubToggle(e.target.checked);
-$('bubBtn').onclick = () => bubToggle(+S.mBubble > 0);
 $('hilite').onchange = e => set({hilite:e.target.checked});
 document.querySelectorAll('.pill').forEach(g => g.addEventListener('click', e => { const b = e.target.closest('button'); if (b) set({[b.dataset.k]:b.dataset.v}); }));
 // opening on a marble that matches a preset (as the first visit does): treat it as chosen from Start from
@@ -1890,7 +1884,7 @@ addEventListener('keydown', e => {
   else if (k === 'l' || k === 'L') $('litBtn').click();
   else if (k === 'm' || k === 'M') $('scatBtn').click();
   else if ((k === 'r' || k === 'R') && scat) $('shufBtn').click();
-  else if ((k === 'b' || k === 'B') && S.mStyle === 'clear') $('bubBtn').click();
+  else if ((k === 'b' || k === 'B') && S.mStyle === 'clear') bubToggle(+S.mBubble > 0);
   else if (k === 'h' || k === 'H') set({hilite:!S.hilite});
   else if (k === 'c' || k === 'C') setPanel($('panel').hidden);
   else if (k === 'f' || k === 'F') setFull(!document.body.classList.contains('fs'));
