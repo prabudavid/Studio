@@ -326,6 +326,7 @@ if (!isObj(saved)) saved = null;
 let S = clean(hotS || (saved && saved.S) || BASE);
 // version 2 made the light table the default look: earlier visits move to it once (before undo starts, so undo can't bring the old light back)
 if (saved && saved.S && !saved.v && !hotS) S.lightMode = 'table';
+S.hilite = false;   // every visit opens without highlights, even if they were on last time
 let tray = saved && Array.isArray(saved.tray) ? saved.tray.filter(t => isObj(t) && typeof t.img === 'string' && t.img.startsWith('data:image/') && isObj(t.S)).slice(0, 40) : [];
 const hist = [JSON.stringify(S)]; let hi = 0;
 function persist() { try { localStorage.setItem(KEY, JSON.stringify({S, tray, v:2})); } catch (e) {} }
