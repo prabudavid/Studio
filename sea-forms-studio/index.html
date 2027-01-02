@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sea Forms Studio</title>
+<meta name="description" content="Abstract sea forms in glass. Explore 17 pieces, change their color, form and light, and make one of your own.">
+<meta property="og:title" content="Sea Forms Studio">
+<meta property="og:description" content="Abstract sea forms in glass. Explore, change and make your own.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e4e3e0,#161618);--field:light-dark(#d8d7d3,#26262a);--line:light-dark(#cfcdc8,#2c2c30);--ink:light-dark(#1c1c1e,#ecebe7);--mute:light-dark(#5f5f64,#a5a39e);--track:light-dark(#b4b2ad,#4a4a50);--pop:light-dark(#fff,#222225)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;font-feature-settings:'tnum' 1;overflow-x:clip}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;border-radius:8px}
+button:disabled{opacity:.35;cursor:default}:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+header{height:60px;display:flex;align-items:center;gap:4px;padding:0 clamp(16px,2.4vw,32px)}
+h1{font:700 17px/1 Manrope,Inter,sans-serif;margin:0 auto 0 0;display:flex;align-items:center;gap:10px;white-space:nowrap}h1 i{width:9px;height:9px;border-radius:50%;background:#1fb5b0}
+header button{height:38px;min-width:38px;padding:0 10px}header button:hover:not(:disabled),.b:not(.main):hover{background:var(--field)}#shop[aria-pressed=true]{background:var(--field)}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+#png{border:1px solid var(--ink);border-radius:999px;padding:0 16px;margin-left:8px;font-weight:500}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px}
+#stage{padding:4px clamp(16px,2.4vw,32px) 24px}
+#art{position:relative;overflow:clip;height:max(340px,calc(100svh - 60px - 48px - 204px))}
+#c{width:100%;height:100%;display:block;touch-action:none;border-radius:4px;background:#e6e2da;cursor:grab}#c:active{cursor:grabbing}
+#c:focus-visible{outline-offset:-3px;outline-color:#1c1c1e}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#4e4c47;text-align:center;padding:20px}
+#hint{color:var(--mute);font-size:13px;margin:8px 0 10px;display:flex;justify-content:space-between;gap:12px}#stat{white-space:nowrap}#hint{align-items:center;min-height:44px}
+#pre{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,132px));gap:12px 14px;padding:3px;align-items:start}
+#pre button{font-size:13px;line-height:1.3;color:var(--mute);text-align:center}#pre button:hover{color:var(--ink)}
+#pre img{display:block;width:100%;aspect-ratio:24/17;object-fit:cover;border-radius:6px;margin-bottom:5px}#pre [aria-pressed=true]{color:var(--ink);font-weight:500}#pre [aria-pressed=true] img{outline:2px solid var(--ink);outline-offset:2px}
+#still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:4px;pointer-events:none;z-index:1}
+#sets{display:flex;gap:26px;height:48px;align-items:center;overflow-x:auto;scrollbar-width:none;padding:0 clamp(16px,2.4vw,32px)}#sets button{flex:none;min-height:44px;font:500 16px/1 Manrope,Inter,sans-serif;color:var(--mute);border-radius:0}#sets button:hover{color:var(--ink)}#sets [aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
+#simple{padding:0 5px}#toshop,#leave{display:none}#vary{margin-bottom:22px}#vary>div{padding:0 4px}#vary h2{margin:0 0 14px;padding:0;border:0;position:static;line-height:1.3}#back{margin-top:16px}#leave{margin-bottom:10px}#simple h2{font:700 30px/1.1 Manrope,Inter,sans-serif;margin:2px 0 6px;padding:0;border:0;letter-spacing:-.01em}#simple h3{font:500 14px/1.3 Inter,sans-serif;margin:26px 0 10px}#simple .row{margin-top:30px}.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}.main:hover{background:var(--ink);opacity:.85}
+#hues{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 10px;align-items:start}#hues:has(:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr))}#hues button{font-size:12.5px;line-height:1.25;color:var(--mute);text-align:center;padding:3px 0}#hues i{display:block;width:46px;height:46px;margin:0 auto 7px;border-radius:50%;box-shadow:inset 0 0 0 1px #0002}#hues [aria-pressed=true]{color:var(--ink)}#hues [aria-pressed=true] i{outline:2px solid var(--ink);outline-offset:3px}
+#shapes,#vary>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}#shapes button,#vary button{aspect-ratio:15/13;background-size:400% 100%;border-radius:6px}#shapes [aria-pressed=true],#vary [aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}#ook{display:flex;gap:12px;align-items:center;margin-top:14px}#ook [aria-pressed=true]{border-color:var(--ink)}#ook label{color:var(--mute)}#wno{width:92px;font:inherit;font-size:16px;min-height:34px;padding:2px 8px;background:none;color:inherit;border:1px solid var(--line);border-radius:8px}#state{display:flex;gap:12px;align-items:center;flex:none;margin-left:auto}#render{min-width:132px}#render:disabled{opacity:.6}#prep{display:grid;gap:16px}
+aside{padding:4px clamp(16px,2.4vw,32px) 32px 0;max-height:calc(100svh - 108px);overflow:auto;position:sticky;top:0}
+[role=tablist]{display:flex;gap:22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+[role=tab]{min-height:42px;color:var(--mute);border-radius:0}[role=tab][aria-selected=true]{color:var(--ink);font-weight:500;box-shadow:inset 0 -2px 0 var(--ink)}
+[role=tabpanel]{display:flex;flex-direction:column;gap:16px;padding:18px 2px 0}
+h2{font:500 14px/1.3 Inter,sans-serif;margin:8px 0 -4px;padding-top:14px;border-top:1px solid var(--line)}h2:first-child{border:0;padding:0;margin-top:0}
+.f label,.f>span{display:flex;justify-content:space-between;color:var(--mute)}output{color:var(--ink)}
+input[type=range]{width:100%;height:26px;margin:0;accent-color:var(--ink);cursor:pointer;display:block}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.seg button,.b{min-height:34px;padding:4px 12px;border:1px solid var(--line);border-radius:999px}
+.seg button:hover{border-color:var(--ink)}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cols label{color:var(--mute);font-size:13px}
+input[type=color]{width:100%;height:36px;padding:2px;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer;display:block}
+.pal button{display:flex;align-items:center;gap:7px;padding:4px 11px 4px 8px}.pal i{width:12px;height:12px;border-radius:50%;margin-right:-10px;box-shadow:0 0 0 1px #0003}.pal i:last-of-type{margin-right:0}
+.chk{display:flex;gap:10px;align-items:center;min-height:34px;cursor:pointer}.chk input{width:17px;height:17px;accent-color:var(--ink);margin:0}
+.row{display:flex;gap:8px;flex-wrap:wrap}input[type=text],textarea{flex:1;width:100%;font:inherit;font-size:16px;min-height:40px;padding:6px 10px;background:none;color:inherit;border:1px solid var(--line);border-radius:8px}
+.note{color:var(--mute);margin:0;font-size:13px}.dl{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);min-height:46px}.dl button:first-child{flex:1;text-align:left;min-height:44px;overflow:hidden;text-overflow:ellipsis}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:calc(100vw - 32px);text-align:center;z-index:9}#toast.on{opacity:1}
+dialog{background:var(--pop);color:var(--ink);border:0;border-radius:12px;padding:20px;max-width:min(92vw,760px)}dialog img{max-width:100%;max-height:65vh;display:block;margin:12px auto}dialog::backdrop{background:#000a}#pdlg{width:min(92vw,520px)}#pset{display:grid;gap:14px;margin:14px 0}#pview{display:block;max-width:100%;max-height:46vh;margin:12px auto;background:var(--field);border-radius:4px}#pbar{width:100%;height:6px;accent-color:var(--ink)}#pdlg .row{margin-top:14px}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr) 300px}.seg button,.b{min-height:44px;padding:4px 16px}header button{min-height:44px}#shop[aria-pressed]{padding:0 10px}input[type=range]{height:36px;touch-action:pan-y}}
+/* Upright phones and tablets: the piece stays put at the top and only the controls scroll */
+@media(max-width:559px),(max-width:860px) and (orientation:portrait){:root{--art:clamp(230px,46svh,520px)}aside :is(input,button,textarea):not([role=tab]){scroll-margin-top:calc(var(--art) + 64px)}main{display:block}#stage{display:contents}
+body:not(.shop) #hint{position:sticky;top:var(--art);z-index:3;background:var(--bg);margin:0;padding:6px 16px}#art{position:sticky;top:0;z-index:3;height:var(--art);min-height:0;background:var(--bg)}#c{border-radius:0}#hint,#pre{margin-left:16px;margin-right:16px}#pre{display:flex;overflow-x:auto;padding-bottom:8px;margin-bottom:8px}#pre button{flex:none;width:96px}
+aside{position:static;max-height:none;overflow:visible;padding:0 16px 40px}[role=tablist]{top:var(--art)}[role=tab]{min-height:46px}#simple{padding-top:10px}#work:not([hidden]){display:block}#p0,#p1,#p2,#p3{min-height:calc(100svh - var(--art) - 50px)}}
+/* Sideways phones: piece and controls side by side */
+@media(max-height:500px) and (min-width:560px){main{grid-template-columns:minmax(0,1fr) 300px}header{height:48px}#art{height:calc(100svh - 92px);min-height:200px}aside{max-height:calc(100svh - 48px)}}
+@media(max-width:860px){#print{display:none}}
+@media(max-width:620px){#shop{display:none}#toshop,#leave{display:block}}
+@media(max-width:520px){#hint>span:first-child{display:none}header button{padding:0 8px}h1 i{display:none}h1{font-size:16px}#png{padding:0 12px;margin-left:2px}#png span{display:none}header{gap:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Two screens: the gallery, then one piece */
+body.home main,body.home #undo,body.home #gal,body:not(.home) #home,body:not(.home) #mine1,body:not(.home) #cont{display:none}
+h1 button{font:inherit;min-height:44px;display:flex;align-items:center;gap:10px}header h1 button:hover:not(:disabled){background:none}
+#gal{display:flex;align-items:center;gap:6px;margin-right:4px;min-height:44px}body:not(.home) h1 button{display:none}body:not(.home) h1{margin:0}body:not(.home) #gal{margin-right:auto;margin-left:-10px;font-weight:500}
+#home{padding:8px clamp(16px,2.4vw,32px) 64px}#mine h2{font:700 clamp(28px,4vw,44px)/1.05 Manrope,Inter,sans-serif;letter-spacing:-.015em;border:0;padding:0;margin:0 0 clamp(18px,2.4vw,32px)}
+#wall{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:calc(4vw - 16px);gap:16px}#wall button{grid-area:var(--g);display:flex;flex-direction:column;text-align:left;border-radius:4px;font-size:13px;line-height:18px}
+#wall span{flex:1;min-height:0;width:100%;overflow:hidden;border-radius:4px;margin-bottom:5px;background:var(--field)}#wall img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(var(--z));transition:transform .5s ease}#wall button:hover img{transform:scale(calc(var(--z)*1.04))}#wall button:focus-visible{outline:0}#wall button:focus-visible span{outline:2px solid var(--ink);outline-offset:3px}
+#mine{margin-top:40px}#mine #mtog{font:500 15px/1.3 Inter,sans-serif;letter-spacing:0;display:flex;align-items:center;gap:6px;min-height:44px}#mtog[aria-expanded=true] svg{transform:rotate(180deg)}#mine h2{margin-bottom:8px}#mine>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:16px 14px}#mine button{text-align:left;font-size:13px}#mine img{display:block;width:100%;aspect-ratio:24/17;object-fit:cover;border-radius:4px;margin-bottom:6px}
+#sets,#pre,#hint{display:none!important}#stage{padding-bottom:20px}#art{height:calc(100svh - 84px);min-height:320px}aside{max-height:calc(100svh - 60px)}
+#bar{position:absolute;left:0;bottom:0;height:3px;width:0;background:#1c1c1e;opacity:.55;z-index:2;transition:width .4s linear}
+#state{margin:8px 0 0;min-height:30px;display:block}#state #render{min-height:30px;min-width:0;padding:0;border:0;background:none;color:var(--mute);font-size:13px;border-radius:4px;text-decoration:underline;text-underline-offset:3px;opacity:1}#state #render:disabled{text-decoration:none}#state #render:hover:not(:disabled){color:var(--ink)}#stat{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#simple h3{margin-top:22px}#act{display:grid;gap:10px;margin:30px 0 14px}#act .b{min-height:48px;font-size:15px;font-weight:500}#toshop,#leave{display:block}#toshop{color:var(--mute);font-size:13px;min-height:44px;text-decoration:underline;text-underline-offset:3px}#toshop:hover{color:var(--ink)}#wtools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}#wtools #leave{margin:0}#wtools>button:not(.b){width:38px;min-height:38px}#wtools>button:not(.b):hover{background:var(--field)}
+#sdlg{width:min(92vw,420px)}#sdlg>b{font:700 20px/1.2 Manrope,Inter,sans-serif}#sdlg .opt{display:block;width:100%;text-align:left;padding:14px 2px;border-top:1px solid var(--line);border-radius:0;font-weight:500;font-size:15px}#sdlg .opt:hover{background:var(--field)}#sdlg .opt span{display:block;font-weight:400;font-size:13px;color:var(--mute)}#sdlg b+.opt{margin-top:14px}#sdlg #scl{margin-top:12px}
+@media(max-width:699px){#wall{grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:calc(8vw - 12px);gap:12px}#wall button{grid-area:var(--m)}}
+@media(max-width:860px){#sp{display:none}}
+@media(max-width:559px),(max-width:860px) and (orientation:portrait){#art{height:var(--art);min-height:0}aside{max-height:none;padding-bottom:96px}body:not(.shop) #act{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);background:var(--bg);border-top:1px solid var(--line)}}
+@media(max-height:500px) and (min-width:560px){#art{height:calc(100svh - 68px);min-height:200px}aside{max-height:calc(100svh - 48px)}}
+@media(pointer:coarse){#state #render{min-height:44px;padding:4px 16px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--ink);font-size:14px}}
+/* Print files are left out of the public website */
+#print,#print2,#sp{display:none!important}
+</style>
+</head>
+<body class="home">
+<header><h1><button id="logo"><i></i>Sea Forms Studio</button></h1><button id="gal"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Gallery</button><button id="cont" hidden>Continue</button><button id="mine1" hidden>My designs</button>
+<button id="undo" aria-label="Undo" title="Undo" disabled><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+<button id="redo" aria-label="Redo" title="Redo" disabled><svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+<button id="view" aria-label="Reset view" title="Reset view"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4"/><path d="M3 3v6h6"/></svg></button>
+<button id="shop" hidden aria-pressed="false">Workshop</button>
+<button id="print" hidden aria-haspopup="dialog">Print</button>
+<button id="png" hidden aria-label="Save image">Save<span> image</span></button></header>
+<section id="home" aria-label="Gallery"><div id="wall"></div><div id="mine" hidden><h2><button type="button" id="mtog" aria-expanded="false" aria-controls="mlist"><span>My designs</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2><div id="mlist" hidden></div></div></section>
+<nav id="sets" aria-label="Collections"></nav>
+<main>
+<section id="stage" aria-label="Glass piece">
+<div id="art"><canvas id="c" tabindex="0" role="img" aria-label="3D view of the glass piece. Drag or use the arrow keys to turn it, plus and minus to zoom."></canvas><img id="still" alt="" hidden><div id="load">Warming the glass…</div><i id="bar"></i></div>
+<div id="hint"><span>Drag or use the arrow keys to turn the piece, scroll or pinch to come closer</span></div>
+<div id="pre" role="group" aria-label="Pieces in this collection"></div>
+</section>
+<aside aria-label="Controls">
+<div id="simple"><h2 id="pname"></h2><p class="note" id="pabout"></p><div id="slot1"><div id="state"><span id="stat" role="status"></span><button class="b" id="render" hidden>Render in light</button></div></div><button class="b" type="button" id="back" hidden></button>
+<div id="choices"><h3>Color</h3><div id="hues" role="group" aria-label="Color"></div><h3>Form</h3><div id="shapes" role="group" aria-label="Form"></div><h3>Light</h3><div id="moods" class="seg" role="group" aria-label="Light"></div></div>
+<div id="act"><button class="b main" type="button" id="wild">Make one of a kind</button><button class="b" type="button" id="save" aria-haspopup="dialog">Save</button></div><button id="toshop">Open the workshop</button></div>
+<div id="work" hidden>
+<div id="wtools"><button class="b" id="leave">Close the workshop</button></div><div id="slot2"></div>
+<div role="tablist"><button role="tab" id="t0" aria-controls="p0" aria-selected="true">Form</button><button role="tab" id="t1" aria-controls="p1" aria-selected="false">Glass</button><button role="tab" id="t2" aria-controls="p2" aria-selected="false">Light</button><button role="tab" id="t3" aria-controls="p3" aria-selected="false">Saved</button></div>
+<div role="tabpanel" id="p0" aria-labelledby="t0"></div><div role="tabpanel" id="p1" aria-labelledby="t1" hidden></div><div role="tabpanel" id="p2" aria-labelledby="t2" hidden></div>
+<div role="tabpanel" id="p3" aria-labelledby="t3" hidden>
+<h2>My designs</h2><div class="row"><input type="text" id="dname" maxlength="40" placeholder="Name this design" aria-label="Design name"><button class="b" id="dsave">Save</button></div><p class="note" id="where"></p><div id="dlist"></div>
+<div id="prep" hidden><h2>Collection pictures</h2><p class="note" id="pstate"></p><div class="row"><button class="b" id="pstart">Prepare the collection</button></div></div>
+<div class="row"><button class="b" id="print2">Make a print file</button></div>
+<div><label hidden>Piece number <input type="number" id="wno" min="1000" max="99999" inputmode="numeric"></label></div><h2>Share code</h2><p class="note">A code holds every setting. Paste one here to open it.</p><textarea id="code" rows="3" aria-label="Share code"></textarea><div class="row"><button class="b" id="copy">Copy code</button><button class="b" id="open">Open code</button></div></div>
+</div></aside></main>
+<dialog id="dlg"><b>Your image</b><p class="note">Right-click or long-press the image to save it.</p><p class="note" id="dnote" hidden></p><img id="dimg" alt="Your glass piece"><button class="b" id="dx">Close</button></dialog>
+<dialog id="pdlg" aria-labelledby="ptitle"><b id="ptitle">Make a print file</b>
+<div id="pset"><div class="f"><span>Size</span><div class="seg" id="psize"></div></div><div class="f"><span>Direction</span><div class="seg" id="pdir"><button type="button" data-v="0" aria-pressed="true">Upright</button><button type="button" data-v="1" aria-pressed="false">Sideways</button></div></div></div>
+<p class="note" id="pnote"></p><canvas id="pview" hidden></canvas><progress id="pbar" max="1" value="0" hidden aria-label="Progress"></progress><p class="note" id="ptime" role="status"></p>
+<div class="row"><button class="b main" id="pgo">Start</button><button class="b main" id="psave" hidden>Save file</button><button class="b" id="pstop">Close</button></div></dialog>
+<dialog id="sdlg" aria-label="Save"><b>Save your piece</b><button class="opt" id="keep">Keep it in My designs<span>Open and change it again later</span></button><button class="opt" id="si">Save a picture<span>A large image of the piece as you see it now</span></button><button class="opt" id="sp">Make a print file<span>Book page or poster, traced at full size</span></button><button class="b" id="scl">Cancel</button></dialog>
+<div id="toast" role="status"></div>
+<script src="three.min.js"></script><script src="host.js"></script>
+<script src="bvh.js"></script><script src="forms.js"></script><script src="render.js"></script><script src="trace.js"></script><script src="sets.js"></script><script src="app.js"></script>
+</body></html>

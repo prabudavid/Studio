@@ -1,0 +1,2 @@
+// Outside Claude: pictures download directly, and designs stay in the visitor's own browser
+window.claude = {use: async name => name === 'downloads' ? {save: async ({filename, data}) => { const a = document.createElement('a'), url = URL.createObjectURL(data); a.href = url; a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); }} : null};
